@@ -108,7 +108,10 @@
               v-for="(result, i) in (value as QuizResult[])"
               :key="i"
               :name="
-                result === 'CORRECT' ? 'tabler:circle-check' : 'tabler:circle-x'
+                (result === 'CORRECT'
+                  ? 'tabler:circle-check'
+                  : 'tabler:circle-x') +
+                (i === (value as QuizResult[]).length - 1 ? '-filled' : '')
               "
               :class="result === 'CORRECT' ? 'text-green-600' : 'text-red-500'"
               class="shrink-0 text-xl"
