@@ -101,7 +101,26 @@
         wrapper-class="flex flex-col items-center w-[80vw] max-w-3xl"
         label-class="bg-gray-800 text-white w-1/3 font-cursive"
         item-class="bg-gray-200 w-2/3"
-      />
+      >
+        <template #item-quizResults="{ value }">
+          <div class="flex justify-end gap-1 w-full">
+            <Icon
+              v-for="(result, i) in (value as QuizResult[])"
+              :key="i"
+              :name="
+                result === 'CORRECT' ? 'tabler:circle-check' : 'tabler:circle-x'
+              "
+              :class="result === 'CORRECT' ? 'text-green-600' : 'text-red-500'"
+              class="shrink-0 text-xl"
+            />
+            <span
+              v-if="(value as QuizResult[]).length === 0"
+              class="text-gray-400 text-sm"
+              >No history</span
+            >
+          </div>
+        </template>
+      </InformationForm>
     </ModalWindow>
   </div>
 </template>
@@ -122,6 +141,8 @@ import { useVocabularyStore } from "~/stores/vocabulary";
 import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
 import { getErrorMessage } from "~/utils/error";
 import { formatToJST } from "~/utils/date";
+import { getRecentQuizResults } from "~/utils/vocabularyQuiz";
+import type { QuizResult } from "~/utils/vocabularyQuiz";
 
 const commonStore = useCommonStore();
 const vocabularyStore = useVocabularyStore();
@@ -150,6 +171,7 @@ const fetchData = async () => {
           selectedTagIds.value,
         ),
         vocabularyStore.fetchVocabularyTags(),
+        vocabularyStore.fetchQuizHistories(),
       ]);
     } catch (err) {
       console.error(err);
@@ -261,6 +283,7 @@ const itemDefs: ItemDef[] = [
   },
   { field: "createdDateTime", label: "Created", skipIfNull: true },
   { field: "updatedDateTime", label: "Updated", skipIfNull: true },
+  { field: "quizResults", label: "Quiz Results", skipIfNull: true },
 ];
 
 const onClickRow = (row: VocabularyWithIndex) => {
@@ -273,6 +296,10 @@ const onClickRow = (row: VocabularyWithIndex) => {
         tagNames: Array.from(found.tags ?? []).map((t) => t.vocabularyTag),
         createdDateTime: formatToJST(found.createdDateTime),
         updatedDateTime: formatToJST(found.updatedDateTime),
+        quizResults: getRecentQuizResults(
+          vocabularyStore.quizHistories ?? [],
+          found.vocabularyId ?? "",
+        ),
       } as unknown as Vocabulary)
     : null;
 };

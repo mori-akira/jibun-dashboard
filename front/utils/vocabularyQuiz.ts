@@ -82,3 +82,27 @@ export function getDirectionLabel(direction: QuizDirection): string {
     ? "Name → Description"
     : "Description → Name";
 }
+
+/**
+ * 指定ボキャブラリーの直近の回答結果を取得する（方向は問わない）。
+ * 戻り値は古い順（左から古い→右が最新）で、最大 limit 件。
+ */
+export function getRecentQuizResults(
+  histories: VocabularyQuizHistory[],
+  vocabularyId: string,
+  limit = 5,
+): QuizResult[] {
+  const sorted = [...histories].sort(
+    (a, b) =>
+      new Date(b.answeredAt!).getTime() - new Date(a.answeredAt!).getTime(),
+  );
+  const results: QuizResult[] = [];
+  for (const h of sorted) {
+    for (const answer of h.answers ?? []) {
+      if (answer.vocabularyId !== vocabularyId) continue;
+      results.push(answer.result as QuizResult);
+      if (results.length >= limit) return results.reverse();
+    }
+  }
+  return results.reverse();
+}

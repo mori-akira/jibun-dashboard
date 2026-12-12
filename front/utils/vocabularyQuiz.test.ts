@@ -3,6 +3,7 @@ import {
   selectQuizVocabularies,
   getScopeCount,
   getCountOptions,
+  getRecentQuizResults,
 } from "./vocabularyQuiz";
 import type {
   Vocabulary,
@@ -214,5 +215,48 @@ describe("selectQuizVocabularies", () => {
 
   it("ボキャブラリーが空のとき空配列を返す", () => {
     expect(selectQuizVocabularies([], [], [], 5, "FRONT_TO_BACK")).toEqual([]);
+  });
+});
+
+// --- getRecentQuizResults ---
+
+describe("getRecentQuizResults", () => {
+  it("回答履歴がないとき空配列を返す", () => {
+    expect(getRecentQuizResults([], "1")).toEqual([]);
+  });
+
+  it("対象ボキャブラリーの結果のみを古い順に返す（方向は問わない）", () => {
+    const histories = [
+      history("2025-01-03T00:00:00Z", "BACK_TO_FRONT", [
+        { vocabularyId: "1", result: "INCORRECT" },
+      ]),
+      history("2025-01-01T00:00:00Z", "FRONT_TO_BACK", [
+        { vocabularyId: "1", result: "CORRECT" },
+        { vocabularyId: "2", result: "INCORRECT" },
+      ]),
+      history("2025-01-02T00:00:00Z", "FRONT_TO_BACK", [
+        { vocabularyId: "2", result: "CORRECT" },
+      ]),
+    ];
+    expect(getRecentQuizResults(histories, "1")).toEqual([
+      "CORRECT",
+      "INCORRECT",
+    ]);
+  });
+
+  it("最新 limit 件のみを返す", () => {
+    const histories = [1, 2, 3, 4, 5, 6, 7].map((d) =>
+      history(`2025-01-0${d}T00:00:00Z`, "FRONT_TO_BACK", [
+        { vocabularyId: "1", result: d % 2 === 0 ? "CORRECT" : "INCORRECT" },
+      ]),
+    );
+    // 最新 5 件 = 3〜7 日、古い順
+    expect(getRecentQuizResults(histories, "1")).toEqual([
+      "INCORRECT",
+      "CORRECT",
+      "INCORRECT",
+      "CORRECT",
+      "INCORRECT",
+    ]);
   });
 });

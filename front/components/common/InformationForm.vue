@@ -21,7 +21,13 @@
           ...def.itemStyleFunction?.(typedItem[def.field], typedItem),
         }"
       >
-        <span v-if="def.itemType === 'plainText'">{{
+        <slot
+          v-if="$slots[`item-${def.field}`]"
+          :name="`item-${def.field}`"
+          :value="typedItem[def.field]"
+          :item="typedItem"
+        />
+        <span v-else-if="def.itemType === 'plainText'">{{
           typedItem[def.field]
         }}</span>
         <AnchorLink

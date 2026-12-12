@@ -85,7 +85,26 @@
         wrapper-class="flex flex-col items-center w-[80vw]"
         label-class="bg-gray-800 text-white w-28 font-cursive"
         item-class="bg-gray-200 flex-1"
-      />
+      >
+        <template #item-quizResults="{ value }">
+          <div class="flex justify-end gap-1 w-full">
+            <Icon
+              v-for="(result, i) in (value as QuizResult[])"
+              :key="i"
+              :name="
+                result === 'CORRECT' ? 'tabler:circle-check' : 'tabler:circle-x'
+              "
+              :class="result === 'CORRECT' ? 'text-green-600' : 'text-red-500'"
+              class="shrink-0 text-xl"
+            />
+            <span
+              v-if="(value as QuizResult[]).length === 0"
+              class="text-gray-400 text-sm"
+              >No history</span
+            >
+          </div>
+        </template>
+      </InformationForm>
     </ModalWindow>
 
     <ModalWindow
@@ -153,6 +172,8 @@ import { useVocabularyStore } from "~/stores/vocabulary";
 import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
 import { getErrorMessage } from "~/utils/error";
 import { zodToVeeRules } from "~/utils/zod-to-vee-rules";
+import { getRecentQuizResults } from "~/utils/vocabularyQuiz";
+import type { QuizResult } from "~/utils/vocabularyQuiz";
 
 definePageMeta({
   layout: "mobile",
@@ -189,6 +210,7 @@ const fetchData = async () => {
           selectedTagIds.value,
         ),
         vocabularyStore.fetchVocabularyTags(),
+        vocabularyStore.fetchQuizHistories(),
       ]);
     } catch (err) {
       console.error(err);
@@ -296,10 +318,21 @@ const itemDefs: ItemDef[] = [
     skipIfNull: true,
     itemType: "badges",
   },
+  {
+    field: "quizResults",
+    label: "Quiz Results",
+    skipIfNull: true,
+  },
 ];
 const selectedVocabulary = ref<VocabularyWithIndex | null>(null);
 const onClickRow = (row: VocabularyWithIndex) => {
-  selectedVocabulary.value = row;
+  selectedVocabulary.value = {
+    ...row,
+    quizResults: getRecentQuizResults(
+      vocabularyStore.quizHistories ?? [],
+      row.vocabularyId ?? "",
+    ),
+  };
 };
 const onCloseModal = () => (selectedVocabulary.value = null);
 
