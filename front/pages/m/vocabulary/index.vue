@@ -87,7 +87,7 @@
         item-class="bg-gray-200 flex-1"
       >
         <template #item-quizResults="{ value }">
-          <div class="flex justify-end gap-1 w-full">
+          <div class="flex justify-start gap-1 w-full">
             <Icon
               v-for="(result, i) in (value as QuizResult[])"
               :key="i"
