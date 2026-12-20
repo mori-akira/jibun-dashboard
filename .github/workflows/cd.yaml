@@ -391,7 +391,8 @@ jobs:
           fi
 
   # front と api の全リソースのデプロイが成功した後に1度だけ動き、E2E (CodeBuild) を起動するイベントを送る。
-  # どちらにも変更がなければ送らない。back (App Runner) はデプロイの完了を待たないので、
+  # front・api・infra のどれにも変更がなければ送らない。infra を含めるのは、API Gateway のルートの
+  # 切り替えなど、インフラだけの変更もアプリの動作を変えるため。back (App Runner) はデプロイの完了を待たないので、
   # App Runner のデプロイ完了イベントで別に起動する (infra/main/modules/codebuild/trigger.tf)
   e2e-trigger:
     runs-on: ubuntu-latest
@@ -410,7 +411,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # front ジョブと api ジョブの Filter Changes と同じ条件
+      # front・api・infra ジョブの Filter Changes を合わせた条件
       - name: Filter Changes
         id: filter_changes
         uses: dorny/paths-filter@v2
@@ -421,10 +422,11 @@ jobs:
               - "front/**"
               - "openapi/**"
               - "api/**"
+              - "infra/**"
 
       - name: No Changes Notification
         if: steps.filter_changes.outputs.changes != 'true'
-        run: echo "No changes for front or api. Skipping."
+        run: echo "No changes for front, api or infra. Skipping."
 
       - name: Configure AWS Credentials
         if: steps.filter_changes.outputs.changes == 'true'
