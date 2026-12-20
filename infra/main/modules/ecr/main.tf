@@ -1,5 +1,7 @@
 resource "aws_ecr_repository" "this" {
   name = var.app_name
+  # back/ の削除に伴い、イメージごとリポジトリを削除するため
+  force_delete = true
   image_scanning_configuration {
     scan_on_push = true
   }

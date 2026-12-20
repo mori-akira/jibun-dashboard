@@ -11,16 +11,6 @@ resource "aws_apigatewayv2_integration" "frontend_integration" {
   integration_uri    = "http://${var.frontend_bucket_name}.s3-website-${var.region}.amazonaws.com"
 }
 
-resource "aws_apigatewayv2_integration" "apprunner_integration" {
-  api_id             = aws_apigatewayv2_api.http_api.id
-  integration_type   = "HTTP_PROXY"
-  integration_method = "ANY"
-  integration_uri    = "${var.apprunner_url}${var.apprunner_context_path}/{proxy}"
-  request_parameters = {
-    "overwrite:header.X-Origin-Verify" = var.origin_verify_secret
-  }
-}
-
 resource "aws_apigatewayv2_authorizer" "cognito_auth" {
   name             = "CognitoAuth"
   api_id           = aws_apigatewayv2_api.http_api.id
@@ -40,7 +30,7 @@ resource "aws_apigatewayv2_route" "default_route" {
 }
 
 # api/ の Lambda に振り分けるルート。リソース (Lambda) ごとに統合と実行許可を1つずつ作る。
-# ここにないルートは api_v1_proxy で App Runner に流れる
+# ここにない /api/v1 のパスは $default ルートで front (S3) に流れる
 locals {
   lambda_route_list = flatten([
     for name, r in var.lambda_routes : [
@@ -102,14 +92,6 @@ moved {
 moved {
   from = aws_apigatewayv2_route.share_proxy
   to   = aws_apigatewayv2_route.lambda["GET /api/v1/share/{proxy+}"]
-}
-
-resource "aws_apigatewayv2_route" "api_v1_proxy" {
-  api_id             = aws_apigatewayv2_api.http_api.id
-  route_key          = "ANY /api/v1/{proxy+}"
-  target             = "integrations/${aws_apigatewayv2_integration.apprunner_integration.id}"
-  authorization_type = "JWT"
-  authorizer_id      = aws_apigatewayv2_authorizer.cognito_auth.id
 }
 
 resource "aws_cloudwatch_log_group" "http_api_access" {

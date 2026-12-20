@@ -2,7 +2,6 @@
 **/node_modules/
 
 # Build outputs
-back/build/
 front/.nuxt/
 front/.output/
 front/.cache/
@@ -17,11 +16,6 @@ e2e/generated/
 **/*.pyc
 **/*.pyo
 
-# IDE / tool internals
-back/.gradle/
-back/.kotlin/
-back/.idea/
-
 # Playwright test artifacts
 e2e/.playwright/
 
@@ -33,3 +27,6 @@ tool/go.sum
 infra/**/.terraform/
 infra/**/*.tfstate
 infra/**/*.tfstate.backup
+api/local/terraform/.terraform/
+api/local/terraform/*.tfstate*
+api/local/.localstack/

@@ -10,7 +10,6 @@ Python AWS Lambda functions. Each job is self-contained under its own subdirecto
 | `vocabulary-check/` | Scheduled (EventBridge) | Scan all users' vocabularies → check quality via Bedrock → save results to `vocabulary_check_results` |
 | `cardbook-check/` | Scheduled (EventBridge) | Scan all users' cardbook cards → check quality via Bedrock (duplicates scoped per cardbook) → save results to `cardbook_check_results` |
 | `qualification-expiry-check/` | Scheduled (EventBridge) | Scan `qualifications` table for `expirationDate < today` → set `status = "expired"` |
-| `apprunner-ops/` | Manual / EventBridge | Pause or resume the AppRunner service; `action` from event or `ACTION` env var |
 
 ## Per-Job Structure
 

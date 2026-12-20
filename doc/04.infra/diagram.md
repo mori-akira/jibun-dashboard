@@ -17,11 +17,9 @@ flowchart LR
     CDomain["Hosted UI Domain<br>(app-env)"]
   end
 
-  subgraph AR["App Runner サービス"]
-    ARS["Service: jibun-dashboard-env"]
+  subgraph API["API (Lambda)"]
+    ARS["Lambda: api-&lt;resource&gt;<br>リソースごとに1つ"]
   end
-
-  ECR["ECR Repository<br>jibun-dashboard"]
 
   subgraph DDB["DynamoDB"]
     DDBU["User<br>users"]
@@ -29,6 +27,7 @@ flowchart LR
     DDBS["Salary<br>salaries / salary-ocr-tasks"]
     DDBQ["Qualification<br>qualifications"]
     DDBV["Vocabulary<br>vocabularies / vocabulary-tags<br>vocabulary-quiz-histories / vocabulary-check-results"]
+    DDBCB["Cardbook<br>cardbooks / cardbook-cards<br>cardbook-quiz-histories / cardbook-check-results"]
   end
 
   subgraph BATCH["Batch Processing"]
@@ -53,14 +52,14 @@ flowchart LR
   CClient --- CPool
   AGW --> CPool
 
-  %% バックエンド依存
-  ARS --> ECR
+  %% API 依存 (JWT は API Gateway が検証する)
   ARS --> CPool
   ARS --> DDBU
   ARS --> DDBC
   ARS --> DDBS
   ARS --> DDBQ
   ARS --> DDBV
+  ARS --> DDBCB
   ARS --> S3_UP
 
   %% 給与OCRバッチフロー
@@ -83,22 +82,6 @@ flowchart LR
   L_VOCAB --> BED
 ```
 
-## 運用オートメーション
-
-```mermaid
-%%{init: {'flowchart': {'htmlLabels': false}} }%%
-flowchart LR
-
-  subgraph OPS["（Pause / Resume）"]
-    SCH["EventBridge Scheduler<br>cron: 01:00 / 06:00 JST"]
-    LAMBDA["Lambda: apprunner-ops"]
-    ARS["App Runner Service"]
-  end
-
-  SCH --> LAMBDA
-  LAMBDA --> ARS
-```
-
 ## E2Eテスト
 
 ```mermaid
@@ -107,12 +90,10 @@ flowchart LR
 
   subgraph SRC["デプロイ完了イベント"]
     CD["GitHub Actions cd.yaml<br>e2e-trigger (front・api デプロイ後)"]
-    ARS["App Runner Service"]
   end
 
   subgraph EV["EventBridge ルール"]
     EV_CD["Rule: CD Deployed<br>jibun-dashboard-e2e-cd-deployed"]
-    EV_AR["Rule: AppRunner Deploy Succeeded<br>jibun-dashboard-e2e-apprunner-deploy-succeeded"]
   end
 
   subgraph CB["CodeBuild Project<br>jibun-dashboard"]
@@ -127,12 +108,9 @@ flowchart LR
     EMAIL["Alert Email<br>(var.e2e_alert_email)"]
   end
 
-  %% トリガー: cd.yaml / App Runner → CodeBuild
+  %% トリガー: cd.yaml → CodeBuild
   CD --> EV_CD
-  ARS --> EV_AR
-
   EV_CD --> CB_PJT
-  EV_AR --> CB_PJT
 
   %% CodeBuild 実行・依存
   SSM_E2E --> CB_PJT

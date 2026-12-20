@@ -1,0 +1,1 @@
+../../../infra/main/dynamodb_tables.tf

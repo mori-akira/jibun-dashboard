@@ -1,7 +1,7 @@
 # api
 
 AWS Lambda (Go) で動作する Jibun Dashboard の REST API。
-App Runner 上の `back/` から、リソース単位で段階的に移行している (Issue #97)。
+App Runner 上の `back/` (Kotlin / Spring Boot) からリソース単位で移行し、移行後に `back/` は削除した (Issue #97)。
 
 ## ディレクトリ構成
 
@@ -19,6 +19,7 @@ App Runner 上の `back/` から、リソース単位で段階的に移行して
 - `internal/middleware/`: 全リクエスト共通のミドルウェア。アクセスログとパニックからの復帰
 - `internal/config/`: 環境変数からの設定の読み込みと、ロガーの設定
 - `tools/`: go generate から使う開発用のコマンド。デプロイはしない
+- `local/`: ローカル環境。Docker Compose、テーブル等を作る Terraform、シードデータ
 
 リソースは OpenAPI のタグに対応する。
 cardbook、file、qualification、resource、salary、setting、share、sharedlink、user、vocabulary の10個。
@@ -36,11 +37,24 @@ CI (`.github/workflows/ci-api.yaml`) でも再生成し、コミット済みの�
 
 ## ローカルでの起動
 
-back のローカル環境の DynamoDB Local (ポート 8000) と LocalStack (S3・SQS、ポート 4566) を使う。
-移行済みの全リソースを1つのサーバーとして、ポート 8081 で起動する。JWT は検証しない。
+DynamoDB Local (ポート 8000) と LocalStack (S3・SQS、ポート 4566) を使う。Docker、Terraform、AWS CLI が必要。
 
 ```sh
-DYNAMODB_ENDPOINT=http://localhost:8000 S3_ENDPOINT=http://localhost:4566 SQS_ENDPOINT=http://localhost:4566 \
+# コンテナの起動、テーブル・バケット・キューの作成、シードデータの投入
+./local/env.sh up
+# 終了 (データは破棄される)
+./local/env.sh down
+```
+
+テーブルの定義は `local/terraform/dynamodb_tables.tf` (`infra/main/dynamodb_tables.tf` へのシンボリックリンク) で本番と共有する。
+dynamodb-admin (http://localhost:8001) でテーブルの中身を見られる。
+
+全リソースを1つのサーバーとして、ポート 8081 で起動する。JWT は検証せず、Bearer トークンのクレームをそのまま読む。
+トークンは `tool/dev-jwt` で作れる。
+
+```sh
+AWS_ACCESS_KEY_ID=dummy AWS_SECRET_ACCESS_KEY=dummy \
+  DYNAMODB_ENDPOINT=http://localhost:8000 S3_ENDPOINT=http://localhost:4566 SQS_ENDPOINT=http://localhost:4566 \
   SALARY_OCR_QUEUE_URL=http://localhost:4566/000000000000/jibun-dashboard-local-salary-ocr-queue \
   UPLOADS_BUCKET_NAME=jibun-dashboard-local-uploads-bucket \
   USER_ASSETS_BUCKET_NAME=jibun-dashboard-local-user-assets-bucket \

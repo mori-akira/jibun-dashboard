@@ -7,7 +7,6 @@ on:
       - "infra/**"
       - "openapi/**"
       - "front/**"
-      - "back/**"
       - "api/**"
       - "batch/**"
       - ".github/workflows/cd.yaml"
@@ -27,8 +26,6 @@ jobs:
       SESSION_NAME: gh-oidc-${{ github.run_id }}-${{ github.run_attempt }}
       TF_VAR_region: ${{ vars.REGION }}
       TF_VAR_github_url: ${{ github.server_url }}/${{ github.repository }}.git
-      TF_VAR_cognito_user_pool_id: ${{ vars.COGNITO_USER_POOL_ID }}
-      TF_VAR_cognito_client_id: ${{ vars.COGNITO_CLIENT_ID }}
       TF_VAR_cognito_domain: ${{ vars.COGNITO_DOMAIN }}
       TF_VAR_cognito_callback_url: ${{ vars.COGNITO_CALLBACK_URL }}
       TF_VAR_cognito_logout_url: ${{ vars.COGNITO_LOGOUT_URL }}
@@ -176,90 +173,6 @@ jobs:
         run: |
           aws s3 sync front/dist s3://${{ vars.FRONT_BUCKET_NAME }} --delete --quiet
 
-  back:
-    runs-on: ubuntu-latest
-    needs: [infra]
-    # 定期再ビルド（rebuild-back-image.yaml）と同じグループにして、イメージの push を直列化する
-    concurrency:
-      group: back-image-push
-    permissions:
-      id-token: write
-      contents: read
-    environment: dev
-    defaults:
-      run:
-        working-directory: back
-
-    env:
-      ROLE_ARN: arn:aws:iam::${{ secrets.AWS_ID }}:role/${{ secrets.ROLE_NAME }}
-      SESSION_NAME: gh-oidc-${{ github.run_id }}-${{ github.run_attempt }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Filter Changes
-        id: filter_changes
-        uses: dorny/paths-filter@v2
-        with:
-          filters: |
-            changes:
-              - ".github/workflows/cd.yaml"
-              - "back/**"
-              - "openapi/**"
-
-      - name: No Changes Notification
-        if: steps.filter_changes.outputs.changes != 'true'
-        run: echo "No changes. Skipping this job."
-
-      - name: Setup JDK
-        if: steps.filter_changes.outputs.changes == 'true'
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: "gradle"
-
-      - name: Make Gradle Wrapper Executable
-        if: steps.filter_changes.outputs.changes == 'true'
-        run: sudo chmod +x gradlew
-
-      - name: Build Jar
-        if: steps.filter_changes.outputs.changes == 'true'
-        run: |
-          ./gradlew \
-            openApiGenerate \
-            spotlessKotlinGeneratedApply \
-            detekt \
-            spotlessCheck \
-            test \
-            bootJar \
-            --no-daemon
-
-      - name: Configure AWS Credentials
-        if: steps.filter_changes.outputs.changes == 'true'
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ env.ROLE_ARN }}
-          role-session-name: ${{ env.SESSION_NAME }}
-          aws-region: ${{ vars.REGION }}
-
-      - name: Login To Amazon ECR
-        if: steps.filter_changes.outputs.changes == 'true'
-        id: ecr
-        uses: aws-actions/amazon-ecr-login@v2
-
-      - name: Build & Push Image
-        if: steps.filter_changes.outputs.changes == 'true'
-        run: |
-          REPO="${{ steps.ecr.outputs.registry }}/${{ vars.APP_NAME }}"
-          docker buildx build \
-            --platform linux/amd64 \
-            -t "$REPO:latest" \
-            -t "$REPO:${{ github.sha }}" \
-            --push \
-            .
-
   api:
     name: api (${{ matrix.resource.name }})
     runs-on: ubuntu-latest
@@ -360,8 +273,7 @@ jobs:
 
   # front と api の全リソースのデプロイが成功した後に1度だけ動き、E2E (CodeBuild) を起動するイベントを送る。
   # front・api・infra のどれにも変更がなければ送らない。infra を含めるのは、API Gateway のルートの
-  # 切り替えなど、インフラだけの変更もアプリの動作を変えるため。back (App Runner) はデプロイの完了を待たないので、
-  # App Runner のデプロイ完了イベントで別に起動する (infra/main/modules/codebuild/trigger.tf)
+  # 切り替えなど、インフラだけの変更もアプリの動作を変えるため
   e2e-trigger:
     runs-on: ubuntu-latest
     needs: [front, api]
@@ -430,8 +342,6 @@ jobs:
         batch:
           - name: salary-ocr
             filter: salary-ocr
-          - name: apprunner-ops
-            filter: apprunner-ops
           - name: qualification-expiry-check
             filter: qualification-expiry-check
           - name: vocabulary-check
@@ -458,9 +368,6 @@ jobs:
             salary-ocr:
               - ".github/workflows/cd.yaml"
               - "batch/salary-ocr/**"
-            apprunner-ops:
-              - ".github/workflows/cd.yaml"
-              - "batch/apprunner-ops/**"
             qualification-expiry-check:
               - ".github/workflows/cd.yaml"
               - "batch/qualification-expiry-check/**"

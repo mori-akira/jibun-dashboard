@@ -28,31 +28,6 @@ variable "user_pool_client_id" {
   type        = string
 }
 
-variable "apprunner_url" {
-  description = "App RunnerのURL"
-  type        = string
-  validation {
-    condition     = can(regex("^https?://", var.apprunner_url))
-    error_message = "Protocol must be http or https."
-  }
-}
-
-variable "origin_verify_secret" {
-  description = "App Runnerへの転送時に付与するX-Origin-Verifyヘッダの値"
-  type        = string
-  sensitive   = true
-}
-
-variable "apprunner_context_path" {
-  description = "App Runnerのコンテキストパス"
-  type        = string
-  default     = "/api/v1"
-  validation {
-    condition     = can(regex("^/", var.apprunner_context_path))
-    error_message = "apprunner_context_path must start with '/'."
-  }
-}
-
 variable "lambda_routes" {
   description = "api/ の Lambda に振り分けるルート。キーはリソース名、authorization は JWT か NONE"
   type = map(object({

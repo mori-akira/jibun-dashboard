@@ -26,16 +26,15 @@ main/
   main.tf            # Module composition
   variables.tf       # Input variables (app_name, env_name, region, etc.)
   terraform.tfvars   # Variable values (not committed for prod secrets)
-  dynamodb_tables.tf # DynamoDB table definitions
+  dynamodb_tables.tf # DynamoDB table definitions (also used by api/local through a symlink)
   modules/
+    api-lambda/    # Lambda function for one api/ resource
     apigateway/    # API Gateway (HTTP API)
     application/   # Application tag / metadata
-    apprunner/     # AppRunner service for back
     batch/         # Lambda functions for batch jobs
     codebuild/     # CodeBuild for CI/CD
     cognito/       # Cognito User Pool & App Client
     dynamodb/      # DynamoDB tables
-    ecr/           # ECR repository for Docker images
     frontend/      # S3 + CloudFront for front
     uploads/       # S3 bucket for payslip uploads
     user-assets/   # S3 bucket for user assets
@@ -43,6 +42,5 @@ main/
 
 ## Key Notes
 
-- AppRunner default log groups must be imported manually on first deploy (see `infra/README.md`).
 - Terraform state is stored remotely in S3 (configured in `bootstrap/`).
 - Required env var: `TF_VAR_region`

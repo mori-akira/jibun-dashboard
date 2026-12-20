@@ -1,7 +1,7 @@
 # CLAUDE.md — api
 
 Go implementation of the REST API, running on AWS Lambda behind API Gateway (HTTP API).
-This module is replacing `back/` (Kotlin / Spring Boot on App Runner) resource by resource. See Issue #97.
+It replaced `back/` (Kotlin / Spring Boot on App Runner), which was removed after the migration (Issue #97).
 
 ## Policy
 
@@ -9,7 +9,7 @@ This module is replacing `back/` (Kotlin / Spring Boot on App Runner) resource b
 - One Lambda per resource (share, qualifications, vocabularies, ...). All Lambdas live in this single Go module.
 - Server stubs are generated from `openapi/openapi.yaml` with oapi-codegen (strict server mode). Never edit generated code.
 - JWT is verified by the API Gateway JWT authorizer (Cognito). Handlers only read claims (`sub`, `email`) from the request context.
-- Routes not yet migrated keep falling through to App Runner via `ANY /api/v1/{proxy+}`.
+- Every operation of the spec has its own API Gateway route. A path without a route falls through to the front (S3).
 
 ## Directory Layout
 
@@ -34,6 +34,7 @@ api/
     ├ middleware/         — net/http middlewares applied to every request (logging, panic recovery)
     └ config/             — Configuration from environment variables, and the logger
 tools/                    — Development commands run by go generate (not deployed)
+local/                    — Local environment (Docker Compose, Terraform for the tables, seed data)
 ```
 
 `<resource>` is the OpenAPI tag in lower case without separators:
@@ -50,9 +51,10 @@ cardbook, file, qualification, resource, salary, setting, share, sharedlink, use
 
 - Handlers return `apperror.NotFound(...)` and friends for expected failures. Any other error becomes a 500
   response with `UNEXPECTED_ERROR`, and its cause is logged, not returned.
-- Responses must stay compatible with `back/`: return `[]` (not `null`) for empty lists,
-  and keep the error messages. Unlike `back/`, nil fields are omitted instead of being written as `null`.
-- Repository `*Item` types mirror the attributes that `back/` stores, because both share the tables.
+- Responses keep what the front relies on since `back/`: return `[]` (not `null`) for empty lists,
+  and keep the error messages. Nil fields are omitted instead of being written as `null`.
+- Repository `*Item` types keep the attributes that `back/` stored, because the batches read the same tables
+  and the existing items were written by `back/`.
 
 ## Code Generation
 
@@ -80,12 +82,12 @@ When adding a tag, add `config/<resource>.yaml` and a `//go:generate` line in `i
   with placeholder code. `cd.yaml` (job `api`) builds and uploads the real code on every push to `api/**`.
   After the front and every resource are deployed, the `e2e-trigger` job sends one EventBridge event that starts
   the E2E tests (CodeBuild) once, however many were updated.
-- When migrating a resource: add a `module "api_<resource>"` in `infra/main/main.tf` (with only the permissions
-  and environment variables it needs), add the resource to the `api` job matrix in `cd.yaml`, and point its
-  API Gateway routes to the Lambda. One push can do all of it: the `api` job runs after the `infra` job,
+- When adding a resource: add a `module "api_<resource>"` in `infra/main/main.tf` (with only the permissions
+  and environment variables it needs), add the resource to the `api` job matrix in `cd.yaml`, and add its
+  API Gateway routes to `lambda_routes`. One push can do all of it: the `api` job runs after the `infra` job,
   so the routes reach the placeholder code only until the real code is uploaded a few minutes later.
-- Switch a route and remove its old App Runner integration in separate applies. Terraform deletes the removed
-  integration while the route still points to it, and API Gateway rejects that with a 409 ConflictException.
+- When moving a route to another integration, remove the old integration in a later apply. Terraform deletes the
+  removed integration while the route still points to it, and API Gateway rejects that with a 409 ConflictException.
 
 ## Development
 
@@ -93,7 +95,10 @@ When adding a tag, add `config/<resource>.yaml` and a `//go:generate` line in `i
 go test ./...
 go vet ./...
 
-# Local server with every migrated resource on :8081 (DynamoDB Local from back/local)
+# Local environment: DynamoDB Local, LocalStack (S3, SQS), tables, buckets, queue and seed data (see local/env.sh)
+./local/env.sh up
+
+# Local server with every resource on :8081 (the full set of env vars is in README.md)
 DYNAMODB_ENDPOINT=http://localhost:8000 go run ./cmd/local
 
 # Lambda binary

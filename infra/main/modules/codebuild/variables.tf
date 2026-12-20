@@ -59,21 +59,10 @@ variable "password" {
   sensitive   = true
 }
 
-variable "enable_trigger_apprunner" {
-  description = "App Runnerデプロイ成功→E2E起動の有効/無効"
-  type        = bool
-  default     = true
-}
-
 variable "enable_trigger_cd" {
   description = "cd.yaml の front・api デプロイ完了→E2E起動の有効/無効"
   type        = bool
   default     = true
-}
-
-variable "apprunner_service_arn" {
-  description = "バックエンドのAppRunner Service ARN"
-  type        = string
 }
 
 variable "alert_email" {

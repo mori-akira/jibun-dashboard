@@ -71,43 +71,6 @@ module "batch_salary_ocr" {
   salary_ocr_tasks_table_arn  = module.dynamodb["salary_ocr_tasks"].table_arn
 }
 
-module "apprunner" {
-  source             = "./modules/apprunner"
-  region             = var.region
-  app_name           = var.app_name
-  env_name           = var.env_name
-  application_tag    = module.application.application_tag
-  ecr_repository_url = module.ecr.repository_url
-  ecr_repository_arn = module.ecr.repository_arn
-
-  dynamodb_table_arns = [
-    for k, m in module.dynamodb : m.table_arn
-  ]
-
-  cognito_user_pool_id = var.cognito_user_pool_id
-  cognito_client_id    = var.cognito_client_id
-  cognito_domain       = var.cognito_domain
-
-  uploads_bucket_name = module.uploads.bucket_name
-  uploads_bucket_arn  = module.uploads.bucket_arn
-
-  user_assets_bucket_name = module.user_assets.bucket_name
-  user_assets_bucket_arn  = module.user_assets.bucket_arn
-
-  sqs_queue_arns       = [module.batch_salary_ocr.sqs_queue_arn]
-  salary_ocr_queue_url = module.batch_salary_ocr.sqs_queue_url
-
-  app_share_base_url = var.api_gateway_origin
-}
-
-module "batch_apprunner_ops" {
-  source                = "./modules/batch/apprunner-ops"
-  application_tag       = module.application.application_tag
-  app_name              = var.app_name
-  env_name              = var.env_name
-  apprunner_service_arn = module.apprunner.apprunner_service_arn
-}
-
 module "batch_qualification_expiry_check" {
   source                    = "./modules/batch/qualification-expiry-check"
   application_tag           = module.application.application_tag
@@ -375,15 +338,12 @@ module "api_cardbook" {
 }
 
 module "apigateway" {
-  source                 = "./modules/apigateway"
-  region                 = var.region
-  application_tag        = module.application.application_tag
-  frontend_bucket_name   = module.frontend.bucket_name
-  user_pool_id           = module.cognito.user_pool_id
-  user_pool_client_id    = module.cognito.user_pool_client_id
-  apprunner_url          = "https://${module.apprunner.apprunner_service_url}"
-  apprunner_context_path = "/api/v1"
-  origin_verify_secret   = module.apprunner.origin_verify_secret
+  source               = "./modules/apigateway"
+  region               = var.region
+  application_tag      = module.application.application_tag
+  frontend_bucket_name = module.frontend.bucket_name
+  user_pool_id         = module.cognito.user_pool_id
+  user_pool_client_id  = module.cognito.user_pool_client_id
 
   lambda_routes = {
     share = {
@@ -497,15 +457,14 @@ module "apigateway" {
 }
 
 module "codebuild" {
-  region                = var.region
-  source                = "./modules/codebuild"
-  project_name          = var.app_name
-  application_tag       = module.application.application_tag
-  github_url            = var.github_url
-  app_url               = module.apigateway.apigw_url
-  cognito_domain        = "${var.cognito_domain}.auth.${var.region}.amazoncognito.com"
-  username              = var.e2e_username
-  password              = var.e2e_password
-  apprunner_service_arn = module.apprunner.apprunner_service_arn
-  alert_email           = var.e2e_alert_email
+  region          = var.region
+  source          = "./modules/codebuild"
+  project_name    = var.app_name
+  application_tag = module.application.application_tag
+  github_url      = var.github_url
+  app_url         = module.apigateway.apigw_url
+  cognito_domain  = "${var.cognito_domain}.auth.${var.region}.amazoncognito.com"
+  username        = var.e2e_username
+  password        = var.e2e_password
+  alert_email     = var.e2e_alert_email
 }

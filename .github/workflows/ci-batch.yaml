@@ -16,8 +16,6 @@ jobs:
         batch:
           - name: salary-ocr
             filter: salary-ocr
-          - name: apprunner-ops
-            filter: apprunner-ops
           - name: qualification-expiry-check
             filter: qualification-expiry-check
           - name: vocabulary-check
@@ -36,8 +34,6 @@ jobs:
           filters: |
             salary-ocr:
               - "batch/salary-ocr/**"
-            apprunner-ops:
-              - "batch/apprunner-ops/**"
             qualification-expiry-check:
               - "batch/qualification-expiry-check/**"
             vocabulary-check:
