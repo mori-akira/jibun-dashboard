@@ -24,7 +24,8 @@ Python AWS Lambda functions. Each job is self-contained under its own subdirecto
 <job>/
   index.py          # lambda_handler entry point
   test_index.py     # unit tests (pytest)
-  requirements.txt  # boto3>=1.34, python-dotenv>=1.0.0
+  requirements.in   # direct dependencies (boto3)
+  requirements.txt  # pinned with uv pip compile from requirements.in
   prompts/          # Bedrock prompt files (salary-ocr, vocabulary-check only)
 ```
 
