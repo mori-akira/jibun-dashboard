@@ -40,3 +40,13 @@ func NewSettingRepository(db DynamoDB, cfg config.Config) *SettingRepository {
 func (r *SettingRepository) Get(ctx context.Context, userID string) (*SettingItem, error) {
 	return getItem[SettingItem](ctx, r.db, r.table, map[string]any{"userId": userID})
 }
+
+// Put saves the setting of item.UserID, replacing the current one.
+func (r *SettingRepository) Put(ctx context.Context, item SettingItem) error {
+	return putItem(ctx, r.db, r.table, item)
+}
+
+// PutIfAbsent saves item only when the user has no setting yet, and returns whether it did.
+func (r *SettingRepository) PutIfAbsent(ctx context.Context, item SettingItem) (bool, error) {
+	return putItemIfAbsent(ctx, r.db, r.table, "userId", item)
+}

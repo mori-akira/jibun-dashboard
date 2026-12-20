@@ -6,6 +6,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -24,6 +25,7 @@ type DynamoDB interface {
 	GetItem(ctx context.Context, in *dynamodb.GetItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.GetItemOutput, error)
 	Query(ctx context.Context, in *dynamodb.QueryInput, opts ...func(*dynamodb.Options)) (*dynamodb.QueryOutput, error)
 	BatchGetItem(ctx context.Context, in *dynamodb.BatchGetItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.BatchGetItemOutput, error)
+	PutItem(ctx context.Context, in *dynamodb.PutItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.PutItemOutput, error)
 }
 
 // NewDynamoDBClient creates a client from the default AWS configuration.
@@ -80,6 +82,41 @@ func getItem[T any](ctx context.Context, db DynamoDB, table string, key map[stri
 		return nil, fmt.Errorf("decode %s: %w", table, err)
 	}
 	return &item, nil
+}
+
+// putItem writes item, replacing any item with the same key.
+func putItem(ctx context.Context, db DynamoDB, table string, item any) error {
+	av, err := attributevalue.MarshalMap(item)
+	if err != nil {
+		return fmt.Errorf("encode %s: %w", table, err)
+	}
+	if _, err := db.PutItem(ctx, &dynamodb.PutItemInput{TableName: aws.String(table), Item: av}); err != nil {
+		return fmt.Errorf("put %s: %w", table, err)
+	}
+	return nil
+}
+
+// putItemIfAbsent writes item only when no item has the same partition key (attr).
+// It returns false, without an error, when one already exists.
+func putItemIfAbsent(ctx context.Context, db DynamoDB, table, attr string, item any) (bool, error) {
+	av, err := attributevalue.MarshalMap(item)
+	if err != nil {
+		return false, fmt.Errorf("encode %s: %w", table, err)
+	}
+	_, err = db.PutItem(ctx, &dynamodb.PutItemInput{
+		TableName:                aws.String(table),
+		Item:                     av,
+		ConditionExpression:      aws.String("attribute_not_exists(#pk)"),
+		ExpressionAttributeNames: map[string]string{"#pk": attr},
+	})
+	var exists *types.ConditionalCheckFailedException
+	if errors.As(err, &exists) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("put %s: %w", table, err)
+	}
+	return true, nil
 }
 
 // byPartitionKey builds a query for every item that has the given partition key value.
