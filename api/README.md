@@ -28,6 +28,8 @@ cardbook、file、qualification、resource、salary、setting、share、sharedli
 go generate ./internal/openapi
 ```
 
+CI (`.github/workflows/ci-api.yaml`) でも再生成し、コミット済みの生成コードと差分があれば失敗する。
+
 ## ローカルでの起動
 
 back のローカル環境の DynamoDB Local (ポート 8000) を使う。

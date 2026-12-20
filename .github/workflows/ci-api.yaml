@@ -1,0 +1,59 @@
+name: Continuous Integration - API
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "api/**"
+      - "openapi/**"
+      - ".github/workflows/ci-api.yaml"
+
+jobs:
+
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Check Generated Code Is Up To Date
+        run: |
+          go generate ./internal/openapi
+          if [ -n "$(git status --porcelain -- .)" ]; then
+            git status --porcelain -- .
+            echo "::error::Generated code is out of date. Run 'go generate ./internal/openapi' in api/ and commit the result."
+            exit 1
+          fi
+
+      - name: Check go.mod Is Tidy
+        run: go mod tidy -diff
+
+      - name: Check Format
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "$unformatted"
+            echo "::error::Files are not formatted. Run 'go fmt ./...' in api/."
+            exit 1
+          fi
+
+      - name: Run Vet
+        run: go vet ./...
+
+      - name: Run Tests
+        run: go test ./...

@@ -67,6 +67,7 @@ It needs Node.js, because the steps are:
    Each tag package dot-imports the models, so it only contains its own operations.
 
 If generation fails on a duplicate type name, it is usually an inline enum. Fix the shared spec rather than working around it here (see `openapi/CLAUDE.md`).
+CI (`.github/workflows/ci-api.yaml`) regenerates the code and fails if it differs from what is committed.
 When adding a tag, add `config/<resource>.yaml` and a `//go:generate` line in `internal/openapi/generate.go`.
 
 ## Development
