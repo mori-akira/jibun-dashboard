@@ -26,7 +26,6 @@
     "@vee-validate/rules": "^4.15.1",
     "@vuepic/vue-datepicker": "^11.0.2",
     "axios": "^1.5.1",
-    "better-sqlite3": "^11.10.0",
     "chart.js": "^4.5.0",
     "codemirror": "^6.0.2",
     "dompurify": "^3.5.1",
