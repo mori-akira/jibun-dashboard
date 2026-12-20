@@ -216,6 +216,89 @@ module "api_user" {
   ]
 }
 
+module "api_sharedlink" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "sharedlink"
+
+  environment_variables = {
+    SHARE_BASE_URL = var.api_gateway_origin
+  }
+  dynamodb_actions = [
+    "dynamodb:GetItem",
+    "dynamodb:Query",
+    "dynamodb:PutItem",
+    "dynamodb:DeleteItem",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["shared_links"].table_arn,
+  ]
+}
+
+# 証明書ファイルを uploads バケットから user-assets バケットへコピーし、差し替え・削除で消す
+module "api_qualification" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "qualification"
+
+  environment_variables = {
+    UPLOADS_BUCKET_NAME     = module.uploads.bucket_name
+    USER_ASSETS_BUCKET_NAME = module.user_assets.bucket_name
+  }
+  dynamodb_actions = [
+    "dynamodb:GetItem",
+    "dynamodb:Query",
+    "dynamodb:PutItem",
+    "dynamodb:DeleteItem",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["qualifications"].table_arn,
+  ]
+  policy_statements = [
+    {
+      sid       = "ReadUploads"
+      actions   = ["s3:GetObject"]
+      resources = ["${module.uploads.bucket_arn}/*"]
+    },
+    {
+      sid       = "WriteUserAssets"
+      actions   = ["s3:PutObject", "s3:DeleteObject"]
+      resources = ["${module.user_assets.bucket_arn}/*"]
+    },
+  ]
+}
+
+# 署名付き URL を発行するだけで、DynamoDB は使わない。
+# URL でのアップロード・ダウンロードは、発行した Lambda の権限で許可される
+module "api_file" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "file"
+
+  environment_variables = {
+    UPLOADS_BUCKET_NAME     = module.uploads.bucket_name
+    USER_ASSETS_BUCKET_NAME = module.user_assets.bucket_name
+  }
+  policy_statements = [
+    {
+      sid       = "PutUploads"
+      actions   = ["s3:PutObject"]
+      resources = ["${module.uploads.bucket_arn}/*"]
+    },
+    {
+      sid       = "GetUserAssets"
+      actions   = ["s3:GetObject"]
+      resources = ["${module.user_assets.bucket_arn}/*"]
+    },
+  ]
+}
+
 module "apigateway" {
   source                 = "./modules/apigateway"
   region                 = var.region
@@ -250,6 +333,31 @@ module "apigateway" {
       function_name = module.api_user.function_name
       invoke_arn    = module.api_user.invoke_arn
       route_keys    = ["GET /api/v1/users", "PUT /api/v1/users", "PUT /api/v1/users/password"]
+      authorization = "JWT"
+    }
+    sharedlink = {
+      function_name = module.api_sharedlink.function_name
+      invoke_arn    = module.api_sharedlink.invoke_arn
+      route_keys    = ["GET /api/v1/shared-links", "POST /api/v1/shared-links", "DELETE /api/v1/shared-links/{token}"]
+      authorization = "JWT"
+    }
+    qualification = {
+      function_name = module.api_qualification.function_name
+      invoke_arn    = module.api_qualification.invoke_arn
+      route_keys = [
+        "GET /api/v1/qualifications",
+        "POST /api/v1/qualifications",
+        "GET /api/v1/qualifications/{qualificationId}",
+        "PUT /api/v1/qualifications/{qualificationId}",
+        "DELETE /api/v1/qualifications/{qualificationId}",
+      ]
+      authorization = "JWT"
+    }
+    # upload-mock はローカルの front のモックだけが使うので、ルートを作らない
+    file = {
+      function_name = module.api_file.function_name
+      invoke_arn    = module.api_file.invoke_arn
+      route_keys    = ["POST /api/v1/files/upload-url", "GET /api/v1/files/user-assets/download-url"]
       authorization = "JWT"
     }
   }

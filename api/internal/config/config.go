@@ -4,7 +4,9 @@ package config
 import (
 	"log/slog"
 	"os"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // Config is the runtime configuration shared by every Lambda and the local server.
@@ -19,6 +21,17 @@ type Config struct {
 	// BasePath is the path prefix of every route, matching the API Gateway route "/api/v1/...".
 	BasePath string
 	LogLevel slog.Level
+
+	// ShareBaseURL is the origin of the front, used to build the URL of a shared link.
+	ShareBaseURL string
+	// S3Endpoint overrides the S3 endpoint and uses path-style URLs. Set it only for LocalStack.
+	S3Endpoint string
+	// UploadsBucket receives files from the browser through presigned URLs.
+	UploadsBucket       string
+	UploadsURLExpiresIn time.Duration
+	// UserAssetsBucket keeps the files that belong to a record (e.g. a qualification certificate).
+	UserAssetsBucket       string
+	UserAssetsURLExpiresIn time.Duration
 }
 
 // Load reads the configuration. Every value has a default for local development.
@@ -30,6 +43,13 @@ func Load() Config {
 		DynamoDBEndpoint: os.Getenv("DYNAMODB_ENDPOINT"),
 		BasePath:         getenv("API_BASE_PATH", "/api/v1"),
 		LogLevel:         parseLevel(os.Getenv("LOG_LEVEL")),
+
+		ShareBaseURL:           getenv("SHARE_BASE_URL", "http://localhost:3333"),
+		S3Endpoint:             os.Getenv("S3_ENDPOINT"),
+		UploadsBucket:          os.Getenv("UPLOADS_BUCKET_NAME"),
+		UploadsURLExpiresIn:    seconds("UPLOADS_BUCKET_DEFAULT_EXPIRES_IN", 3600),
+		UserAssetsBucket:       os.Getenv("USER_ASSETS_BUCKET_NAME"),
+		UserAssetsURLExpiresIn: seconds("USER_ASSETS_BUCKET_DEFAULT_EXPIRES_IN", 3600),
 	}
 }
 
@@ -43,6 +63,15 @@ func getenv(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+// seconds reads a positive number of seconds. It falls back when the value is missing or invalid.
+func seconds(key string, fallback int) time.Duration {
+	n, err := strconv.Atoi(os.Getenv(key))
+	if err != nil || n <= 0 {
+		n = fallback
+	}
+	return time.Duration(n) * time.Second
 }
 
 func parseLevel(s string) slog.Level {

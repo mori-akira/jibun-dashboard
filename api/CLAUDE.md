@@ -25,6 +25,8 @@ api/
     │   ├ <resource>/     — Strict server interface for one OpenAPI tag
     │   └ config/         — oapi-codegen configs
     ├ repository/         — DynamoDB access, one file per table. Shared by features
+    ├ storage/            — S3 access: presigned URLs and user assets. Shared by features
+    ├ convert/            — Conversions from repository items to API models. Shared by features
     ├ auth/               — Reads JWT claims (sub, email) from the request
     ├ apperror/           — Application errors and their mapping to ErrorInfo responses
     ├ middleware/         — net/http middlewares applied to every request (logging, panic recovery)
@@ -76,9 +78,10 @@ When adding a tag, add `config/<resource>.yaml` and a `//go:generate` line in `i
   with placeholder code. `cd.yaml` (job `api`) builds and uploads the real code on every push to `api/**`.
   After the front and every resource are deployed, the `e2e-trigger` job sends one EventBridge event that starts
   the E2E tests (CodeBuild) once, however many were updated.
-- When migrating a resource: add a `module "api_<resource>"` in `infra/main/main.tf` (with only the DynamoDB actions
-  and tables it needs), add the resource to the `api` job matrix in `cd.yaml`, deploy, and only then point its
-  API Gateway routes to the Lambda.
+- When migrating a resource: add a `module "api_<resource>"` in `infra/main/main.tf` (with only the permissions
+  and environment variables it needs), add the resource to the `api` job matrix in `cd.yaml`, and point its
+  API Gateway routes to the Lambda. One push can do all of it: the `api` job runs after the `infra` job,
+  so the routes reach the placeholder code only until the real code is uploaded a few minutes later.
 - Switch a route and remove its old App Runner integration in separate applies. Terraform deletes the removed
   integration while the route still points to it, and API Gateway rejects that with a 409 ConflictException.
 
@@ -102,6 +105,10 @@ GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags lambda.norpc -o dist/share/
 | `DYNAMODB_ENDPOINT` | (empty) | DynamoDB Local only |
 | `API_BASE_PATH` | `/api/v1` | Route prefix, matching API Gateway |
 | `LOG_LEVEL` | `info` | `debug` also logs 4xx causes |
+| `SHARE_BASE_URL` | `http://localhost:3333` | Origin of the front, for the URL of a shared link |
+| `UPLOADS_BUCKET_NAME` / `USER_ASSETS_BUCKET_NAME` | (empty) | S3 buckets of the File and Qualification APIs |
+| `UPLOADS_BUCKET_DEFAULT_EXPIRES_IN` / `USER_ASSETS_BUCKET_DEFAULT_EXPIRES_IN` | `3600` | Presigned URL lifetime in seconds |
+| `S3_ENDPOINT` | (empty) | LocalStack only (path-style URLs) |
 | `PORT` | `8081` | `cmd/local` only |
 
 

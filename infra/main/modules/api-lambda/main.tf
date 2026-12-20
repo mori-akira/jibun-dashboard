@@ -26,13 +26,25 @@ resource "aws_iam_role_policy_attachment" "lambda_basic_execution" {
 }
 
 data "aws_iam_policy_document" "this" {
-  statement {
-    sid     = "DynamoDB"
-    actions = var.dynamodb_actions
-    resources = concat(
-      var.dynamodb_table_arns,
-      [for arn in var.dynamodb_table_arns : "${arn}/index/*"],
-    )
+  dynamic "statement" {
+    for_each = length(var.dynamodb_actions) > 0 ? [1] : []
+    content {
+      sid     = "DynamoDB"
+      actions = var.dynamodb_actions
+      resources = concat(
+        var.dynamodb_table_arns,
+        [for arn in var.dynamodb_table_arns : "${arn}/index/*"],
+      )
+    }
+  }
+
+  dynamic "statement" {
+    for_each = var.policy_statements
+    content {
+      sid       = statement.value.sid
+      actions   = statement.value.actions
+      resources = statement.value.resources
+    }
   }
 }
 
@@ -73,11 +85,11 @@ resource "aws_lambda_function" "this" {
   tags             = var.application_tag
 
   environment {
-    variables = {
+    variables = merge(var.environment_variables, {
       APP_NAME  = var.app_name
       ENV_NAME  = var.env_name
       LOG_LEVEL = var.log_level
-    }
+    })
   }
 
   depends_on = [

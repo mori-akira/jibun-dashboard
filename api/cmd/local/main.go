@@ -13,18 +13,24 @@ import (
 
 	"github.com/mori-akira/jibun-dashboard/api/internal/app"
 	"github.com/mori-akira/jibun-dashboard/api/internal/auth"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/file"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/qualification"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/resource"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/setting"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/share"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/sharedlink"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/user"
 )
 
 func main() {
 	deps := app.Init()
 	h := app.Handler(deps, auth.UnverifiedBearer,
+		file.Mount,
+		qualification.Mount,
 		resource.Mount,
 		setting.Mount,
 		share.Mount,
+		sharedlink.Mount,
 		user.Mount,
 	)
 

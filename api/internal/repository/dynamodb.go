@@ -24,6 +24,7 @@ type DynamoDB interface {
 	Query(ctx context.Context, in *dynamodb.QueryInput, opts ...func(*dynamodb.Options)) (*dynamodb.QueryOutput, error)
 	BatchGetItem(ctx context.Context, in *dynamodb.BatchGetItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.BatchGetItemOutput, error)
 	PutItem(ctx context.Context, in *dynamodb.PutItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.PutItemOutput, error)
+	DeleteItem(ctx context.Context, in *dynamodb.DeleteItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.DeleteItemOutput, error)
 }
 
 // NewDynamoDBClient creates a client from the shared AWS configuration.
@@ -82,6 +83,18 @@ func putItem(ctx context.Context, db DynamoDB, table string, item any) error {
 	}
 	if _, err := db.PutItem(ctx, &dynamodb.PutItemInput{TableName: aws.String(table), Item: av}); err != nil {
 		return fmt.Errorf("put %s: %w", table, err)
+	}
+	return nil
+}
+
+// deleteItem deletes the item with the key. Deleting a missing item is not an error.
+func deleteItem(ctx context.Context, db DynamoDB, table string, key map[string]any) error {
+	k, err := attributevalue.MarshalMap(key)
+	if err != nil {
+		return fmt.Errorf("encode key: %w", err)
+	}
+	if _, err := db.DeleteItem(ctx, &dynamodb.DeleteItemInput{TableName: aws.String(table), Key: k}); err != nil {
+		return fmt.Errorf("delete %s: %w", table, err)
 	}
 	return nil
 }

@@ -287,6 +287,9 @@ jobs:
           - name: setting
           - name: resource
           - name: user
+          - name: sharedlink
+          - name: qualification
+          - name: file
 
     steps:
       - name: Checkout
