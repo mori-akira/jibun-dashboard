@@ -174,7 +174,6 @@ jobs:
           aws s3 sync front/dist s3://${{ vars.FRONT_BUCKET_NAME }} --delete --quiet
 
   api:
-    name: api (${{ matrix.resource.name }})
     runs-on: ubuntu-latest
     needs: [infra]
     permissions:
@@ -191,27 +190,13 @@ jobs:
       APP_NAME: ${{ vars.APP_NAME }}
       ENV_NAME: ${{ vars.ENV_NAME }}
 
-    # 1リソース = 1 Lambda。移行したリソースをここに追加する
-    # 動作の確認は、e2e-trigger ジョブが起動する E2E に任せる
-    strategy:
-      matrix:
-        resource:
-          - name: share
-          - name: setting
-          - name: resource
-          - name: user
-          - name: sharedlink
-          - name: qualification
-          - name: file
-          - name: salary
-          - name: vocabulary
-          - name: cardbook
-
+    # 1リソース = 1 Lambda。api/cmd/ のディレクトリ (local を除く) を全部ビルドし、
+    # <APP_NAME>-<ENV_NAME>-api-<リソース> にデプロイする。動作の確認は、e2e-trigger ジョブが起動する E2E に任せる
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 全 Lambda が internal/ を共有するので、api/ のどこが変わっても全リソースをビルドする
+      # 全 Lambda が internal/ を共有するので、api/ のどこが変わっても全リソースをデプロイする
       - name: Filter Changes
         id: filter_changes
         uses: dorny/paths-filter@v2
@@ -223,7 +208,7 @@ jobs:
 
       - name: No Changes Notification
         if: steps.filter_changes.outputs.changes != 'true'
-        run: echo "No changes for api/${{ matrix.resource.name }}. Skipping."
+        run: echo "No changes for api/. Skipping."
 
       - name: Setup Go
         if: steps.filter_changes.outputs.changes == 'true'
@@ -236,21 +221,20 @@ jobs:
         if: steps.filter_changes.outputs.changes == 'true'
         run: go test ./...
 
-      - name: Build Binary
+      - name: Build And Package
         if: steps.filter_changes.outputs.changes == 'true'
         env:
           GOOS: linux
           GOARCH: arm64
           CGO_ENABLED: "0"
         run: |
-          go build -tags lambda.norpc -trimpath \
-            -o "dist/${{ matrix.resource.name }}/bootstrap" \
-            "./cmd/${{ matrix.resource.name }}"
-
-      - name: Create Deployment Package
-        if: steps.filter_changes.outputs.changes == 'true'
-        working-directory: api/dist/${{ matrix.resource.name }}
-        run: zip ../${{ matrix.resource.name }}.zip bootstrap
+          for dir in cmd/*/; do
+            name="$(basename "${dir}")"
+            [ "${name}" = "local" ] && continue
+            go build -tags lambda.norpc -trimpath -o "dist/${name}/bootstrap" "./cmd/${name}"
+            (cd "dist/${name}" && zip -q "../${name}.zip" bootstrap)
+            echo "built ${name}"
+          done
 
       - name: Configure AWS Credentials
         if: steps.filter_changes.outputs.changes == 'true'
@@ -260,18 +244,21 @@ jobs:
           role-session-name: ${{ env.SESSION_NAME }}
           aws-region: ${{ vars.REGION }}
 
-      - name: Deploy Lambda
+      # 全関数の更新を先に始めてから、まとめて完了を待つ
+      - name: Deploy Lambdas
         if: steps.filter_changes.outputs.changes == 'true'
         run: |
-          FUNC_NAME="${APP_NAME}-${ENV_NAME}-api-${{ matrix.resource.name }}"
-          echo "Updating Lambda function: ${FUNC_NAME}"
-          aws lambda update-function-code \
-            --function-name "${FUNC_NAME}" \
-            --zip-file "fileb://dist/${{ matrix.resource.name }}.zip" \
-            --output text --query 'LastUpdateStatus'
-          aws lambda wait function-updated-v2 --function-name "${FUNC_NAME}"
+          for zip in dist/*.zip; do
+            name="$(basename "${zip}" .zip)"
+            func="${APP_NAME}-${ENV_NAME}-api-${name}"
+            echo "${func}: $(aws lambda update-function-code --function-name "${func}" \
+              --zip-file "fileb://${zip}" --output text --query 'LastUpdateStatus')"
+          done
+          for zip in dist/*.zip; do
+            aws lambda wait function-updated-v2 --function-name "${APP_NAME}-${ENV_NAME}-api-$(basename "${zip}" .zip)"
+          done
 
-  # front・api の全リソース・batch のデプロイが成功した後に1度だけ動き、E2E (CodeBuild) を起動するイベントを送る。
+  # front・api・batch のデプロイが成功した後に1度だけ動き、E2E (CodeBuild) を起動するイベントを送る。
   # batch を待つのは、infra が作り直した batch の Lambda が仮のコードのまま E2E を始めないため。
   # front・api・infra のどれにも変更がなければ送らない。infra を含めるのは、API Gateway のルートの
   # 切り替えなど、インフラだけの変更もアプリの動作を変えるため

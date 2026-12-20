@@ -71,7 +71,7 @@ go test ./...
 ## デプロイ
 
 リソースごとに Lambda `<APP_NAME>-<ENV_NAME>-api-<リソース>` がある。
-Lambda 自体は `infra/main/modules/api-lambda` が仮のコードで作り、本物のコードは `cd.yaml` の `api` ジョブがデプロイする。
+Lambda 自体は `infra/main/modules/api-lambda` が仮のコードで作り、本物のコードは `cd.yaml` の `api` ジョブが、`cmd/` の全リソース (`local` を除く) をビルドしてデプロイする。
 front と全リソースのデプロイが終わると `e2e-trigger` ジョブが EventBridge にイベントを1件送り、E2E (CodeBuild) を1度だけ起動する。
 
 ## 開発環境

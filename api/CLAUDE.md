@@ -79,12 +79,13 @@ When adding a tag, add `config/<resource>.yaml` and a `//go:generate` line in `i
 ## Deployment
 
 - Each resource has a Lambda `<APP_NAME>-<ENV_NAME>-api-<resource>`, created by `infra/main/modules/api-lambda`
-  with placeholder code. `cd.yaml` (job `api`) builds and uploads the real code on every push to `api/**`.
-  After the front and every resource are deployed, the `e2e-trigger` job sends one EventBridge event that starts
+  with placeholder code. `cd.yaml` (job `api`) builds every `cmd/<resource>` (all but `local`) and uploads the
+  real code on every push to `api/**`. After the front, the API and the batches are deployed, the `e2e-trigger` job sends one EventBridge event that starts
   the E2E tests (CodeBuild) once, however many were updated.
 - When adding a resource: add a `module "api_<resource>"` in `infra/main/main.tf` (with only the permissions
-  and environment variables it needs), add the resource to the `api` job matrix in `cd.yaml`, and add its
-  API Gateway routes to `lambda_routes`. One push can do all of it: the `api` job runs after the `infra` job,
+  and environment variables it needs), add `cmd/<resource>`, and add its API Gateway routes to `lambda_routes`.
+  `cd.yaml` needs no change, but the Lambda must exist before the push that adds `cmd/<resource>` is deployed:
+  the `infra` job creates it first in the same push. One push can do all of it: the `api` job runs after the `infra` job,
   so the routes reach the placeholder code only until the real code is uploaded a few minutes later.
 - When moving a route to another integration, remove the old integration in a later apply. Terraform deletes the
   removed integration while the route still points to it, and API Gateway rejects that with a 409 ConflictException.
