@@ -1,0 +1,5 @@
+type: string
+description: 確認ステータス
+enum:
+  - UNCHECKED
+  - CHECKED

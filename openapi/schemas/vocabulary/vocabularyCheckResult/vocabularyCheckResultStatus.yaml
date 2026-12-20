@@ -6,8 +6,4 @@ required:
 
 properties:
   status:
-    description: 確認ステータス
-    type: string
-    enum:
-      - UNCHECKED
-      - CHECKED
+    $ref: "../../common/checkResultStatusValue.yaml"

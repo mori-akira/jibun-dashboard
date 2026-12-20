@@ -1,6 +1,7 @@
 package com.github.moriakira.jibundashboard.controller
 
 import com.github.moriakira.jibundashboard.component.CurrentAuth
+import com.github.moriakira.jibundashboard.generated.model.CheckResultStatusValue
 import com.github.moriakira.jibundashboard.generated.model.PostVocabulariesRequest
 import com.github.moriakira.jibundashboard.generated.model.VocabularyCheckResultStatus
 import com.github.moriakira.jibundashboard.generated.model.VocabularyQuizHistoryAnswer
@@ -212,7 +213,7 @@ class VocabularyControllerTest :
 
             val res = controller.putVocabularyCheckResultStatusById(
                 UUID.fromString("55555555-5555-5555-5555-555555555555"),
-                VocabularyCheckResultStatus(status = VocabularyCheckResultStatus.Status.CHECKED),
+                VocabularyCheckResultStatus(status = CheckResultStatusValue.CHECKED),
             )
 
             res.statusCode shouldBe HttpStatus.NO_CONTENT
@@ -223,7 +224,7 @@ class VocabularyControllerTest :
 
             val res = controller.putVocabularyCheckResultStatusById(
                 UUID.fromString("ffffffff-ffff-ffff-ffff-ffffffffffff"),
-                VocabularyCheckResultStatus(status = VocabularyCheckResultStatus.Status.CHECKED),
+                VocabularyCheckResultStatus(status = CheckResultStatusValue.CHECKED),
             )
 
             res.statusCode shouldBe HttpStatus.NOT_FOUND

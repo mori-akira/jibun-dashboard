@@ -213,6 +213,8 @@ components:
       $ref: "schemas/shared-link/sharedLinkBase.yaml"
     ErrorInfo:
       $ref: "schemas/error/errorInfo.yaml"
+    CheckResultStatusValue:
+      $ref: "schemas/common/checkResultStatusValue.yaml"
   responses:
     BadRequest:
       description: パラメータ不正

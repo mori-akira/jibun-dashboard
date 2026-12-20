@@ -1,5 +1,6 @@
 package com.github.moriakira.jibundashboard.mapper
 
+import com.github.moriakira.jibundashboard.generated.model.CheckResultStatusValue
 import com.github.moriakira.jibundashboard.generated.model.PostVocabulariesRequest
 import com.github.moriakira.jibundashboard.generated.model.Vocabulary
 import com.github.moriakira.jibundashboard.generated.model.VocabularyCheckResult
@@ -84,7 +85,7 @@ fun VocabularyCheckResultModel.toApi(): VocabularyCheckResult = VocabularyCheckR
     vocabularyId = UUID.fromString(this.vocabularyId),
     vocabularyName = this.vocabularyName,
     severity = VocabularyCheckResult.Severity.valueOf(this.severity),
-    status = VocabularyCheckResult.Status.valueOf(this.status),
+    status = CheckResultStatusValue.valueOf(this.status),
     report = this.report,
     vocabularyUpdatedAt = OffsetDateTime.parse(this.vocabularyUpdatedAt),
     checkedAt = OffsetDateTime.parse(this.checkedAt),

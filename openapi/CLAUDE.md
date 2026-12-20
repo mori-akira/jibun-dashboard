@@ -20,6 +20,7 @@ paths/              # One file per resource group
   vocabulary-quiz-histories/
   vocabulary-tags/
 schemas/            # Reusable schema objects
+  common/           # Schemas shared across resources (e.g. enums)
   error/
   file/
   qualification/
@@ -62,3 +63,11 @@ schemas は paths から独立したレイヤーとして定義する。
 
 **`*Request` スキーマは作らない。** requestBody には `*Base` を直接 `$ref` する。  
 リクエストにレスポンスと異なるフィールドが必要な場合（例: レスポンスは `tags: VocabularyTag[]`、リクエストは `tagIds: UUID[]`）は、paths ファイル内で `allOf: [*Base, { properties: { ... } }]` として inline で定義する。
+
+## Enum
+
+新しく enum を定義するときは、プロパティにインラインで書かず、名前付きのスキーマとして `schemas/` に切り出して `$ref` する。
+
+インラインの enum は、`allOf` で合成するスキーマごとに別の型として生成される（例: Kotlin の `Qualification.Rank` と `QualificationBase.Rank`）。
+さらに Go (oapi-codegen) は enum の型名を「親スキーマ名 + プロパティ名」で自動生成するため、既存のスキーマ名と衝突して生成に失敗することがある。
+既存のインラインの enum は順次切り出す。複数のリソースで共有する enum は `schemas/common/` に置く（例: `CheckResultStatusValue`）。

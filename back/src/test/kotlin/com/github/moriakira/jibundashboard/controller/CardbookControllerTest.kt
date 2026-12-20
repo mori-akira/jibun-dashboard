@@ -6,6 +6,7 @@ import com.github.moriakira.jibundashboard.generated.model.CardbookCardBase
 import com.github.moriakira.jibundashboard.generated.model.CardbookCheckResultStatus
 import com.github.moriakira.jibundashboard.generated.model.CardbookQuizHistoryAnswer
 import com.github.moriakira.jibundashboard.generated.model.CardbookQuizHistoryBase
+import com.github.moriakira.jibundashboard.generated.model.CheckResultStatusValue
 import com.github.moriakira.jibundashboard.service.CardbookCardModel
 import com.github.moriakira.jibundashboard.service.CardbookCardService
 import com.github.moriakira.jibundashboard.service.CardbookCheckResultModel
@@ -364,7 +365,7 @@ class CardbookControllerTest :
 
             val res = controller.putCardbookCheckResultStatusById(
                 UUID.fromString(id),
-                CardbookCheckResultStatus(status = CardbookCheckResultStatus.Status.CHECKED),
+                CardbookCheckResultStatus(status = CheckResultStatusValue.CHECKED),
             )
 
             res.statusCode shouldBe HttpStatus.NO_CONTENT
@@ -375,7 +376,7 @@ class CardbookControllerTest :
 
             val res = controller.putCardbookCheckResultStatusById(
                 UUID.fromString("55555555-5555-5555-5555-555555555555"),
-                CardbookCheckResultStatus(status = CardbookCheckResultStatus.Status.CHECKED),
+                CardbookCheckResultStatus(status = CheckResultStatusValue.CHECKED),
             )
 
             res.statusCode shouldBe HttpStatus.NOT_FOUND

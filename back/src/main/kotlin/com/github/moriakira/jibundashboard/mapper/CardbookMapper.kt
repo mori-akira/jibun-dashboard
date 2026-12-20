@@ -8,6 +8,7 @@ import com.github.moriakira.jibundashboard.generated.model.CardbookCheckResult
 import com.github.moriakira.jibundashboard.generated.model.CardbookQuizHistory
 import com.github.moriakira.jibundashboard.generated.model.CardbookQuizHistoryAnswer
 import com.github.moriakira.jibundashboard.generated.model.CardbookQuizHistoryBase
+import com.github.moriakira.jibundashboard.generated.model.CheckResultStatusValue
 import com.github.moriakira.jibundashboard.service.CardbookCardModel
 import com.github.moriakira.jibundashboard.service.CardbookCheckResultModel
 import com.github.moriakira.jibundashboard.service.CardbookModel
@@ -86,7 +87,7 @@ fun CardbookCheckResultModel.toApi(): CardbookCheckResult = CardbookCheckResult(
     cardId = UUID.fromString(this.cardId),
     front = this.front,
     severity = CardbookCheckResult.Severity.valueOf(this.severity),
-    status = CardbookCheckResult.Status.valueOf(this.status),
+    status = CheckResultStatusValue.valueOf(this.status),
     report = this.report,
     cardUpdatedAt = OffsetDateTime.parse(this.cardUpdatedAt),
     checkedAt = OffsetDateTime.parse(this.checkedAt),
