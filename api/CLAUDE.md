@@ -77,6 +77,8 @@ When adding a tag, add `config/<resource>.yaml` and a `//go:generate` line in `i
 - When migrating a resource: add a `module "api_<resource>"` in `infra/main/main.tf` (with only the DynamoDB actions
   and tables it needs), add the resource to the `api` job matrix in `cd.yaml`, deploy, and only then point its
   API Gateway routes to the Lambda.
+- Switch a route and remove its old App Runner integration in separate applies. Terraform deletes the removed
+  integration while the route still points to it, and API Gateway rejects that with a 409 ConflictException.
 
 ## Development
 
