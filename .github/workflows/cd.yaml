@@ -375,6 +375,58 @@ jobs:
             exit 1
           fi
 
+  # api の全リソースのデプロイが成功した後に1度だけ動き、E2E (CodeBuild) を起動するイベントを送る
+  api-deployed:
+    runs-on: ubuntu-latest
+    needs: [api]
+    permissions:
+      id-token: write
+      contents: read
+    environment: dev
+
+    env:
+      ROLE_ARN: arn:aws:iam::${{ secrets.AWS_ID }}:role/${{ secrets.ROLE_NAME }}
+      SESSION_NAME: gh-oidc-${{ github.run_id }}-${{ github.run_attempt }}
+      APP_NAME: ${{ vars.APP_NAME }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Filter Changes
+        id: filter_changes
+        uses: dorny/paths-filter@v2
+        with:
+          filters: |
+            changes:
+              - ".github/workflows/cd.yaml"
+              - "api/**"
+
+      - name: No Changes Notification
+        if: steps.filter_changes.outputs.changes != 'true'
+        run: echo "No changes for api. Skipping."
+
+      - name: Configure AWS Credentials
+        if: steps.filter_changes.outputs.changes == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          role-session-name: ${{ env.SESSION_NAME }}
+          aws-region: ${{ vars.REGION }}
+
+      - name: Notify Deployment
+        if: steps.filter_changes.outputs.changes == 'true'
+        run: |
+          DETAIL="$(jq -cn --arg sha "${{ github.sha }}" '{commit: $sha}')"
+          ENTRIES="$(jq -cn --arg source "${APP_NAME}.cd" --arg detail "${DETAIL}" \
+            '[{Source: $source, DetailType: "API Lambdas Deployed", Detail: $detail}]')"
+          RESULT="$(aws events put-events --entries "${ENTRIES}")"
+          echo "${RESULT}"
+          if [ "$(echo "${RESULT}" | jq '.FailedEntryCount')" != "0" ]; then
+            echo "::error::Failed to put the deployment event."
+            exit 1
+          fi
+
   batch:
     runs-on: ubuntu-latest
     needs: [infra]
