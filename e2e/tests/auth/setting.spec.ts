@@ -38,6 +38,9 @@ test("test setting function", async ({ page }) => {
   await expect(page.getByText("Process completed successfully")).toBeVisible();
   await page.getByRole("button", { name: "OK", exact: true }).click();
   await page.waitForURL((url) => url.pathname === "/");
+  // the top page also gets the setting: let it finish, or its response would be taken for the reload below
+  // and its body dropped when the page moves on
+  await page.waitForLoadState("networkidle");
 
   // the saved setting is returned as it was
   const [reloadRes] = await Promise.all([
