@@ -106,12 +106,12 @@ flowchart LR
 flowchart LR
 
   subgraph SRC["デプロイ完了イベント"]
-    S3_FRONT["S3 Frontend Bucket<br>deploy/marker.json"]
+    CD["GitHub Actions cd.yaml<br>e2e-trigger (front・api デプロイ後)"]
     ARS["App Runner Service"]
   end
 
   subgraph EV["EventBridge ルール"]
-    EV_S3["Rule: S3 Front Updated<br>jibun-dashboard-e2e-s3-front-updated"]
+    EV_CD["Rule: CD Deployed<br>jibun-dashboard-e2e-cd-deployed"]
     EV_AR["Rule: AppRunner Deploy Succeeded<br>jibun-dashboard-e2e-apprunner-deploy-succeeded"]
   end
 
@@ -127,11 +127,11 @@ flowchart LR
     EMAIL["Alert Email<br>(var.e2e_alert_email)"]
   end
 
-  %% トリガー: S3 / App Runner → CodeBuild
-  S3_FRONT --> EV_S3
+  %% トリガー: cd.yaml / App Runner → CodeBuild
+  CD --> EV_CD
   ARS --> EV_AR
 
-  EV_S3 --> CB_PJT
+  EV_CD --> CB_PJT
   EV_AR --> CB_PJT
 
   %% CodeBuild 実行・依存

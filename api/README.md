@@ -51,7 +51,7 @@ go test ./...
 リソースごとに Lambda `<APP_NAME>-<ENV_NAME>-api-<リソース>` がある。
 Lambda 自体は `infra/main/modules/api-lambda` が仮のコードで作り、本物のコードは `cd.yaml` の `api` ジョブがデプロイする。
 デプロイ後に、存在しないトークンで呼び出して期待どおりのステータスが返るかを確かめる (スモークテスト)。
-全リソースのデプロイが終わると `api-deployed` ジョブが EventBridge にイベントを1件送り、E2E (CodeBuild) を1度だけ起動する。
+front と全リソースのデプロイが終わると `e2e-trigger` ジョブが EventBridge にイベントを1件送り、E2E (CodeBuild) を1度だけ起動する。
 
 ## 開発環境
 
