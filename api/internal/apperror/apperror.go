@@ -33,6 +33,11 @@ func BadRequest(message string) *Error {
 	return &Error{Status: http.StatusBadRequest, Code: openapi.INVALIDARGUMENT, Message: message}
 }
 
+// Unauthorized is for a request without a signed-in user. In AWS, API Gateway rejects those first.
+func Unauthorized() *Error {
+	return &Error{Status: http.StatusUnauthorized, Code: openapi.INVALIDARGUMENT, Message: "Unauthorized."}
+}
+
 func Forbidden(message string) *Error {
 	return &Error{Status: http.StatusForbidden, Code: openapi.INVALIDARGUMENT, Message: message}
 }
