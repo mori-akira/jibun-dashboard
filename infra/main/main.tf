@@ -15,20 +15,14 @@ module "uploads" {
   source          = "./modules/uploads"
   bucket_name     = "${var.app_name}-${var.env_name}-uploads-bucket"
   application_tag = module.application.application_tag
-  allowed_origins = [
-    "http://localhost:8080",
-    var.api_gateway_origin,
-  ]
+  allowed_origins = [var.api_gateway_origin]
 }
 
 module "user_assets" {
   source          = "./modules/user-assets"
   bucket_name     = "${var.app_name}-${var.env_name}-user-assets-bucket"
   application_tag = module.application.application_tag
-  allowed_origins = [
-    "http://localhost:8080",
-    var.api_gateway_origin,
-  ]
+  allowed_origins = [var.api_gateway_origin]
 }
 
 module "cognito" {
