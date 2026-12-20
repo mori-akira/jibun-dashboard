@@ -22,6 +22,9 @@ type Claims struct {
 	Subject string
 	// Email is the "email" claim. Access tokens from Cognito do not have it, so it may be empty.
 	Email string
+	// AccessToken is the Bearer token itself, for the Cognito APIs that act as the user
+	// (GetUser, UpdateUserAttributes, ChangePassword).
+	AccessToken string
 }
 
 // Source reads the claims of a request. It returns false when the request has none.
@@ -63,17 +66,14 @@ func APIGateway(r *http.Request) (Claims, bool) {
 		return Claims{}, false
 	}
 	claims := rc.Authorizer.JWT.Claims
-	return Claims{Subject: claims["sub"], Email: claims["email"]}, claims["sub"] != ""
+	return Claims{Subject: claims["sub"], Email: claims["email"], AccessToken: bearer(r)}, claims["sub"] != ""
 }
 
 // UnverifiedBearer reads the claims from the Authorization header WITHOUT verifying the signature.
 // Use it only in the local server (cmd/local), where no API Gateway sits in front,
 // together with a token from tool/dev-jwt.
 func UnverifiedBearer(r *http.Request) (Claims, bool) {
-	token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !ok {
-		return Claims{}, false
-	}
+	token := bearer(r)
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {
 		return Claims{}, false
@@ -89,5 +89,23 @@ func UnverifiedBearer(r *http.Request) (Claims, bool) {
 	if err := json.Unmarshal(payload, &claims); err != nil || claims.Sub == "" {
 		return Claims{}, false
 	}
-	return Claims{Subject: claims.Sub, Email: claims.Email}, true
+	return Claims{Subject: claims.Sub, Email: claims.Email, AccessToken: token}, true
+}
+
+// bearer returns the token of the Authorization header, or "" when there is none.
+func bearer(r *http.Request) string {
+	token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !ok {
+		return ""
+	}
+	return token
+}
+
+// AccessToken returns the signed-in user's Bearer token, or a 401 error when the request has none.
+func AccessToken(ctx context.Context) (string, error) {
+	c, ok := FromContext(ctx)
+	if !ok || c.AccessToken == "" {
+		return "", apperror.Unauthorized()
+	}
+	return c.AccessToken, nil
 }

@@ -43,6 +43,7 @@ func TestAPIGateway(t *testing.T) {
 				HTTP: events.APIGatewayV2HTTPRequestContextHTTPDescription{Method: http.MethodGet},
 			},
 		}
+		ev.Headers = map[string]string{"authorization": "Bearer token-1"}
 		if claims != nil {
 			ev.RequestContext.Authorizer = &events.APIGatewayV2HTTPRequestContextAuthorizerDescription{
 				JWT: &events.APIGatewayV2HTTPRequestContextAuthorizerJWTDescription{Claims: claims},
@@ -56,7 +57,7 @@ func TestAPIGateway(t *testing.T) {
 
 	t.Run("claims from the authorizer", func(t *testing.T) {
 		got, ok := run(t, map[string]string{"sub": "user-1", "email": "a@example.com"})
-		if !ok || got != (Claims{Subject: "user-1", Email: "a@example.com"}) {
+		if !ok || got != (Claims{Subject: "user-1", Email: "a@example.com", AccessToken: "token-1"}) {
 			t.Errorf("got %+v, %v", got, ok)
 		}
 	})
@@ -73,17 +74,18 @@ func TestAPIGateway(t *testing.T) {
 }
 
 func TestUnverifiedBearer(t *testing.T) {
-	token := func(payload string) string {
-		return "Bearer e30." + base64.RawURLEncoding.EncodeToString([]byte(payload)) + ".sig"
+	jwt := func(payload string) string {
+		return "e30." + base64.RawURLEncoding.EncodeToString([]byte(payload)) + ".sig"
 	}
+	token := func(payload string) string { return "Bearer " + jwt(payload) }
 	tests := []struct {
 		name   string
 		header string
 		want   Claims
 		wantOK bool
 	}{
-		{"valid", token(`{"sub":"user-1","email":"a@example.com"}`), Claims{"user-1", "a@example.com"}, true},
-		{"no email", token(`{"sub":"user-1"}`), Claims{Subject: "user-1"}, true},
+		{"valid", token(`{"sub":"user-1","email":"a@example.com"}`), Claims{"user-1", "a@example.com", jwt(`{"sub":"user-1","email":"a@example.com"}`)}, true},
+		{"no email", token(`{"sub":"user-1"}`), Claims{Subject: "user-1", AccessToken: jwt(`{"sub":"user-1"}`)}, true},
 		{"no sub", token(`{"email":"a@example.com"}`), Claims{}, false},
 		{"no header", "", Claims{}, false},
 		{"not bearer", "Basic abc", Claims{}, false},
@@ -111,6 +113,17 @@ func TestUserID(t *testing.T) {
 	ctx := context.WithValue(context.Background(), contextKey{}, Claims{Subject: "user-1"})
 	if id, err := UserID(ctx); err != nil || id != "user-1" {
 		t.Errorf("got %q, %v", id, err)
+	}
+}
+
+func TestAccessToken(t *testing.T) {
+	ctx := context.WithValue(context.Background(), contextKey{}, Claims{Subject: "user-1"})
+	if _, err := AccessToken(ctx); !isStatus(err, http.StatusUnauthorized) {
+		t.Errorf("without a token: got %v, want 401", err)
+	}
+	ctx = context.WithValue(context.Background(), contextKey{}, Claims{Subject: "user-1", AccessToken: "token-1"})
+	if token, err := AccessToken(ctx); err != nil || token != "token-1" {
+		t.Errorf("got %q, %v", token, err)
 	}
 }
 
