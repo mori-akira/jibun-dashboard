@@ -59,27 +59,16 @@ variable "password" {
   sensitive   = true
 }
 
-variable "enable_trigger_s3" {
-  description = "S3更新→E2E起動の有効/無効"
-  type        = bool
-  default     = true
-}
-
 variable "enable_trigger_apprunner" {
   description = "App Runnerデプロイ成功→E2E起動の有効/無効"
   type        = bool
   default     = true
 }
 
-variable "enable_trigger_api_lambda" {
-  description = "api/ の Lambda デプロイ完了→E2E起動の有効/無効"
+variable "enable_trigger_cd" {
+  description = "cd.yaml の front・api デプロイ完了→E2E起動の有効/無効"
   type        = bool
   default     = true
-}
-
-variable "s3_bucket_name" {
-  description = "フロントエンドのS3バケット名"
-  type        = string
 }
 
 variable "apprunner_service_arn" {

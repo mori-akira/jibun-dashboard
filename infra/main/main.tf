@@ -241,7 +241,6 @@ module "codebuild" {
   cognito_domain        = "${var.cognito_domain}.auth.${var.region}.amazoncognito.com"
   username              = var.e2e_username
   password              = var.e2e_password
-  s3_bucket_name        = module.frontend.bucket_name
   apprunner_service_arn = module.apprunner.apprunner_service_arn
   alert_email           = var.e2e_alert_email
 }
