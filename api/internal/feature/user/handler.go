@@ -79,7 +79,7 @@ func Mount(mux *http.ServeMux, deps app.Deps) {
 }
 
 // GetUsers returns the user's profile. A user without one gets a profile made from their
-// email address (as both the name and the address), which is saved, as in back/.
+// email address (as both the name and the address), which is saved.
 func (h *Handler) GetUsers(ctx context.Context, _ gen.GetUsersRequestObject) (gen.GetUsersResponseObject, error) {
 	userID, err := auth.UserID(ctx)
 	if err != nil {
@@ -137,7 +137,7 @@ func (h *Handler) email(ctx context.Context) (string, error) {
 }
 
 // PutUsers updates the profile. The email address is changed in Cognito first: if that fails,
-// the users table stays untouched and the two do not diverge, as in back/.
+// the users table stays untouched and the two do not diverge.
 func (h *Handler) PutUsers(ctx context.Context, req gen.PutUsersRequestObject) (gen.PutUsersResponseObject, error) {
 	userID, err := auth.UserID(ctx)
 	if err != nil {
@@ -166,7 +166,7 @@ func (h *Handler) PutUsers(ctx context.Context, req gen.PutUsersRequestObject) (
 }
 
 // PutPassword changes the password in Cognito. A Cognito error (a wrong old password, ...) is a 500
-// response, as in back/.
+// response.
 func (h *Handler) PutPassword(ctx context.Context, req gen.PutPasswordRequestObject) (gen.PutPasswordResponseObject, error) {
 	if _, err := auth.UserID(ctx); err != nil {
 		return nil, err

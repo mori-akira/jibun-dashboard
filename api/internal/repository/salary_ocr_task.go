@@ -36,7 +36,7 @@ func (r *SalaryOcrTaskRepository) GetByID(ctx context.Context, taskID string) (*
 	return getItem[SalaryOcrTaskItem](ctx, r.db, r.table, map[string]any{"taskId": taskID})
 }
 
-// FindByUserAndDate returns the user's tasks for the date, ordered by updatedAt as back/ does
+// FindByUserAndDate returns the user's tasks for the date, ordered by updatedAt
 // (a string comparison, which is chronological for timestamps in the same format).
 func (r *SalaryOcrTaskRepository) FindByUserAndDate(ctx context.Context, userID, targetDate string) ([]SalaryOcrTaskItem, error) {
 	in := byPartitionKey(r.table, "gsi_user_target_date", "userId", userID)

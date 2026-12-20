@@ -6,8 +6,7 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
 )
 
-// Default setting values. Keep them in sync with back/src/main/resources/defaults/setting.yaml
-// until back/ is removed.
+// Default setting values, for a user who has not saved a setting.
 const (
 	financialYearStartMonth = 4
 	transitionItemCount     = 5

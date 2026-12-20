@@ -2,7 +2,6 @@
 //
 // Handlers return an *Error for expected failures (not found, forbidden, ...).
 // Any other error is treated as unexpected and becomes a 500 response.
-// This plays the role of ApiExceptionHandler in back/.
 package apperror
 
 import (
@@ -151,7 +150,7 @@ func paramName(err error) string {
 	return "unknown"
 }
 
-// RequireBody rejects a request without a body, with back/'s message.
+// RequireBody rejects a request without a body with the message "Request body is required.".
 func RequireBody[T any](body *T) error {
 	if body == nil {
 		return BadRequest("Request body is required.")

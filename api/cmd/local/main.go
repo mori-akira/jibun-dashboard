@@ -40,7 +40,6 @@ func main() {
 		vocabulary.Mount,
 	)
 
-	// 8081 avoids a clash with back/ (8080) while both run.
 	addr := ":" + getenv("PORT", "8081")
 	slog.Info("listening", "addr", addr, "basePath", deps.Config.BasePath)
 	if err := http.ListenAndServe(addr, h); err != nil {

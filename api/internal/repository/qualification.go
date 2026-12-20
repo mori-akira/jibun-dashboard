@@ -9,7 +9,7 @@ import (
 // QualificationItem is an item of the qualifications table.
 // Partition key: userId, sort key: qualificationId. The LSI lsi_order sorts by order,
 // and the GSI gsi_qualification_id finds an item by qualificationId alone.
-// Optional attributes are omitted when nil, as back/ does.
+// Optional attributes are omitted when nil.
 type QualificationItem struct {
 	QualificationID      string  `dynamodbav:"qualificationId"`
 	UserID               string  `dynamodbav:"userId"`

@@ -14,7 +14,7 @@ import (
 )
 
 // An item that breaks an invariant (an ID that is not a UUID, a malformed date) is reported as an error,
-// which becomes a 500 response, as in back/.
+// which becomes a 500 response.
 
 // payslipEntry has the same definition as the anonymous struct of openapi.PayslipData.Data,
 // so the two types are identical and assignable.
@@ -179,12 +179,11 @@ func ParseOptionalDate(s *string) (*openapi_types.Date, error) {
 	return &d, nil
 }
 
-// dateTimeLayouts accepts what Kotlin's OffsetDateTime.toString() writes.
-// It omits the seconds when they are zero (e.g. "2025-01-02T03:04+09:00").
+// dateTimeLayouts also accepts timestamps without seconds, which some stored items have (e.g. "2025-01-02T03:04+09:00").
 var dateTimeLayouts = []string{time.RFC3339Nano, "2006-01-02T15:04Z07:00"}
 
-// FormatDateTime writes a timestamp to store, in UTC as back/ does on App Runner.
-// Kotlin's OffsetDateTime.parse and Python's datetime.fromisoformat (3.11+) both read it.
+// FormatDateTime writes a timestamp to store, in UTC.
+// The batches read it with Python's datetime.fromisoformat (3.11+).
 func FormatDateTime(t time.Time) string {
 	return t.UTC().Format(time.RFC3339Nano)
 }
@@ -198,7 +197,7 @@ func ParseDateTime(s string) (time.Time, error) {
 	return time.Time{}, fmt.Errorf("invalid date-time %q", s)
 }
 
-// CheckResultFilter narrows the results of the vocabulary-check and cardbook-check batches, as back/ does.
+// CheckResultFilter narrows the results of the vocabulary-check and cardbook-check batches.
 // Nil and empty fields do not filter.
 type CheckResultFilter struct {
 	// CheckedAtFrom and CheckedAtTo compare the date part of checkedAt (yyyy-MM-dd), inclusive.
@@ -251,7 +250,7 @@ func EnumStrings[T ~string](vs *[]T) []string {
 	return out
 }
 
-// UUIDStrings converts a list of UUIDs. Nil becomes an empty list, which is what back/ stores.
+// UUIDStrings converts a list of UUIDs. Nil becomes an empty list, so the attribute is always stored.
 func UUIDStrings(vs *[]uuid.UUID) []string {
 	out := []string{}
 	if vs != nil {

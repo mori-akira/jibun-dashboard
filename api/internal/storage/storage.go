@@ -1,8 +1,8 @@
 // Package storage handles the files in S3: the uploads bucket, which receives files from the browser
 // through presigned URLs, and the user-assets bucket, which keeps the files that belong to a record.
 //
-// The keys match back/ (FileUploadService, UserAssetService):
-// "uploads/<userId>/<fileId>" in the uploads bucket, "<assetType>/<userId>/<assetId>" in the user-assets bucket.
+// The keys are "uploads/<userId>/<fileId>" in the uploads bucket, which the salary OCR batch also builds,
+// and "<assetType>/<userId>/<assetId>" in the user-assets bucket.
 package storage
 
 import (

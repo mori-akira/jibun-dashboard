@@ -15,7 +15,7 @@ import (
 )
 
 // GetCardbookQuizHistories returns the user's quiz histories, of one cardbook when cardbookId is given,
-// in no particular order, as in back/.
+// in no particular order.
 func (h *Handler) GetCardbookQuizHistories(ctx context.Context, req gen.GetCardbookQuizHistoriesRequestObject) (gen.GetCardbookQuizHistoriesResponseObject, error) {
 	userID, err := auth.UserID(ctx)
 	if err != nil {

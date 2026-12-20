@@ -86,7 +86,7 @@ func (h *Handler) PutCardbooksById(ctx context.Context, req gen.PutCardbooksById
 }
 
 // DeleteCardbooksById deletes the user's cardbook with its cards, their check results and its quiz histories.
-// The children go first, so that a failure leaves the cardbook and the deletion can be retried, as in back/.
+// The children go first, so that a failure leaves the cardbook and the deletion can be retried.
 func (h *Handler) DeleteCardbooksById(ctx context.Context, req gen.DeleteCardbooksByIdRequestObject) (gen.DeleteCardbooksByIdResponseObject, error) {
 	cardbook, err := h.findCardbook(ctx, req.CardbookId)
 	if err != nil {

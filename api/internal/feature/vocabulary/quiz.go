@@ -14,7 +14,7 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
 )
 
-// GetVocabularyQuizHistories returns every quiz history of the user, in no particular order, as in back/.
+// GetVocabularyQuizHistories returns every quiz history of the user, in no particular order.
 func (h *Handler) GetVocabularyQuizHistories(ctx context.Context, _ gen.GetVocabularyQuizHistoriesRequestObject) (gen.GetVocabularyQuizHistoriesResponseObject, error) {
 	userID, err := auth.UserID(ctx)
 	if err != nil {

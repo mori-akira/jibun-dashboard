@@ -1,7 +1,6 @@
 // Package repository reads and writes the DynamoDB tables. Each file covers one table.
 //
-// The *Item types mirror the attributes stored by back/ (see back/.../repository/*Repository.kt),
-// so both implementations can share the tables during the migration.
+// The *Item types keep the attributes of the items already stored, which the batches also read and write.
 package repository
 
 import (

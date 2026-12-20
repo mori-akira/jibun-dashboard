@@ -104,7 +104,7 @@ func (h *Handler) GetShareSetting(ctx context.Context, req gen.GetShareSettingRe
 	if err != nil {
 		return nil, err
 	}
-	// Unlike back/, a missing setting is not saved here, so the public Share API stays read-only.
+	// A missing setting is not saved here (unlike GetSettings), so the public Share API stays read-only.
 	// The response is the same either way.
 	return gen.GetShareSetting200JSONResponse(defaults.Setting(item)), nil
 }

@@ -55,7 +55,7 @@ func Mount(mux *http.ServeMux, deps app.Deps) {
 }
 
 // GetResourcesI18n returns every message of a locale. An unknown locale gets no messages, not 404.
-// It needs a signed-in user, as in back/, although the messages are the same for everyone.
+// It needs a signed-in user, although the messages are the same for everyone.
 func (h *Handler) GetResourcesI18n(ctx context.Context, req gen.GetResourcesI18nRequestObject) (gen.GetResourcesI18nResponseObject, error) {
 	if _, err := auth.UserID(ctx); err != nil {
 		return nil, err

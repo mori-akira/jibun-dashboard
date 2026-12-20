@@ -190,7 +190,7 @@ func (h *Handler) findOwn(ctx context.Context, id openapi_types.UUID) (*reposito
 }
 
 // save writes the item. When its certificate changes, it first copies the new file from the uploads
-// bucket into the user-assets bucket, and deletes the old one, as in back/.
+// bucket into the user-assets bucket, and deletes the old one.
 func (h *Handler) save(ctx context.Context, item repository.QualificationItem, existing *repository.QualificationItem) error {
 	var oldID *string
 	if existing != nil {

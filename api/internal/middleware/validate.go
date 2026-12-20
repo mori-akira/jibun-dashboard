@@ -17,12 +17,12 @@ import (
 
 // ValidateRequest checks each request against openapi/openapi.yaml before the handler runs:
 // parameters and the request body, including constraints (minimum, pattern, ...) that the
-// generated code does not check. It plays the role of Bean Validation in back/.
+// generated code does not check.
 //
 // basePath is the prefix of every route (e.g. "/api/v1"); the spec's paths do not include it.
 // A request whose route is not in the spec goes on to next, which answers 404 or 405.
 func ValidateRequest(basePath string, next http.Handler) (http.Handler, error) {
-	// "email" is not checked unless registered. Bean Validation checks it (@Email), so check it too.
+	// "email" is not checked unless registered.
 	openapi3.DefineStringFormatValidator("email", openapi3.NewRegexpFormatValidator(openapi3.FormatOfStringForEmail))
 
 	spec, err := openapi.GetSpec()
@@ -69,7 +69,7 @@ func ValidateRequest(basePath string, next http.Handler) (http.Handler, error) {
 			Options:    options,
 		}
 		if r.ContentLength == 0 {
-			// Leave a missing body to the handler, which answers "Request body is required." as back/ does.
+			// Leave a missing body to the handler, which answers "Request body is required.".
 			input.Options = &noBodyOptions
 		}
 		if err := openapi3filter.ValidateRequest(r.Context(), input); err != nil {

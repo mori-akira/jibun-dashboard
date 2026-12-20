@@ -121,7 +121,7 @@ func (h *Handler) PostSharedLinks(ctx context.Context, req gen.PostSharedLinksRe
 	return gen.PostSharedLinks201JSONResponse(link), nil
 }
 
-// DeleteSharedLinksById deletes the user's link. A missing token is not an error, as in back/.
+// DeleteSharedLinksById deletes the user's link. A missing token is not an error.
 func (h *Handler) DeleteSharedLinksById(ctx context.Context, req gen.DeleteSharedLinksByIdRequestObject) (gen.DeleteSharedLinksByIdResponseObject, error) {
 	userID, err := auth.UserID(ctx)
 	if err != nil {

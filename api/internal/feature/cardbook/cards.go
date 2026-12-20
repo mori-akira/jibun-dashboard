@@ -112,7 +112,7 @@ func (h *Handler) deleteCard(ctx context.Context, userID, cardID string) error {
 	return h.Cards.Delete(ctx, userID, cardID)
 }
 
-// toCard falls back to createdDateTime for cards saved before updatedDateTime existed, as back/ does.
+// toCard falls back to createdDateTime for cards saved before updatedDateTime existed.
 func toCard(item repository.CardbookCardItem) (openapi.CardbookCard, error) {
 	id, err := uuid.Parse(item.CardID)
 	if err != nil {

@@ -68,7 +68,7 @@ func (notImplemented) VisitUploadFilesMockResponse(w http.ResponseWriter) error 
 }
 
 // UploadFilesMock is served by the front's mock server in local development, not by the API.
-// It answers 501, as back/ does.
+// It answers 501.
 func (h *Handler) UploadFilesMock(context.Context, gen.UploadFilesMockRequestObject) (gen.UploadFilesMockResponseObject, error) {
 	return notImplemented{}, nil
 }

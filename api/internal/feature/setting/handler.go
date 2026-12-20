@@ -58,7 +58,7 @@ func Mount(mux *http.ServeMux, deps app.Deps) {
 }
 
 // GetSettings returns the user's setting. A user without one gets the default setting,
-// which is saved, as in back/.
+// which is saved.
 func (h *Handler) GetSettings(ctx context.Context, _ gen.GetSettingsRequestObject) (gen.GetSettingsResponseObject, error) {
 	userID, err := auth.UserID(ctx)
 	if err != nil {

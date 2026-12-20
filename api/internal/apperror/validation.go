@@ -16,16 +16,15 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/openapi"
 )
 
-// WriteValidationError writes an error from openapi3filter.ValidateRequest the way back/ answers:
+// WriteValidationError writes an error from openapi3filter.ValidateRequest as ErrorInfo:
 //
 //   - A body that does not bind (bad JSON, missing required property, wrong type, unknown enum value)
-//     is INVALID_REQUEST_BODY, like Jackson's HttpMessageNotReadableException.
+//     is INVALID_REQUEST_BODY.
 //   - A body or parameter that binds but breaks a constraint (minimum, pattern, size, ...)
-//     is VALIDATION_ERROR with Bean Validation's message, one detail per violation.
+//     is VALIDATION_ERROR with a message such as "must match ...", one detail per violation.
 //   - A parameter that cannot be converted is TYPE_MISMATCH, and a missing one is MISSING_PARAMETER.
 //
-// operationID prefixes the item of a parameter constraint violation, as in ConstraintViolationException
-// ("getResourcesI18n.localeCode").
+// operationID prefixes the item of a parameter constraint violation ("getResourcesI18n.localeCode").
 func WriteValidationError(w http.ResponseWriter, r *http.Request, operationID string, err error) {
 	slog.DebugContext(r.Context(), "request validation failed", "error", err)
 
@@ -37,7 +36,7 @@ func WriteValidationError(w http.ResponseWriter, r *http.Request, operationID st
 		}
 		bodyDetails, ok := bodyDetails(reqErr)
 		if !ok {
-			// One binding failure makes the whole body unreadable, as in back/.
+			// One binding failure makes the whole body unreadable.
 			details = []openapi.ErrorDetail{invalidBody()}
 			break
 		}
@@ -106,7 +105,7 @@ func bodyDetails(reqErr *openapi3filter.RequestError) ([]openapi.ErrorDetail, bo
 	return details, true
 }
 
-// constraintMessage returns Bean Validation's default message for a constraint violation,
+// constraintMessage returns the message for a constraint violation,
 // or false when the error is a binding failure instead.
 func constraintMessage(e *openapi3.SchemaError) (string, bool) {
 	s := e.Schema
@@ -116,10 +115,10 @@ func constraintMessage(e *openapi3.SchemaError) (string, bool) {
 	case "maximum":
 		return fmt.Sprintf("must be less than or equal to %s", number(s.Max)), true
 	case "pattern":
-		// Bean Validation prints the regexp as it is, without escaping.
+		// The regexp is printed as it is, without escaping.
 		return `must match "` + s.Pattern + `"`, true
 	case "format":
-		// Only @Email is a constraint. Other formats (date, uuid, ...) fail to bind in back/.
+		// Only email is a constraint. Other formats (date, uuid, ...) are binding failures.
 		if s.Format == "email" {
 			return "must be a well-formed email address", true
 		}
@@ -147,7 +146,7 @@ func sizeMessage(minimum uint64, maximum *uint64) string {
 	return fmt.Sprintf("size must be between %d and %d", minimum, upper)
 }
 
-// fieldPath turns a JSON pointer into Spring's field path: ["a", "b", "0"] -> "a.b[0]".
+// fieldPath turns a JSON pointer into a field path: ["a", "b", "0"] -> "a.b[0]".
 func fieldPath(pointer []string) string {
 	var b strings.Builder
 	for _, p := range pointer {
@@ -191,7 +190,7 @@ func schemaErrors(err error) []*openapi3.SchemaError {
 		return out
 	case *openapi3.SchemaError:
 		// A body schema built with allOf (e.g. PostVocabulariesRequest) reports one "allOf" error
-		// that wraps the errors of its subschemas. Report those, as Bean Validation does.
+		// that wraps the errors of its subschemas. Report those.
 		var inner openapi3.MultiError
 		if e.SchemaField == "allOf" && e.Origin != nil && errors.As(e.Origin, &inner) {
 			return schemaErrors(inner)
