@@ -64,6 +64,10 @@ func TestValidateRequest(t *testing.T) {
 			400, []detail{{"VALIDATION_ERROR", "size must be between 1 and 64", []string{"userName"}}}},
 		{"pattern with backslashes is printed as it is", http.MethodPut, "/api/v1/users/password", `{"oldPassword":"password1","newPassword":"パスワード12345"}`,
 			400, []detail{{"VALIDATION_ERROR", `must match "^[a-zA-Z0-9!\"#\$%&'\(\)=~\|@{}\[\]\+\*,\./\\<>?_]+$"`, []string{"newPassword"}}}},
+		{"constraint inside allOf", http.MethodPost, "/api/v1/vocabularies", `{"name":""}`,
+			400, []detail{{"VALIDATION_ERROR", "size must be between 1 and 128", []string{"name"}}}},
+		{"binding failure inside allOf", http.MethodPost, "/api/v1/vocabularies", `{"name":1}`,
+			400, []detail{{"INVALID_REQUEST_BODY", "Request body is invalid or unreadable.", nil}}},
 		{"path parameter pattern", http.MethodGet, "/api/v1/resources/i18n/EN", "",
 			400, []detail{{"VALIDATION_ERROR", `must match "^[a-z]{2}$"`, []string{"getResourcesI18n.localeCode"}}}},
 		{"valid path parameter", http.MethodGet, "/api/v1/resources/i18n/en", "", http.StatusTeapot, nil},
@@ -74,7 +78,7 @@ func TestValidateRequest(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			r := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
-			if tt.method == http.MethodPut {
+			if tt.body != "" {
 				r.Header.Set("Content-Type", "application/json")
 			}
 			rec := httptest.NewRecorder()

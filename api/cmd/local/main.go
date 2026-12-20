@@ -13,25 +13,31 @@ import (
 
 	"github.com/mori-akira/jibun-dashboard/api/internal/app"
 	"github.com/mori-akira/jibun-dashboard/api/internal/auth"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/cardbook"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/file"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/qualification"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/resource"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/salary"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/setting"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/share"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/sharedlink"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/user"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/vocabulary"
 )
 
 func main() {
 	deps := app.Init()
 	h := app.Handler(deps, auth.UnverifiedBearer,
+		cardbook.Mount,
 		file.Mount,
 		qualification.Mount,
 		resource.Mount,
+		salary.Mount,
 		setting.Mount,
 		share.Mount,
 		sharedlink.Mount,
 		user.Mount,
+		vocabulary.Mount,
 	)
 
 	// 8081 avoids a clash with back/ (8080) while both run.

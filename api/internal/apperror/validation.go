@@ -190,6 +190,12 @@ func schemaErrors(err error) []*openapi3.SchemaError {
 		}
 		return out
 	case *openapi3.SchemaError:
+		// A body schema built with allOf (e.g. PostVocabulariesRequest) reports one "allOf" error
+		// that wraps the errors of its subschemas. Report those, as Bean Validation does.
+		var inner openapi3.MultiError
+		if e.SchemaField == "allOf" && e.Origin != nil && errors.As(e.Origin, &inner) {
+			return schemaErrors(inner)
+		}
 		return []*openapi3.SchemaError{e}
 	}
 	return nil

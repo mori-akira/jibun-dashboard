@@ -8,6 +8,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sort"
+	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/feature/dynamodb/attributevalue"
@@ -25,6 +27,7 @@ type DynamoDB interface {
 	BatchGetItem(ctx context.Context, in *dynamodb.BatchGetItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.BatchGetItemOutput, error)
 	PutItem(ctx context.Context, in *dynamodb.PutItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.PutItemOutput, error)
 	DeleteItem(ctx context.Context, in *dynamodb.DeleteItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.DeleteItemOutput, error)
+	UpdateItem(ctx context.Context, in *dynamodb.UpdateItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.UpdateItemOutput, error)
 }
 
 // NewDynamoDBClient creates a client from the shared AWS configuration.
@@ -53,6 +56,24 @@ func queryAll[T any](ctx context.Context, db DynamoDB, in *dynamodb.QueryInput) 
 		items = append(items, decoded...)
 	}
 	return items, nil
+}
+
+// queryFirst returns the first item of the query, or nil when there is none.
+// Use it to find an item by a GSI key that is unique, such as an ID.
+func queryFirst[T any](ctx context.Context, db DynamoDB, in *dynamodb.QueryInput) (*T, error) {
+	in.Limit = aws.Int32(1)
+	out, err := db.Query(ctx, in)
+	if err != nil {
+		return nil, fmt.Errorf("query %s: %w", aws.ToString(in.TableName), err)
+	}
+	if len(out.Items) == 0 {
+		return nil, nil
+	}
+	var item T
+	if err := attributevalue.UnmarshalMap(out.Items[0], &item); err != nil {
+		return nil, fmt.Errorf("decode %s: %w", aws.ToString(in.TableName), err)
+	}
+	return &item, nil
 }
 
 // getItem fetches one item by key. It returns nil when the item does not exist.
@@ -95,6 +116,38 @@ func deleteItem(ctx context.Context, db DynamoDB, table string, key map[string]a
 	}
 	if _, err := db.DeleteItem(ctx, &dynamodb.DeleteItemInput{TableName: aws.String(table), Key: k}); err != nil {
 		return fmt.Errorf("delete %s: %w", table, err)
+	}
+	return nil
+}
+
+// setAttribute sets one string attribute of an existing item, keeping its other attributes.
+// It does nothing when the item does not exist.
+func setAttribute(ctx context.Context, db DynamoDB, table string, key map[string]any, attr, value string) error {
+	k, err := attributevalue.MarshalMap(key)
+	if err != nil {
+		return fmt.Errorf("encode key: %w", err)
+	}
+	names := map[string]string{"#attr": attr}
+	condition := make([]string, 0, len(key))
+	for name := range key {
+		names["#key_"+name] = name
+		condition = append(condition, "attribute_exists(#key_"+name+")")
+	}
+	sort.Strings(condition)
+	_, err = db.UpdateItem(ctx, &dynamodb.UpdateItemInput{
+		TableName:                 aws.String(table),
+		Key:                       k,
+		UpdateExpression:          aws.String("SET #attr = :value"),
+		ConditionExpression:       aws.String(strings.Join(condition, " AND ")),
+		ExpressionAttributeNames:  names,
+		ExpressionAttributeValues: map[string]types.AttributeValue{":value": &types.AttributeValueMemberS{Value: value}},
+	})
+	var missing *types.ConditionalCheckFailedException
+	if errors.As(err, &missing) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("update %s: %w", table, err)
 	}
 	return nil
 }

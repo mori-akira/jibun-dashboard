@@ -32,6 +32,11 @@ type Config struct {
 	// UserAssetsBucket keeps the files that belong to a record (e.g. a qualification certificate).
 	UserAssetsBucket       string
 	UserAssetsURLExpiresIn time.Duration
+
+	// SalaryOcrQueueURL is the SQS queue that the salary-ocr batch reads.
+	SalaryOcrQueueURL string
+	// SQSEndpoint overrides the SQS endpoint. Set it only for LocalStack.
+	SQSEndpoint string
 }
 
 // Load reads the configuration. Every value has a default for local development.
@@ -50,6 +55,9 @@ func Load() Config {
 		UploadsURLExpiresIn:    seconds("UPLOADS_BUCKET_DEFAULT_EXPIRES_IN", 3600),
 		UserAssetsBucket:       os.Getenv("USER_ASSETS_BUCKET_NAME"),
 		UserAssetsURLExpiresIn: seconds("USER_ASSETS_BUCKET_DEFAULT_EXPIRES_IN", 3600),
+
+		SalaryOcrQueueURL: os.Getenv("SALARY_OCR_QUEUE_URL"),
+		SQSEndpoint:       os.Getenv("SQS_ENDPOINT"),
 	}
 }
 

@@ -290,6 +290,9 @@ jobs:
           - name: sharedlink
           - name: qualification
           - name: file
+          - name: salary
+          - name: vocabulary
+          - name: cardbook
 
     steps:
       - name: Checkout

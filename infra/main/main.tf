@@ -299,6 +299,81 @@ module "api_file" {
   ]
 }
 
+# OCR タスクを登録し、給与OCRバッチの SQS キューに送る
+module "api_salary" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "salary"
+
+  environment_variables = {
+    SALARY_OCR_QUEUE_URL = module.batch_salary_ocr.sqs_queue_url
+  }
+  dynamodb_actions = [
+    "dynamodb:GetItem",
+    "dynamodb:Query",
+    "dynamodb:PutItem",
+    "dynamodb:DeleteItem",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["salaries"].table_arn,
+    module.dynamodb["salary_ocr_tasks"].table_arn,
+  ]
+  policy_statements = [
+    {
+      sid       = "SendSalaryOcrQueue"
+      actions   = ["sqs:SendMessage"]
+      resources = [module.batch_salary_ocr.sqs_queue_arn]
+    },
+  ]
+}
+
+module "api_vocabulary" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "vocabulary"
+
+  dynamodb_actions = [
+    "dynamodb:GetItem",
+    "dynamodb:BatchGetItem",
+    "dynamodb:Query",
+    "dynamodb:PutItem",
+    "dynamodb:UpdateItem",
+    "dynamodb:DeleteItem",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["vocabularies"].table_arn,
+    module.dynamodb["vocabulary_tags"].table_arn,
+    module.dynamodb["vocabulary_quiz_histories"].table_arn,
+    module.dynamodb["vocabulary_check_results"].table_arn,
+  ]
+}
+
+module "api_cardbook" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "cardbook"
+
+  dynamodb_actions = [
+    "dynamodb:GetItem",
+    "dynamodb:Query",
+    "dynamodb:PutItem",
+    "dynamodb:UpdateItem",
+    "dynamodb:DeleteItem",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["cardbooks"].table_arn,
+    module.dynamodb["cardbook_cards"].table_arn,
+    module.dynamodb["cardbook_quiz_histories"].table_arn,
+    module.dynamodb["cardbook_check_results"].table_arn,
+  ]
+}
+
 module "apigateway" {
   source                 = "./modules/apigateway"
   region                 = var.region
@@ -358,6 +433,64 @@ module "apigateway" {
       function_name = module.api_file.function_name
       invoke_arn    = module.api_file.invoke_arn
       route_keys    = ["POST /api/v1/files/upload-url", "GET /api/v1/files/user-assets/download-url"]
+      authorization = "JWT"
+    }
+    salary = {
+      function_name = module.api_salary.function_name
+      invoke_arn    = module.api_salary.invoke_arn
+      route_keys = [
+        "GET /api/v1/salaries",
+        "POST /api/v1/salaries",
+        "GET /api/v1/salaries/{salaryId}",
+        "PUT /api/v1/salaries/{salaryId}",
+        "DELETE /api/v1/salaries/{salaryId}",
+        "GET /api/v1/salaries/ocr-tasks",
+        "POST /api/v1/salaries/ocr-tasks",
+        "GET /api/v1/salaries/ocr-tasks/{ocrTaskId}",
+      ]
+      authorization = "JWT"
+    }
+    vocabulary = {
+      function_name = module.api_vocabulary.function_name
+      invoke_arn    = module.api_vocabulary.invoke_arn
+      route_keys = [
+        "GET /api/v1/vocabularies",
+        "POST /api/v1/vocabularies",
+        "GET /api/v1/vocabularies/{vocabularyId}",
+        "PUT /api/v1/vocabularies/{vocabularyId}",
+        "DELETE /api/v1/vocabularies/{vocabularyId}",
+        "GET /api/v1/vocabulary-tags",
+        "POST /api/v1/vocabulary-tags",
+        "GET /api/v1/vocabulary-tags/{vocabularyTagId}",
+        "PUT /api/v1/vocabulary-tags/{vocabularyTagId}",
+        "DELETE /api/v1/vocabulary-tags/{vocabularyTagId}",
+        "GET /api/v1/vocabulary-quiz-histories",
+        "POST /api/v1/vocabulary-quiz-histories",
+        "DELETE /api/v1/vocabulary-quiz-histories/{quizHistoryId}",
+        "GET /api/v1/vocabulary-check-results",
+        "PUT /api/v1/vocabulary-check-results/{checkResultId}/status",
+      ]
+      authorization = "JWT"
+    }
+    cardbook = {
+      function_name = module.api_cardbook.function_name
+      invoke_arn    = module.api_cardbook.invoke_arn
+      route_keys = [
+        "GET /api/v1/cardbooks",
+        "POST /api/v1/cardbooks",
+        "GET /api/v1/cardbooks/{cardbookId}",
+        "PUT /api/v1/cardbooks/{cardbookId}",
+        "DELETE /api/v1/cardbooks/{cardbookId}",
+        "GET /api/v1/cardbooks/{cardbookId}/cards",
+        "POST /api/v1/cardbooks/{cardbookId}/cards",
+        "PUT /api/v1/cardbooks/{cardbookId}/cards/{cardId}",
+        "DELETE /api/v1/cardbooks/{cardbookId}/cards/{cardId}",
+        "GET /api/v1/cardbook-quiz-histories",
+        "POST /api/v1/cardbook-quiz-histories",
+        "DELETE /api/v1/cardbook-quiz-histories/{quizHistoryId}",
+        "GET /api/v1/cardbook-check-results",
+        "PUT /api/v1/cardbook-check-results/{checkResultId}/status",
+      ]
       authorization = "JWT"
     }
   }

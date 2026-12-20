@@ -41,6 +41,29 @@ func (r *VocabularyTagRepository) FindByUser(ctx context.Context, userID string)
 	return queryAll[VocabularyTagItem](ctx, r.db, byPartitionKey(r.table, "gsi_user_order", "userId", userID))
 }
 
+// FindByUserMatching returns the user's tags that contain the substring, in ascending order.
+// A nil substring does not filter.
+func (r *VocabularyTagRepository) FindByUserMatching(ctx context.Context, userID string, tag *string) ([]VocabularyTagItem, error) {
+	in := byPartitionKey(r.table, "gsi_user_order", "userId", userID)
+	b := newFilterBuilder(in)
+	b.contains("vocabularyTag", tag)
+	b.apply()
+	return queryAll[VocabularyTagItem](ctx, r.db, in)
+}
+
+// GetByID returns nil when no tag has the ID.
+func (r *VocabularyTagRepository) GetByID(ctx context.Context, tagID string) (*VocabularyTagItem, error) {
+	return queryFirst[VocabularyTagItem](ctx, r.db, byPartitionKey(r.table, "gsi_vocabulary_tag_id", "vocabularyTagId", tagID))
+}
+
+func (r *VocabularyTagRepository) Put(ctx context.Context, item VocabularyTagItem) error {
+	return putItem(ctx, r.db, r.table, item)
+}
+
+func (r *VocabularyTagRepository) Delete(ctx context.Context, userID, tagID string) error {
+	return deleteItem(ctx, r.db, r.table, map[string]any{"userId": userID, "vocabularyTagId": tagID})
+}
+
 // FindByIDs returns the tags that exist among tagIDs. The result is in no particular order.
 func (r *VocabularyTagRepository) FindByIDs(ctx context.Context, userID string, tagIDs []string) ([]VocabularyTagItem, error) {
 	var items []VocabularyTagItem

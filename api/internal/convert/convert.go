@@ -3,6 +3,7 @@ package convert
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -182,6 +183,12 @@ func ParseOptionalDate(s *string) (*openapi_types.Date, error) {
 // It omits the seconds when they are zero (e.g. "2025-01-02T03:04+09:00").
 var dateTimeLayouts = []string{time.RFC3339Nano, "2006-01-02T15:04Z07:00"}
 
+// FormatDateTime writes a timestamp to store, in UTC as back/ does on App Runner.
+// Kotlin's OffsetDateTime.parse and Python's datetime.fromisoformat (3.11+) both read it.
+func FormatDateTime(t time.Time) string {
+	return t.UTC().Format(time.RFC3339Nano)
+}
+
 func ParseDateTime(s string) (time.Time, error) {
 	for _, layout := range dateTimeLayouts {
 		if t, err := time.Parse(layout, s); err == nil {
@@ -189,4 +196,73 @@ func ParseDateTime(s string) (time.Time, error) {
 		}
 	}
 	return time.Time{}, fmt.Errorf("invalid date-time %q", s)
+}
+
+// CheckResultFilter narrows the results of the vocabulary-check and cardbook-check batches, as back/ does.
+// Nil and empty fields do not filter.
+type CheckResultFilter struct {
+	// CheckedAtFrom and CheckedAtTo compare the date part of checkedAt (yyyy-MM-dd), inclusive.
+	CheckedAtFrom, CheckedAtTo *string
+	Severities, Statuses       []string
+}
+
+// Match reports whether a result matches. A result without a severity (no issues found) never matches.
+func (f CheckResultFilter) Match(checkedAt string, severity *string, status string) bool {
+	if severity == nil {
+		return false
+	}
+	day := checkedAt
+	if len(day) > len(DateLayout) {
+		day = day[:len(DateLayout)]
+	}
+	if f.CheckedAtFrom != nil && day < *f.CheckedAtFrom {
+		return false
+	}
+	if f.CheckedAtTo != nil && day > *f.CheckedAtTo {
+		return false
+	}
+	if f.Severities != nil && !slices.Contains(f.Severities, *severity) {
+		return false
+	}
+	if f.Statuses != nil && !slices.Contains(f.Statuses, status) {
+		return false
+	}
+	return true
+}
+
+// FormatOptionalDate writes a date parameter as stored (yyyy-MM-dd). Nil stays nil.
+func FormatOptionalDate(d *openapi_types.Date) *string {
+	if d == nil {
+		return nil
+	}
+	s := d.Format(DateLayout)
+	return &s
+}
+
+// EnumStrings converts a list of string enums. Nil stays nil, so that it does not filter.
+func EnumStrings[T ~string](vs *[]T) []string {
+	if vs == nil {
+		return nil
+	}
+	out := make([]string, 0, len(*vs))
+	for _, v := range *vs {
+		out = append(out, string(v))
+	}
+	return out
+}
+
+// UUIDStrings converts a list of UUIDs. Nil becomes an empty list, which is what back/ stores.
+func UUIDStrings(vs *[]uuid.UUID) []string {
+	out := []string{}
+	if vs != nil {
+		for _, v := range *vs {
+			out = append(out, v.String())
+		}
+	}
+	return out
+}
+
+// SortNewestFirst sorts the list by the time key, newest first. Equal keys keep their order.
+func SortNewestFirst[T any](list []T, key func(T) time.Time) {
+	slices.SortStableFunc(list, func(a, b T) int { return key(b).Compare(key(a)) })
 }

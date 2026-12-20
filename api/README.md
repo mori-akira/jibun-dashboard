@@ -12,6 +12,8 @@ App Runner 上の `back/` から、リソース単位で段階的に移行して
 - `internal/repository/`: DynamoDB へのアクセス。テーブルごとに1ファイルで、全リソースから共有する
 - `internal/storage/`: S3 へのアクセス。署名付き URL の発行と、ユーザーアセットのコピー・削除
 - `internal/convert/`: DynamoDB のアイテムから API のモデルへの変換。複数のリソースで共有する
+- `internal/queue/`: SQS へのメッセージ送信。給与OCRバッチへの依頼に使う
+- `internal/testutil/`: ハンドラのテスト用ヘルパー (リクエスト検証付きのサーバー、リクエストの送信、レスポンスの比較)
 - `internal/auth/`: JWT のクレームの取得
 - `internal/apperror/`: アプリケーションのエラーと HTTP レスポンスへの変換
 - `internal/middleware/`: 全リクエスト共通のミドルウェア。アクセスログとパニックからの復帰
@@ -34,11 +36,12 @@ CI (`.github/workflows/ci-api.yaml`) でも再生成し、コミット済みの�
 
 ## ローカルでの起動
 
-back のローカル環境の DynamoDB Local (ポート 8000) と LocalStack (S3、ポート 4566) を使う。
+back のローカル環境の DynamoDB Local (ポート 8000) と LocalStack (S3・SQS、ポート 4566) を使う。
 移行済みの全リソースを1つのサーバーとして、ポート 8081 で起動する。JWT は検証しない。
 
 ```sh
-DYNAMODB_ENDPOINT=http://localhost:8000 S3_ENDPOINT=http://localhost:4566 \
+DYNAMODB_ENDPOINT=http://localhost:8000 S3_ENDPOINT=http://localhost:4566 SQS_ENDPOINT=http://localhost:4566 \
+  SALARY_OCR_QUEUE_URL=http://localhost:4566/000000000000/jibun-dashboard-local-salary-ocr-queue \
   UPLOADS_BUCKET_NAME=jibun-dashboard-local-uploads-bucket \
   USER_ASSETS_BUCKET_NAME=jibun-dashboard-local-user-assets-bucket \
   go run ./cmd/local

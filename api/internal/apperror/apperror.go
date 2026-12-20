@@ -150,3 +150,11 @@ func paramName(err error) string {
 	}
 	return "unknown"
 }
+
+// RequireBody rejects a request without a body, with back/'s message.
+func RequireBody[T any](body *T) error {
+	if body == nil {
+		return BadRequest("Request body is required.")
+	}
+	return nil
+}
