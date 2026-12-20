@@ -25,7 +25,7 @@ func ValidateRequest(basePath string, next http.Handler) (http.Handler, error) {
 	// "email" is not checked unless registered. Bean Validation checks it (@Email), so check it too.
 	openapi3.DefineStringFormatValidator("email", openapi3.NewRegexpFormatValidator(openapi3.FormatOfStringForEmail))
 
-	spec, err := openapi.GetSwagger()
+	spec, err := openapi.GetSpec()
 	if err != nil {
 		return nil, fmt.Errorf("load openapi spec: %w", err)
 	}
