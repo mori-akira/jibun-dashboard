@@ -77,3 +77,23 @@ resource "aws_cloudwatch_event_target" "apprunner_to_codebuild" {
   arn      = aws_codebuild_project.this.arn
   role_arn = aws_iam_role.events_to_codebuild.arn
 }
+
+# cd.yaml が api/ の Lambda をすべてデプロイし終えたときに、1度だけ送るカスタムイベント。
+# Lambda ごとの更新イベントを拾うと、更新した数だけ E2E が起動してしまうため
+resource "aws_cloudwatch_event_rule" "api_lambdas_deployed" {
+  count = var.enable_trigger_api_lambda ? 1 : 0
+  name  = "${var.project_name}-e2e-api-lambdas-deployed"
+  event_pattern = jsonencode({
+    "source" : ["${var.project_name}.cd"],
+    "detail-type" : ["API Lambdas Deployed"],
+  })
+
+  tags = var.application_tag
+}
+
+resource "aws_cloudwatch_event_target" "api_lambdas_to_codebuild" {
+  count    = var.enable_trigger_api_lambda ? 1 : 0
+  rule     = aws_cloudwatch_event_rule.api_lambdas_deployed[0].name
+  arn      = aws_codebuild_project.this.arn
+  role_arn = aws_iam_role.events_to_codebuild.arn
+}

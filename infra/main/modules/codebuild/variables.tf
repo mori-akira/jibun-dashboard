@@ -71,6 +71,12 @@ variable "enable_trigger_apprunner" {
   default     = true
 }
 
+variable "enable_trigger_api_lambda" {
+  description = "api/ の Lambda デプロイ完了→E2E起動の有効/無効"
+  type        = bool
+  default     = true
+}
+
 variable "s3_bucket_name" {
   description = "フロントエンドのS3バケット名"
   type        = string
