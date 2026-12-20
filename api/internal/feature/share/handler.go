@@ -13,6 +13,7 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/app"
 	"github.com/mori-akira/jibun-dashboard/api/internal/apperror"
 	"github.com/mori-akira/jibun-dashboard/api/internal/config"
+	"github.com/mori-akira/jibun-dashboard/api/internal/convert"
 	"github.com/mori-akira/jibun-dashboard/api/internal/defaults"
 	"github.com/mori-akira/jibun-dashboard/api/internal/openapi"
 	gen "github.com/mori-akira/jibun-dashboard/api/internal/openapi/share"
@@ -119,7 +120,7 @@ func (h *Handler) GetShareSalaries(ctx context.Context, req gen.GetShareSalaries
 	}
 	res := make([]openapi.Salary, 0, len(items))
 	for _, item := range items {
-		s, err := toSalary(item)
+		s, err := convert.Salary(item)
 		if err != nil {
 			return nil, err
 		}
@@ -139,7 +140,7 @@ func (h *Handler) GetShareQualifications(ctx context.Context, req gen.GetShareQu
 	}
 	res := make([]openapi.Qualification, 0, len(items))
 	for _, item := range items {
-		q, err := toQualification(item)
+		q, err := convert.Qualification(item)
 		if err != nil {
 			return nil, err
 		}
@@ -173,7 +174,7 @@ func (h *Handler) GetShareVocabularies(ctx context.Context, req gen.GetShareVoca
 
 	res := make([]openapi.Vocabulary, 0, len(items))
 	for _, item := range items {
-		v, err := toVocabulary(item, tagByID)
+		v, err := convert.Vocabulary(item, tagByID)
 		if err != nil {
 			return nil, err
 		}
@@ -193,7 +194,7 @@ func (h *Handler) GetShareVocabularyTags(ctx context.Context, req gen.GetShareVo
 	}
 	res := make([]openapi.VocabularyTag, 0, len(items))
 	for _, item := range items {
-		t, err := toVocabularyTag(item)
+		t, err := convert.VocabularyTag(item)
 		if err != nil {
 			return nil, err
 		}

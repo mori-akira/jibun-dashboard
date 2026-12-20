@@ -6,7 +6,10 @@ import (
 	"slices"
 	"time"
 
+	openapi_types "github.com/oapi-codegen/runtime/types"
+
 	"github.com/mori-akira/jibun-dashboard/api/internal/apperror"
+	"github.com/mori-akira/jibun-dashboard/api/internal/convert"
 	"github.com/mori-akira/jibun-dashboard/api/internal/openapi"
 	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
 )
@@ -14,8 +17,6 @@ import (
 // jst decides the expiry date. Japan has no daylight saving time, so a fixed offset is enough
 // and the Lambda does not need the time zone database.
 var jst = time.FixedZone("Asia/Tokyo", 9*60*60)
-
-const dateLayout = "2006-01-02"
 
 // validateToken returns the shared link when the token exists and has not expired.
 // A link expires at the end of its expiresAt date in JST.
@@ -27,7 +28,7 @@ func (h *Handler) validateToken(ctx context.Context, token string) (*repository.
 	if link == nil {
 		return nil, apperror.NotFound("Token not found.")
 	}
-	expiresAt, err := time.Parse(dateLayout, link.ExpiresAt)
+	expiresAt, err := time.Parse(convert.DateLayout, link.ExpiresAt)
 	if err != nil {
 		return nil, fmt.Errorf("parse expiresAt of shared link: %w", err)
 	}
@@ -53,4 +54,14 @@ func (h *Handler) validateTokenFor(ctx context.Context, token string, dataType o
 func today(now time.Time) time.Time {
 	y, m, d := now.In(jst).Date()
 	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+func toSharedLinkBase(item *repository.SharedLinkItem) openapi.SharedLinkBase {
+	types := make([]openapi.SharedLinkBaseDataTypes, 0, len(item.DataTypes))
+	for _, t := range item.DataTypes {
+		types = append(types, openapi.SharedLinkBaseDataTypes(t))
+	}
+	// validateToken has already parsed expiresAt, so the error cannot happen here.
+	expiresAt, _ := time.Parse(convert.DateLayout, item.ExpiresAt)
+	return openapi.SharedLinkBase{DataTypes: types, ExpiresAt: openapi_types.Date{Time: expiresAt}}
 }
