@@ -59,12 +59,6 @@ variable "password" {
   sensitive   = true
 }
 
-variable "enable_trigger_cd" {
-  description = "cd.yaml の front・api デプロイ完了→E2E起動の有効/無効"
-  type        = bool
-  default     = true
-}
-
 variable "alert_email" {
   description = "アラート通知先メールアドレス"
   type        = string

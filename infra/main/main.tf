@@ -6,7 +6,6 @@ module "application" {
 
 module "frontend" {
   source               = "./modules/frontend"
-  region               = var.region
   application_tag      = module.application.application_tag
   frontend_bucket_name = "${var.app_name}-frontend-bucket"
 }
