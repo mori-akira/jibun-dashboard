@@ -26,7 +26,9 @@ api/
     │   └ config/         — oapi-codegen configs
     ├ repository/         — DynamoDB access, one file per table. Shared by features
     ├ auth/               — Reads JWT claims (sub, email) from the request
-    └ apperror/           — Application errors and their mapping to HTTP responses
+    ├ apperror/           — Application errors and their mapping to ErrorInfo responses
+    ├ middleware/         — net/http middlewares applied to every request (logging, panic recovery)
+    └ config/             — Configuration from environment variables, and the logger
 tools/                    — Development commands run by go generate (not deployed)
 ```
 
@@ -37,6 +39,16 @@ cardbook, file, qualification, resource, salary, setting, share, sharedlink, use
   because some features read other features' tables (e.g. share reads salaries and qualifications).
 - A feature must not import another feature. Share code through `repository/` or a common package instead.
 - `cmd/<resource>/main.go` only wires dependencies and starts the Lambda. Keep logic out of it.
+- A feature declares the repository methods it needs as small interfaces, so tests can pass fakes.
+- A feature exposes `Register(mux, basePath, handler)`, which both `cmd/<resource>` and `cmd/local` call.
+
+## Conventions
+
+- Handlers return `apperror.NotFound(...)` and friends for expected failures. Any other error becomes a 500
+  response with `UNEXPECTED_ERROR`, and its cause is logged, not returned.
+- Responses must stay compatible with `back/`: return `[]` (not `null`) for empty lists,
+  and keep the error messages. Unlike `back/`, nil fields are omitted instead of being written as `null`.
+- Repository `*Item` types mirror the attributes that `back/` stores, because both share the tables.
 
 ## Code Generation
 
@@ -58,6 +70,27 @@ If generation fails on a duplicate type name, it is usually an inline enum. Fix 
 When adding a tag, add `config/<resource>.yaml` and a `//go:generate` line in `internal/openapi/generate.go`.
 
 ## Development
+
+```sh
+go test ./...
+go vet ./...
+
+# Local server with every migrated resource on :8081 (DynamoDB Local from back/local)
+DYNAMODB_ENDPOINT=http://localhost:8000 go run ./cmd/local
+
+# Lambda binary
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags lambda.norpc -o dist/share/bootstrap ./cmd/share
+```
+
+| Env var | Default | Purpose |
+| --- | --- | --- |
+| `APP_NAME` / `ENV_NAME` | `jibun-dashboard` / `local` | Table name prefix `<APP_NAME>-<ENV_NAME>-` |
+| `AWS_REGION` | `ap-northeast-1` | Set by the Lambda runtime |
+| `DYNAMODB_ENDPOINT` | (empty) | DynamoDB Local only |
+| `API_BASE_PATH` | `/api/v1` | Route prefix, matching API Gateway |
+| `LOG_LEVEL` | `info` | `debug` also logs 4xx causes |
+| `PORT` | `8081` | `cmd/local` only |
+
 
 Go 1.27.5. Develop either on the host (Go installed under `~/.local/go`) or in the devcontainer (`.devcontainer/`).
 Keep the host Go, `go.mod` and the devcontainer image on the same version.

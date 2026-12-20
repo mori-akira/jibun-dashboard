@@ -12,6 +12,8 @@ App Runner 上の `back/` から、リソース単位で段階的に移行して
 - `internal/repository/`: DynamoDB へのアクセス。テーブルごとに1ファイルで、全リソースから共有する
 - `internal/auth/`: JWT のクレームの取得
 - `internal/apperror/`: アプリケーションのエラーと HTTP レスポンスへの変換
+- `internal/middleware/`: 全リクエスト共通のミドルウェア。アクセスログとパニックからの復帰
+- `internal/config/`: 環境変数からの設定の読み込みと、ロガーの設定
 - `tools/`: go generate から使う開発用のコマンド。デプロイはしない
 
 リソースは OpenAPI のタグに対応する。
@@ -24,6 +26,22 @@ cardbook、file、qualification、resource、salary、setting、share、sharedli
 
 ```sh
 go generate ./internal/openapi
+```
+
+## ローカルでの起動
+
+back のローカル環境の DynamoDB Local (ポート 8000) を使う。
+移行済みの全リソースを1つのサーバーとして、ポート 8081 で起動する。JWT は検証しない。
+
+```sh
+DYNAMODB_ENDPOINT=http://localhost:8000 go run ./cmd/local
+curl http://localhost:8081/api/v1/share/<トークン>
+```
+
+## テスト
+
+```sh
+go test ./...
 ```
 
 ## 開発環境
