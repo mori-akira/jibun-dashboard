@@ -13,12 +13,16 @@ import (
 
 	"github.com/mori-akira/jibun-dashboard/api/internal/app"
 	"github.com/mori-akira/jibun-dashboard/api/internal/auth"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/resource"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/setting"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/share"
 )
 
 func main() {
 	deps := app.Init()
 	h := app.Handler(deps, auth.UnverifiedBearer,
+		resource.Mount,
+		setting.Mount,
 		share.Mount,
 	)
 
