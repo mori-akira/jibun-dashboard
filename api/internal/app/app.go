@@ -11,6 +11,9 @@ import (
 	"os"
 
 	"github.com/aws/aws-lambda-go/lambda"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	awsconfig "github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 	"github.com/awslabs/aws-lambda-go-api-proxy/httpadapter"
 
@@ -22,7 +25,9 @@ import (
 
 // Deps is what the features are built from.
 type Deps struct {
-	Config   config.Config
+	Config config.Config
+	// AWS is the shared AWS configuration, for the clients a feature creates itself (Cognito, ...).
+	AWS      aws.Config
 	DynamoDB *dynamodb.Client
 }
 
@@ -34,11 +39,16 @@ type RegisterFunc func(mux *http.ServeMux, deps Deps)
 func Init() Deps {
 	cfg := config.Load()
 	config.SetupLogger(cfg)
-	db, err := repository.NewDynamoDBClient(context.Background(), cfg)
-	if err != nil {
-		fatal("create dynamodb client", err)
+	opts := []func(*awsconfig.LoadOptions) error{awsconfig.WithRegion(cfg.Region)}
+	if cfg.DynamoDBEndpoint != "" {
+		// DynamoDB Local accepts any credentials.
+		opts = append(opts, awsconfig.WithCredentialsProvider(credentials.NewStaticCredentialsProvider("dummy", "dummy", "")))
 	}
-	return Deps{Config: cfg, DynamoDB: db}
+	awsCfg, err := awsconfig.LoadDefaultConfig(context.Background(), opts...)
+	if err != nil {
+		fatal("load aws config", err)
+	}
+	return Deps{Config: cfg, AWS: awsCfg, DynamoDB: repository.NewDynamoDBClient(awsCfg, cfg)}
 }
 
 // Handler mounts the features and wraps them with the middlewares, outermost first:
