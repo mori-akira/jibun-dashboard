@@ -56,7 +56,7 @@ GitHub Actions workflows in `.github/workflows/`. Push triggers fire only on `ma
 | `dependency-submission-back.yaml` | Push to back Gradle build files / manual |
 | `rebuild-back-image.yaml` | Weekly (Mon 09:00 JST) / manual — rebuilds the back image to pick up base image patches |
 
-`cd.yaml` deploys each `api/` resource to its Lambda `<app>-<env>-api-<resource>` (created by `infra/main/modules/api-lambda`) and smoke-tests it.
+`cd.yaml` deploys each `api/` resource to its Lambda `<app>-<env>-api-<resource>` (created by `infra/main/modules/api-lambda`). The E2E tests started by its `e2e-trigger` job verify the deployment.
 
 ## Per-Module Details
 

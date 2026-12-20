@@ -73,7 +73,7 @@ When adding a tag, add `config/<resource>.yaml` and a `//go:generate` line in `i
 ## Deployment
 
 - Each resource has a Lambda `<APP_NAME>-<ENV_NAME>-api-<resource>`, created by `infra/main/modules/api-lambda`
-  with placeholder code. `cd.yaml` (job `api`) builds, uploads and smoke-tests the real code on every push to `api/**`.
+  with placeholder code. `cd.yaml` (job `api`) builds and uploads the real code on every push to `api/**`.
   After the front and every resource are deployed, the `e2e-trigger` job sends one EventBridge event that starts
   the E2E tests (CodeBuild) once, however many were updated.
 - When migrating a resource: add a `module "api_<resource>"` in `infra/main/main.tf` (with only the DynamoDB actions

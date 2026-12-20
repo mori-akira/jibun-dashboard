@@ -279,25 +279,14 @@ jobs:
       ENV_NAME: ${{ vars.ENV_NAME }}
 
     # 1リソース = 1 Lambda。移行したリソースをここに追加する
-    # smoke_path / smoke_status: デプロイ直後に GET するパスと、期待するステータスコード
-    # smoke_user: 指定すると、JWT オーソライザーが渡すクレーム (sub) を付けて呼ぶ。
-    #   書き込みが起きるパスでは指定しない (スモークテスト用のデータを作らないため)
+    # 動作の確認は、e2e-trigger ジョブが起動する E2E に任せる
     strategy:
       matrix:
         resource:
           - name: share
-            smoke_path: /api/v1/share/00000000-0000-0000-0000-000000000000
-            smoke_status: 404
           - name: setting
-            smoke_path: /api/v1/settings
-            smoke_status: 401
           - name: resource
-            smoke_path: /api/v1/resources/i18n/en
-            smoke_status: 200
-            smoke_user: smoke-test
           - name: user
-            smoke_path: /api/v1/users
-            smoke_status: 401
 
     steps:
       - name: Checkout
@@ -362,33 +351,6 @@ jobs:
             --zip-file "fileb://dist/${{ matrix.resource.name }}.zip" \
             --output text --query 'LastUpdateStatus'
           aws lambda wait function-updated-v2 --function-name "${FUNC_NAME}"
-
-      # API Gateway を通さずに Lambda を直接呼び、期待するステータスが返ることを確かめる
-      - name: Smoke Test
-        if: steps.filter_changes.outputs.changes == 'true'
-        env:
-          SMOKE_PATH: ${{ matrix.resource.smoke_path }}
-          SMOKE_USER: ${{ matrix.resource.smoke_user }}
-        run: |
-          FUNC_NAME="${APP_NAME}-${ENV_NAME}-api-${{ matrix.resource.name }}"
-          PAYLOAD="$(jq -cn --arg path "${SMOKE_PATH}" --arg user "${SMOKE_USER}" '
-            {version: "2.0", rawPath: $path, requestContext: {http: {method: "GET"}}}
-            | if $user != "" then .requestContext.authorizer = {jwt: {claims: {sub: $user}}} else . end')"
-          aws lambda invoke \
-            --function-name "${FUNC_NAME}" \
-            --cli-binary-format raw-in-base64-out \
-            --payload "${PAYLOAD}" \
-            response.json > invoke.json
-          cat invoke.json response.json
-          if jq -e 'has("FunctionError")' invoke.json > /dev/null; then
-            echo "::error::Lambda returned a function error."
-            exit 1
-          fi
-          STATUS="$(jq -r '.statusCode' response.json)"
-          if [ "${STATUS}" != "${{ matrix.resource.smoke_status }}" ]; then
-            echo "::error::Expected status ${{ matrix.resource.smoke_status }}, got ${STATUS}."
-            exit 1
-          fi
 
   # front と api の全リソースのデプロイが成功した後に1度だけ動き、E2E (CodeBuild) を起動するイベントを送る。
   # front・api・infra のどれにも変更がなければ送らない。infra を含めるのは、API Gateway のルートの
