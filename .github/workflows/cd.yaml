@@ -271,12 +271,13 @@ jobs:
             --output text --query 'LastUpdateStatus'
           aws lambda wait function-updated-v2 --function-name "${FUNC_NAME}"
 
-  # front と api の全リソースのデプロイが成功した後に1度だけ動き、E2E (CodeBuild) を起動するイベントを送る。
+  # front・api の全リソース・batch のデプロイが成功した後に1度だけ動き、E2E (CodeBuild) を起動するイベントを送る。
+  # batch を待つのは、infra が作り直した batch の Lambda が仮のコードのまま E2E を始めないため。
   # front・api・infra のどれにも変更がなければ送らない。infra を含めるのは、API Gateway のルートの
   # 切り替えなど、インフラだけの変更もアプリの動作を変えるため
   e2e-trigger:
     runs-on: ubuntu-latest
-    needs: [front, api]
+    needs: [front, api, batch]
     permissions:
       id-token: write
       contents: read
@@ -419,7 +420,7 @@ jobs:
       - name: Deploy Lambda
         if: steps.filter_changes.outputs[matrix.batch.filter] == 'true'
         run: |
-          FUNC_NAME="${APP_NAME}-${ENV_NAME}-${{ matrix.batch.name }}"
+          FUNC_NAME="${APP_NAME}-${ENV_NAME}-batch-${{ matrix.batch.name }}"
           ZIP_PATH="batch/${{ matrix.batch.name }}.zip"
           echo "Updating Lambda function: ${FUNC_NAME} with ${ZIP_PATH}"
           aws lambda update-function-code \

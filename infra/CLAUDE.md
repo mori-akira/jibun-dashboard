@@ -31,7 +31,7 @@ main/
     api-lambda/    # Lambda function for one api/ resource
     apigateway/    # API Gateway (HTTP API)
     application/   # Application tag / metadata
-    batch/         # Lambda functions for batch jobs
+    batch-lambda/  # Lambda function for one batch/ job (schedule or SQS trigger by parameters)
     codebuild/     # CodeBuild for CI/CD
     cognito/       # Cognito User Pool & App Client
     dynamodb/      # DynamoDB tables

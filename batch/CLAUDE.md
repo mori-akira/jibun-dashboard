@@ -11,6 +11,13 @@ Python AWS Lambda functions. Each job is self-contained under its own subdirecto
 | `cardbook-check/` | Scheduled (EventBridge) | Scan all users' cardbook cards → check quality via Bedrock (duplicates scoped per cardbook) → save results to `cardbook_check_results` |
 | `qualification-expiry-check/` | Scheduled (EventBridge) | Scan `qualifications` table for `expirationDate < today` → set `status = "expired"` |
 
+## Deployment
+
+- Each job has a Lambda `<APP_NAME>-<ENV_NAME>-batch-<job>`, created by `infra/main/modules/batch-lambda` with
+  placeholder code. `cd.yaml` (job `batch`) tests the job and uploads the real code on every push to `batch/<job>/**`.
+- The trigger, permissions and environment variables are parameters of `module "batch_<job>"` in `infra/main/main.tf`:
+  `schedule` for a scheduled job, `sqs_queue` for a job started by a queue (the module creates the queue and its DLQ).
+
 ## Per-Job Structure
 
 ```

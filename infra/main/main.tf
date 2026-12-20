@@ -52,54 +52,209 @@ module "dynamodb" {
   local_secondary_indexes  = try(each.value.lsi, [])
 }
 
+# Bedrock のモデル。バッチの権限と環境変数に使う
+locals {
+  bedrock_models = {
+    sonnet = {
+      inference_profile_id = "global.anthropic.claude-sonnet-4-6"
+      foundation_model_id  = "anthropic.claude-sonnet-4-6"
+    }
+    haiku = {
+      inference_profile_id = "global.anthropic.claude-haiku-4-5-20251001-v1:0"
+      foundation_model_id  = "anthropic.claude-haiku-4-5-20251001-v1:0"
+    }
+  }
+}
+
+# 給与明細の画像を OCR する。api の Salary が OCR タスクをキューに送る
 module "batch_salary_ocr" {
-  source                      = "./modules/batch/salary-ocr"
-  application_tag             = module.application.application_tag
-  app_name                    = var.app_name
-  env_name                    = var.env_name
-  uploads_bucket_name         = module.uploads.bucket_name
-  uploads_bucket_arn          = module.uploads.bucket_arn
-  salaries_table_name         = module.dynamodb["salaries"].table_name
-  salaries_table_arn          = module.dynamodb["salaries"].table_arn
-  salary_ocr_tasks_table_name = module.dynamodb["salary_ocr_tasks"].table_name
-  salary_ocr_tasks_table_arn  = module.dynamodb["salary_ocr_tasks"].table_arn
+  source          = "./modules/batch-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  batch_name      = "salary-ocr"
+
+  lambda_timeout_seconds = 300
+  lambda_memory_size     = 1024
+  sqs_queue              = {}
+
+  environment_variables = {
+    UPLOADS_BUCKET_NAME         = module.uploads.bucket_name
+    SALARIES_TABLE_NAME         = module.dynamodb["salaries"].table_name
+    SALARY_OCR_TASKS_TABLE_NAME = module.dynamodb["salary_ocr_tasks"].table_name
+    BEDROCK_MODEL_ID            = local.bedrock_models.sonnet.inference_profile_id
+    BEDROCK_OCR_MAX_ATTEMPTS    = "3"
+  }
+  policy_statements = [
+    {
+      sid       = "ReadUploads"
+      actions   = ["s3:GetObject"]
+      resources = ["${module.uploads.bucket_arn}/*"]
+    },
+    {
+      sid     = "UpdateSalaryTables"
+      actions = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"]
+      resources = [
+        module.dynamodb["salaries"].table_arn,
+        module.dynamodb["salary_ocr_tasks"].table_arn,
+      ]
+    },
+    {
+      sid     = "InvokeBedrock"
+      actions = ["bedrock:InvokeModel"]
+      resources = [
+        "arn:aws:bedrock:*::foundation-model/${local.bedrock_models.sonnet.foundation_model_id}",
+        "arn:aws:bedrock:*:*:inference-profile/${local.bedrock_models.sonnet.inference_profile_id}",
+      ]
+    },
+  ]
 }
 
+# キューとその DLQ を、作り直さずにモジュールの中へ移す
+moved {
+  from = module.batch_salary_ocr.aws_sqs_queue.salary_ocr_queue
+  to   = module.batch_salary_ocr.aws_sqs_queue.this[0]
+}
+
+moved {
+  from = module.batch_salary_ocr.aws_sqs_queue.salary_ocr_dlq
+  to   = module.batch_salary_ocr.aws_sqs_queue.dlq[0]
+}
+
+# 有効期限を過ぎた資格の状態を、期限切れにする
 module "batch_qualification_expiry_check" {
-  source                    = "./modules/batch/qualification-expiry-check"
-  application_tag           = module.application.application_tag
-  app_name                  = var.app_name
-  env_name                  = var.env_name
-  qualifications_table_name = module.dynamodb["qualifications"].table_name
-  qualifications_table_arn  = module.dynamodb["qualifications"].table_arn
+  source          = "./modules/batch-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  batch_name      = "qualification-expiry-check"
+
+  schedule = {
+    expression  = "cron(0 0 * * ? *)"
+    description = "Check qualification expiry dates and update status to expired at 00:00 daily"
+  }
+
+  environment_variables = {
+    QUALIFICATIONS_TABLE_NAME = module.dynamodb["qualifications"].table_name
+  }
+  policy_statements = [
+    {
+      sid       = "UpdateQualifications"
+      actions   = ["dynamodb:Scan", "dynamodb:UpdateItem"]
+      resources = [module.dynamodb["qualifications"].table_arn]
+    },
+  ]
 }
 
+# ボキャブラリーの内容を Bedrock で確認し、結果を保存する
 module "batch_vocabulary_check" {
-  source                              = "./modules/batch/vocabulary-check"
-  application_tag                     = module.application.application_tag
-  app_name                            = var.app_name
-  env_name                            = var.env_name
-  users_table_name                    = module.dynamodb["users"].table_name
-  users_table_arn                     = module.dynamodb["users"].table_arn
-  vocabularies_table_name             = module.dynamodb["vocabularies"].table_name
-  vocabularies_table_arn              = module.dynamodb["vocabularies"].table_arn
-  vocabulary_tags_table_name          = module.dynamodb["vocabulary_tags"].table_name
-  vocabulary_tags_table_arn           = module.dynamodb["vocabulary_tags"].table_arn
-  vocabulary_check_results_table_name = module.dynamodb["vocabulary_check_results"].table_name
-  vocabulary_check_results_table_arn  = module.dynamodb["vocabulary_check_results"].table_arn
+  source          = "./modules/batch-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  batch_name      = "vocabulary-check"
+
+  lambda_timeout_seconds = 900
+  lambda_memory_size     = 512
+  schedule = {
+    expression  = "cron(0 0 * * ? *)"
+    description = "Check vocabularies for issues and generate reports at 00:00 daily"
+  }
+
+  environment_variables = {
+    USERS_TABLE_NAME                    = module.dynamodb["users"].table_name
+    VOCABULARIES_TABLE_NAME             = module.dynamodb["vocabularies"].table_name
+    VOCABULARY_TAGS_TABLE_NAME          = module.dynamodb["vocabulary_tags"].table_name
+    VOCABULARY_CHECK_RESULTS_TABLE_NAME = module.dynamodb["vocabulary_check_results"].table_name
+    BEDROCK_MODEL_ID                    = local.bedrock_models.haiku.inference_profile_id
+  }
+  policy_statements = [
+    {
+      sid       = "ScanUsers"
+      actions   = ["dynamodb:Scan"]
+      resources = [module.dynamodb["users"].table_arn]
+    },
+    {
+      sid     = "ReadVocabularies"
+      actions = ["dynamodb:Query"]
+      resources = [
+        module.dynamodb["vocabularies"].table_arn,
+        "${module.dynamodb["vocabularies"].table_arn}/index/*",
+        module.dynamodb["vocabulary_tags"].table_arn,
+        "${module.dynamodb["vocabulary_tags"].table_arn}/index/*",
+      ]
+    },
+    {
+      sid     = "ReadWriteCheckResults"
+      actions = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Query"]
+      resources = [
+        module.dynamodb["vocabulary_check_results"].table_arn,
+        "${module.dynamodb["vocabulary_check_results"].table_arn}/index/*",
+      ]
+    },
+    {
+      sid     = "InvokeBedrock"
+      actions = ["bedrock:InvokeModel"]
+      resources = [
+        "arn:aws:bedrock:*::foundation-model/${local.bedrock_models.haiku.foundation_model_id}",
+        "arn:aws:bedrock:*:*:inference-profile/${local.bedrock_models.haiku.inference_profile_id}",
+      ]
+    },
+  ]
 }
 
+# カードの内容を Bedrock で確認し、結果を保存する
 module "batch_cardbook_check" {
-  source                            = "./modules/batch/cardbook-check"
-  application_tag                   = module.application.application_tag
-  app_name                          = var.app_name
-  env_name                          = var.env_name
-  users_table_name                  = module.dynamodb["users"].table_name
-  users_table_arn                   = module.dynamodb["users"].table_arn
-  cardbook_cards_table_name         = module.dynamodb["cardbook_cards"].table_name
-  cardbook_cards_table_arn          = module.dynamodb["cardbook_cards"].table_arn
-  cardbook_check_results_table_name = module.dynamodb["cardbook_check_results"].table_name
-  cardbook_check_results_table_arn  = module.dynamodb["cardbook_check_results"].table_arn
+  source          = "./modules/batch-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  batch_name      = "cardbook-check"
+
+  lambda_timeout_seconds = 900
+  lambda_memory_size     = 512
+  schedule = {
+    expression  = "cron(30 0 * * ? *)"
+    description = "Check cardbook cards for issues and generate reports at 00:30 daily"
+  }
+
+  environment_variables = {
+    USERS_TABLE_NAME                  = module.dynamodb["users"].table_name
+    CARDBOOK_CARDS_TABLE_NAME         = module.dynamodb["cardbook_cards"].table_name
+    CARDBOOK_CHECK_RESULTS_TABLE_NAME = module.dynamodb["cardbook_check_results"].table_name
+    BEDROCK_MODEL_ID                  = local.bedrock_models.haiku.inference_profile_id
+  }
+  policy_statements = [
+    {
+      sid       = "ScanUsers"
+      actions   = ["dynamodb:Scan"]
+      resources = [module.dynamodb["users"].table_arn]
+    },
+    {
+      sid     = "ReadCardbookCards"
+      actions = ["dynamodb:Query"]
+      resources = [
+        module.dynamodb["cardbook_cards"].table_arn,
+        "${module.dynamodb["cardbook_cards"].table_arn}/index/*",
+      ]
+    },
+    {
+      sid     = "ReadWriteCheckResults"
+      actions = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Query"]
+      resources = [
+        module.dynamodb["cardbook_check_results"].table_arn,
+        "${module.dynamodb["cardbook_check_results"].table_arn}/index/*",
+      ]
+    },
+    {
+      sid     = "InvokeBedrock"
+      actions = ["bedrock:InvokeModel"]
+      resources = [
+        "arn:aws:bedrock:*::foundation-model/${local.bedrock_models.haiku.foundation_model_id}",
+        "arn:aws:bedrock:*:*:inference-profile/${local.bedrock_models.haiku.inference_profile_id}",
+      ]
+    },
+  ]
 }
 
 module "api_share" {
