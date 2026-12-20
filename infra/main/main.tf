@@ -177,6 +177,9 @@ module "apigateway" {
   apprunner_url          = "https://${module.apprunner.apprunner_service_url}"
   apprunner_context_path = "/api/v1"
   origin_verify_secret   = module.apprunner.origin_verify_secret
+
+  share_lambda_function_name = module.api_share.function_name
+  share_lambda_invoke_arn    = module.api_share.invoke_arn
 }
 
 module "codebuild" {

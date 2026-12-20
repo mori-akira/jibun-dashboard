@@ -52,3 +52,13 @@ variable "apprunner_context_path" {
     error_message = "apprunner_context_path must start with '/'."
   }
 }
+
+variable "share_lambda_function_name" {
+  description = "共有リンク API の Lambda 関数名"
+  type        = string
+}
+
+variable "share_lambda_invoke_arn" {
+  description = "共有リンク API の Lambda の呼び出し ARN"
+  type        = string
+}

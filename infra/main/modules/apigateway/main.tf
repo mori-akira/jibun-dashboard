@@ -39,21 +39,30 @@ resource "aws_apigatewayv2_route" "default_route" {
   authorization_type = "NONE"
 }
 
-resource "aws_apigatewayv2_integration" "share_integration" {
-  api_id             = aws_apigatewayv2_api.http_api.id
-  integration_type   = "HTTP_PROXY"
-  integration_method = "GET"
-  integration_uri    = "${var.apprunner_url}${var.apprunner_context_path}/share/{proxy}"
-  request_parameters = {
-    "overwrite:header.X-Origin-Verify" = var.origin_verify_secret
-  }
+# 共有リンクは認証なしで公開する。api/ の share Lambda が処理する
+resource "aws_apigatewayv2_integration" "share_lambda_integration" {
+  api_id                 = aws_apigatewayv2_api.http_api.id
+  integration_type       = "AWS_PROXY"
+  integration_uri        = var.share_lambda_invoke_arn
+  payload_format_version = "2.0"
+}
+
+resource "aws_lambda_permission" "share" {
+  statement_id  = "AllowInvokeFromApiGateway"
+  action        = "lambda:InvokeFunction"
+  function_name = var.share_lambda_function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.http_api.execution_arn}/*/GET/api/v1/share/*"
 }
 
 resource "aws_apigatewayv2_route" "share_proxy" {
   api_id             = aws_apigatewayv2_api.http_api.id
   route_key          = "GET /api/v1/share/{proxy+}"
-  target             = "integrations/${aws_apigatewayv2_integration.share_integration.id}"
+  target             = "integrations/${aws_apigatewayv2_integration.share_lambda_integration.id}"
   authorization_type = "NONE"
+
+  # Lambda の呼び出しを許可してから、ルートを切り替える
+  depends_on = [aws_lambda_permission.share]
 }
 
 resource "aws_apigatewayv2_route" "api_v1_proxy" {
