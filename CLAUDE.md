@@ -52,11 +52,11 @@ GitHub Actions workflows in `.github/workflows/`. Push triggers fire only on `ma
 | `ci-batch.yaml` | Push to batch/** |
 | `ci-infra.yaml` | Push to infra/** |
 | `ci-openapi.yaml` | Push to openapi/** — also regenerates the API doc and pushes it to main as an "Automatically Generated" commit |
-| `cd.yaml` | Push to infra/**, openapi/**, front/**, back/** or batch/** — deploys to the dev environment |
+| `cd.yaml` | Push to infra/**, openapi/**, front/**, back/**, api/** or batch/** — deploys to the dev environment |
 | `dependency-submission-back.yaml` | Push to back Gradle build files / manual |
 | `rebuild-back-image.yaml` | Weekly (Mon 09:00 JST) / manual — rebuilds the back image to pick up base image patches |
 
-`api/` has CI only; it is not deployed by `cd.yaml` yet.
+`cd.yaml` builds and packages the `api/` Lambdas but does not deploy them yet, because their infrastructure does not exist.
 
 ## Per-Module Details
 
