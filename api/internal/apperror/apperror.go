@@ -114,9 +114,13 @@ func WriteParamError(w http.ResponseWriter, r *http.Request, err error) {
 }
 
 func write(w http.ResponseWriter, status int, detail openapi.ErrorDetail) {
+	writeDetails(w, status, []openapi.ErrorDetail{detail})
+}
+
+func writeDetails(w http.ResponseWriter, status int, details []openapi.ErrorDetail) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(openapi.ErrorInfo{Errors: &[]openapi.ErrorDetail{detail}})
+	_ = json.NewEncoder(w).Encode(openapi.ErrorInfo{Errors: &details})
 }
 
 func optional(items []string) *[]string {

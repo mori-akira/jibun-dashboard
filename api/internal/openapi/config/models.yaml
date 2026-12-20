@@ -1,5 +1,7 @@
 # Models shared by every resource: schemas, parameters and request bodies.
+# embedded-spec adds GetSwagger(), which the request validator (internal/middleware) uses.
 package: openapi
 generate:
   models: true
+  embedded-spec: true
 output: models.gen.go

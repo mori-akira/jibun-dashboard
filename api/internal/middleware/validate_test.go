@@ -1,0 +1,123 @@
+package middleware
+
+import (
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+const validSetting = `{
+	"salary": {"financialYearStartMonth": 4, "transitionItemCount": 5, "compareDataColors": ["#EEBB44", "#EE88EE", "#44DDDD"]},
+	"qualification": {"rankAColor": "#2B7FFF", "rankBColor": "#18CB56", "rankCColor": "#FF6900", "rankDColor": "#F0B100"}
+}`
+
+type detail struct {
+	ErrorCode    string   `json:"errorCode"`
+	ErrorMessage string   `json:"errorMessage"`
+	ErrorItem    []string `json:"errorItem"`
+}
+
+func TestValidateRequest(t *testing.T) {
+	next := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusTeapot) })
+	h, err := ValidateRequest("/api/v1", next)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pattern := `must match "#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})"`
+	tests := []struct {
+		name       string
+		method     string
+		path       string
+		body       string
+		wantStatus int
+		want       []detail
+	}{
+		{"valid body", http.MethodPut, "/api/v1/settings", validSetting, http.StatusTeapot, nil},
+		{"maximum", http.MethodPut, "/api/v1/settings", replace(`"financialYearStartMonth": 4`, `"financialYearStartMonth": 13`),
+			400, []detail{{"VALIDATION_ERROR", "must be less than or equal to 12", []string{"salary.financialYearStartMonth"}}}},
+		{"minimum", http.MethodPut, "/api/v1/settings", replace(`"transitionItemCount": 5`, `"transitionItemCount": 0`),
+			400, []detail{{"VALIDATION_ERROR", "must be greater than or equal to 1", []string{"salary.transitionItemCount"}}}},
+		{"array size", http.MethodPut, "/api/v1/settings", replace(`, "#44DDDD"`, ``),
+			400, []detail{{"VALIDATION_ERROR", "size must be between 3 and 3", []string{"salary.compareDataColors"}}}},
+		{"pattern in an array", http.MethodPut, "/api/v1/settings", replace(`"#EEBB44"`, `"red"`),
+			400, []detail{{"VALIDATION_ERROR", pattern, []string{"salary.compareDataColors[0]"}}}},
+		{"two violations", http.MethodPut, "/api/v1/settings",
+			strings.NewReplacer(`"financialYearStartMonth": 4`, `"financialYearStartMonth": 13`, `"rankAColor": "#2B7FFF"`, `"rankAColor": "blue"`).Replace(validSetting),
+			// sorted by field
+			400, []detail{
+				{"VALIDATION_ERROR", pattern, []string{"qualification.rankAColor"}},
+				{"VALIDATION_ERROR", "must be less than or equal to 12", []string{"salary.financialYearStartMonth"}},
+			}},
+		{"missing property", http.MethodPut, "/api/v1/settings", `{"salary": {"financialYearStartMonth": 4, "transitionItemCount": 5, "compareDataColors": ["#EEBB44", "#EE88EE", "#44DDDD"]}}`,
+			400, []detail{{"INVALID_REQUEST_BODY", "Request body is invalid or unreadable.", nil}}},
+		{"wrong type", http.MethodPut, "/api/v1/settings", replace(`"financialYearStartMonth": 4`, `"financialYearStartMonth": "4"`),
+			400, []detail{{"INVALID_REQUEST_BODY", "Request body is invalid or unreadable.", nil}}},
+		{"broken json", http.MethodPut, "/api/v1/settings", `{"salary":`,
+			400, []detail{{"INVALID_REQUEST_BODY", "Request body is invalid or unreadable.", nil}}},
+		{"path parameter pattern", http.MethodGet, "/api/v1/resources/i18n/EN", "",
+			400, []detail{{"VALIDATION_ERROR", `must match "^[a-z]{2}$"`, []string{"localeCode"}}}},
+		{"valid path parameter", http.MethodGet, "/api/v1/resources/i18n/en", "", http.StatusTeapot, nil},
+		{"route not in the spec", http.MethodGet, "/api/v1/unknown", "", http.StatusTeapot, nil},
+		{"method not in the spec", http.MethodDelete, "/api/v1/settings", "", http.StatusTeapot, nil},
+		{"outside the base path", http.MethodGet, "/other", "", http.StatusTeapot, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			if tt.body != "" {
+				r.Header.Set("Content-Type", "application/json")
+			}
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, r)
+			if rec.Code != tt.wantStatus {
+				t.Fatalf("status = %d, want %d; body %s", rec.Code, tt.wantStatus, rec.Body)
+			}
+			if tt.want == nil {
+				return
+			}
+			var got struct{ Errors []detail }
+			if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+				t.Fatal(err)
+			}
+			if !equalDetails(got.Errors, tt.want) {
+				t.Errorf("errors = %+v\nwant     %+v", got.Errors, tt.want)
+			}
+		})
+	}
+}
+
+func TestValidateRequestKeepsBody(t *testing.T) {
+	var body string
+	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		body = string(b)
+	})
+	h, err := ValidateRequest("/api/v1", next)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := httptest.NewRequest(http.MethodPut, "/api/v1/settings", strings.NewReader(validSetting))
+	r.Header.Set("Content-Type", "application/json")
+	h.ServeHTTP(httptest.NewRecorder(), r)
+	if body != validSetting {
+		t.Errorf("the handler got body %q", body)
+	}
+}
+
+func replace(old, new string) string { return strings.Replace(validSetting, old, new, 1) }
+
+func equalDetails(got, want []detail) bool {
+	if len(got) != len(want) {
+		return false
+	}
+	for i := range got {
+		if got[i].ErrorCode != want[i].ErrorCode || got[i].ErrorMessage != want[i].ErrorMessage ||
+			strings.Join(got[i].ErrorItem, ",") != strings.Join(want[i].ErrorItem, ",") {
+			return false
+		}
+	}
+	return true
+}
