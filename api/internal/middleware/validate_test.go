@@ -55,10 +55,11 @@ func TestValidateRequest(t *testing.T) {
 			400, []detail{{"INVALID_REQUEST_BODY", "Request body is invalid or unreadable.", nil}}},
 		{"wrong type", http.MethodPut, "/api/v1/settings", replace(`"financialYearStartMonth": 4`, `"financialYearStartMonth": "4"`),
 			400, []detail{{"INVALID_REQUEST_BODY", "Request body is invalid or unreadable.", nil}}},
+		{"empty body goes on to the handler", http.MethodPut, "/api/v1/settings", "", http.StatusTeapot, nil},
 		{"broken json", http.MethodPut, "/api/v1/settings", `{"salary":`,
 			400, []detail{{"INVALID_REQUEST_BODY", "Request body is invalid or unreadable.", nil}}},
 		{"path parameter pattern", http.MethodGet, "/api/v1/resources/i18n/EN", "",
-			400, []detail{{"VALIDATION_ERROR", `must match "^[a-z]{2}$"`, []string{"localeCode"}}}},
+			400, []detail{{"VALIDATION_ERROR", `must match "^[a-z]{2}$"`, []string{"getResourcesI18n.localeCode"}}}},
 		{"valid path parameter", http.MethodGet, "/api/v1/resources/i18n/en", "", http.StatusTeapot, nil},
 		{"route not in the spec", http.MethodGet, "/api/v1/unknown", "", http.StatusTeapot, nil},
 		{"method not in the spec", http.MethodDelete, "/api/v1/settings", "", http.StatusTeapot, nil},
@@ -67,7 +68,7 @@ func TestValidateRequest(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			r := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
-			if tt.body != "" {
+			if tt.method == http.MethodPut {
 				r.Header.Set("Content-Type", "application/json")
 			}
 			rec := httptest.NewRecorder()

@@ -23,13 +23,16 @@ import (
 //   - A body or parameter that binds but breaks a constraint (minimum, pattern, size, ...)
 //     is VALIDATION_ERROR with Bean Validation's message, one detail per violation.
 //   - A parameter that cannot be converted is TYPE_MISMATCH, and a missing one is MISSING_PARAMETER.
-func WriteValidationError(w http.ResponseWriter, r *http.Request, err error) {
+//
+// operationID prefixes the item of a parameter constraint violation, as in ConstraintViolationException
+// ("getResourcesI18n.localeCode").
+func WriteValidationError(w http.ResponseWriter, r *http.Request, operationID string, err error) {
 	slog.DebugContext(r.Context(), "request validation failed", "error", err)
 
 	var details []openapi.ErrorDetail
 	for _, reqErr := range requestErrors(err) {
 		if reqErr.Parameter != nil {
-			details = append(details, paramDetail(reqErr))
+			details = append(details, paramDetail(operationID, reqErr))
 			continue
 		}
 		bodyDetails, ok := bodyDetails(reqErr)
@@ -54,7 +57,7 @@ func invalidBody() openapi.ErrorDetail {
 	}
 }
 
-func paramDetail(reqErr *openapi3filter.RequestError) openapi.ErrorDetail {
+func paramDetail(operationID string, reqErr *openapi3filter.RequestError) openapi.ErrorDetail {
 	name := reqErr.Parameter.Name
 	detail := openapi.ErrorDetail{
 		ErrorCode:    openapi.TYPEMISMATCH,
@@ -71,6 +74,7 @@ func paramDetail(reqErr *openapi3filter.RequestError) openapi.ErrorDetail {
 		if msg, ok := constraintMessage(schemaErr); ok {
 			detail.ErrorCode = openapi.VALIDATIONERROR
 			detail.ErrorMessage = msg
+			detail.ErrorItem = &[]string{operationID + "." + name}
 			return detail
 		}
 	}

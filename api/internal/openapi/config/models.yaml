@@ -4,4 +4,7 @@ package: openapi
 generate:
   models: true
   embedded-spec: true
+compatibility:
+  # Keep operationId as written ("getSettings"). Error items of parameter violations use it.
+  preserve-original-operation-id-casing-in-embedded-spec: true
 output: models.gen.go

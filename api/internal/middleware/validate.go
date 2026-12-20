@@ -36,6 +36,8 @@ func ValidateRequest(basePath string, next http.Handler) (http.Handler, error) {
 		// The API Gateway JWT authorizer has already checked the token.
 		AuthenticationFunc: openapi3filter.NoopAuthenticationFunc,
 	}
+	noBodyOptions := *options
+	noBodyOptions.ExcludeRequestBody = true
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path, ok := strings.CutPrefix(r.URL.Path, basePath)
@@ -62,8 +64,12 @@ func ValidateRequest(basePath string, next http.Handler) (http.Handler, error) {
 			Route:      route,
 			Options:    options,
 		}
+		if r.ContentLength == 0 {
+			// Leave a missing body to the handler, which answers "Request body is required." as back/ does.
+			input.Options = &noBodyOptions
+		}
 		if err := openapi3filter.ValidateRequest(r.Context(), input); err != nil {
-			apperror.WriteValidationError(w, r, err)
+			apperror.WriteValidationError(w, r, route.Operation.OperationID, err)
 			return
 		}
 		next.ServeHTTP(w, r)
