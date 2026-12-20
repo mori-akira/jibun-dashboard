@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/getkin/kin-openapi/openapi3filter"
 	"github.com/getkin/kin-openapi/routers"
 	"github.com/getkin/kin-openapi/routers/gorillamux"
@@ -21,6 +22,9 @@ import (
 // basePath is the prefix of every route (e.g. "/api/v1"); the spec's paths do not include it.
 // A request whose route is not in the spec goes on to next, which answers 404 or 405.
 func ValidateRequest(basePath string, next http.Handler) (http.Handler, error) {
+	// "email" is not checked unless registered. Bean Validation checks it (@Email), so check it too.
+	openapi3.DefineStringFormatValidator("email", openapi3.NewRegexpFormatValidator(openapi3.FormatOfStringForEmail))
+
 	spec, err := openapi.GetSwagger()
 	if err != nil {
 		return nil, fmt.Errorf("load openapi spec: %w", err)

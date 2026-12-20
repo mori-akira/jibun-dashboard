@@ -116,7 +116,13 @@ func constraintMessage(e *openapi3.SchemaError) (string, bool) {
 	case "maximum":
 		return fmt.Sprintf("must be less than or equal to %s", number(s.Max)), true
 	case "pattern":
-		return fmt.Sprintf("must match %q", s.Pattern), true
+		// Bean Validation prints the regexp as it is, without escaping.
+		return `must match "` + s.Pattern + `"`, true
+	case "format":
+		// Only @Email is a constraint. Other formats (date, uuid, ...) fail to bind in back/.
+		if s.Format == "email" {
+			return "must be a well-formed email address", true
+		}
 	case "minLength", "maxLength":
 		return sizeMessage(s.MinLength, s.MaxLength), true
 	case "minItems", "maxItems":
