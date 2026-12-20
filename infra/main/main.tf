@@ -246,6 +246,12 @@ module "apigateway" {
       route_keys    = ["GET /api/v1/resources/{proxy+}"]
       authorization = "JWT"
     }
+    user = {
+      function_name = module.api_user.function_name
+      invoke_arn    = module.api_user.invoke_arn
+      route_keys    = ["GET /api/v1/users", "PUT /api/v1/users", "PUT /api/v1/users/password"]
+      authorization = "JWT"
+    }
   }
 }
 
