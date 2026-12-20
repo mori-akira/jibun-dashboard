@@ -167,6 +167,37 @@ module "api_share" {
   ]
 }
 
+module "api_setting" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "setting"
+
+  dynamodb_actions = [
+    "dynamodb:GetItem",
+    "dynamodb:PutItem",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["settings"].table_arn,
+  ]
+}
+
+module "api_resource" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "resource"
+
+  dynamodb_actions = [
+    "dynamodb:Query",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["resources_i18n"].table_arn,
+  ]
+}
+
 module "apigateway" {
   source                 = "./modules/apigateway"
   region                 = var.region
