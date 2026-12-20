@@ -27,6 +27,9 @@ resource "aws_lambda_event_source_mapping" "this" {
   batch_size                         = var.sqs_queue.batch_size
   maximum_batching_window_in_seconds = 0
   enabled                            = true
+  # ハンドラが batchItemFailures で返した失敗だけを、キューに戻して再試行させる。
+  # これがないと戻り値は無視され、失敗したメッセージも成功として消える
+  function_response_types = var.sqs_queue.report_batch_item_failures ? ["ReportBatchItemFailures"] : []
 
   # キューの権限が付いてから、受信を始める
   depends_on = [aws_iam_role_policy.this]

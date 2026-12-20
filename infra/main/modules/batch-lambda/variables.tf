@@ -47,6 +47,8 @@ variable "sqs_queue" {
   type = object({
     batch_size        = optional(number, 1)
     max_receive_count = optional(number, 3)
+    # ハンドラが {"batchItemFailures": [...]} を返すとき true
+    report_batch_item_failures = optional(bool, true)
   })
   default = null
 }
