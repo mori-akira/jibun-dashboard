@@ -36,8 +36,9 @@ Monorepo containing frontend, backend, batch jobs, infrastructure, and supportin
 - **back**: auto-generates API interfaces & models via `./gradlew openApiGenerate`
 - **front**: auto-generates API client via `npm run generate:api`
 - **e2e**: auto-generates API client via `npm run generate:api`
+- **api**: generates models & server interfaces via `go generate ./internal/openapi` (generated code is committed)
 - Never edit generated files under `back/build/generated/` or `front/generated/api/`
-- After changing the spec, regenerate in both `back/` and `front/`
+- After changing the spec, regenerate in `back/`, `front/` and `api/`
 
 ## CI/CD
 

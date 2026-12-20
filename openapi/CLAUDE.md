@@ -38,6 +38,7 @@ schemas/            # Reusable schema objects
 | `back/` | `./gradlew openApiGenerate` | `back/build/generated/` — Kotlin API interfaces & models |
 | `front/` | `npm run generate:api` | `front/generated/api/` — TypeScript API client |
 | `e2e/` | `npm run generate:api` | `e2e/generated/` — TypeScript API client |
+| `api/` | `go generate ./internal/openapi` | `api/internal/openapi/` — Go models & strict server per tag (committed) |
 
 **After editing the spec, regenerate in all consumers.**
 

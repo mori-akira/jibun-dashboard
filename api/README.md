@@ -8,13 +8,23 @@ App Runner 上の `back/` から、リソース単位で段階的に移行して
 - `cmd/<リソース>/`: リソースごとの Lambda のエントリポイント
 - `cmd/local/`: 全リソースをまとめて起動するローカル開発用の HTTP サーバー
 - `internal/feature/<リソース>/`: リソースごとのハンドラとビジネスロジック
-- `internal/openapi/`: oapi-codegen の生成コード。手で編集しない
+- `internal/openapi/`: oapi-codegen の生成コード。`*.gen.go` は手で編集しない
 - `internal/repository/`: DynamoDB へのアクセス。テーブルごとに1ファイルで、全リソースから共有する
 - `internal/auth/`: JWT のクレームの取得
 - `internal/apperror/`: アプリケーションのエラーと HTTP レスポンスへの変換
+- `tools/`: go generate から使う開発用のコマンド。デプロイはしない
 
 リソースは OpenAPI のタグに対応する。
 cardbook、file、qualification、resource、salary、setting、share、sharedlink、user、vocabulary の10個。
+
+## コード生成
+
+生成コードはコミットする。OpenAPI のスペックを変えたら、次のコマンドで再生成する。
+バンドルに Redocly CLI を使うので、Node.js が必要。
+
+```sh
+go generate ./internal/openapi
+```
 
 ## 開発環境
 

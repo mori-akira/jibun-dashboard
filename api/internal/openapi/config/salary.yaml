@@ -1,0 +1,13 @@
+# Strict server for the operations tagged "Salary". Models come from the parent package via a dot import.
+package: salary
+generate:
+  std-http-server: true
+  strict-server: true
+output: salary/server.gen.go
+output-options:
+  include-tags: [Salary]
+  overlay:
+    path: config/overlay.yaml
+additional-imports:
+  - package: github.com/mori-akira/jibun-dashboard/api/internal/openapi
+    alias: .

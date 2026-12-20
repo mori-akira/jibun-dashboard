@@ -1,0 +1,13 @@
+# Strict server for the operations tagged "Share". Models come from the parent package via a dot import.
+package: share
+generate:
+  std-http-server: true
+  strict-server: true
+output: share/server.gen.go
+output-options:
+  include-tags: [Share]
+  overlay:
+    path: config/overlay.yaml
+additional-imports:
+  - package: github.com/mori-akira/jibun-dashboard/api/internal/openapi
+    alias: .

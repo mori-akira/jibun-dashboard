@@ -1,0 +1,13 @@
+# Strict server for the operations tagged "User". Models come from the parent package via a dot import.
+package: user
+generate:
+  std-http-server: true
+  strict-server: true
+output: user/server.gen.go
+output-options:
+  include-tags: [User]
+  overlay:
+    path: config/overlay.yaml
+additional-imports:
+  - package: github.com/mori-akira/jibun-dashboard/api/internal/openapi
+    alias: .
