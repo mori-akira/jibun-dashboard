@@ -24,8 +24,7 @@ Monorepo containing frontend, backend, batch jobs, infrastructure, and supportin
 ├ e2e/      — Playwright end-to-end tests (TypeScript)
 └ tool/     — Go development utilities
     ├ dev-jwt/               — Generate a local JWT for api/cmd/local
-    ├ payslip-data-generator/ — Generate test payslip data
-    └ llmmd/                 — Aggregate source files for LLM prompts
+    └ payslip-data-generator/ — Generate test payslip data
 ```
 
 ## OpenAPI-First Contract

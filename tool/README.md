@@ -8,14 +8,8 @@ cd payslip-data-generator
 go run .
 ```
 
-### バックエンドのローカルJWT生成
+### ローカルの API (api/cmd/local) 用の JWT 生成
 ```
 cd dev-jwt
 go run .
-```
-
-### LLM用のソース集約
-```
-cd llmmd
-go run . -profile [プロフィール名]
 ```
