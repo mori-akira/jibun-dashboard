@@ -17,9 +17,12 @@
 
 | Name | Source | Version |
 |------|--------|---------|
+| <a name="module_api_file"></a> [api\_file](#module\_api\_file) | ./modules/api-lambda | n/a |
+| <a name="module_api_qualification"></a> [api\_qualification](#module\_api\_qualification) | ./modules/api-lambda | n/a |
 | <a name="module_api_resource"></a> [api\_resource](#module\_api\_resource) | ./modules/api-lambda | n/a |
 | <a name="module_api_setting"></a> [api\_setting](#module\_api\_setting) | ./modules/api-lambda | n/a |
 | <a name="module_api_share"></a> [api\_share](#module\_api\_share) | ./modules/api-lambda | n/a |
+| <a name="module_api_sharedlink"></a> [api\_sharedlink](#module\_api\_sharedlink) | ./modules/api-lambda | n/a |
 | <a name="module_api_user"></a> [api\_user](#module\_api\_user) | ./modules/api-lambda | n/a |
 | <a name="module_apigateway"></a> [apigateway](#module\_apigateway) | ./modules/apigateway | n/a |
 | <a name="module_application"></a> [application](#module\_application) | ./modules/application | n/a |
