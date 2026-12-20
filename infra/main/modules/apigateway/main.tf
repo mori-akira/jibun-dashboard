@@ -39,18 +39,6 @@ resource "aws_apigatewayv2_route" "default_route" {
   authorization_type = "NONE"
 }
 
-# TODO(#97): share_proxy が share_lambda_integration に切り替わった後に削除する。
-# ルートが参照している間は削除できないため、切り替えと削除を別の apply に分ける
-resource "aws_apigatewayv2_integration" "share_integration" {
-  api_id             = aws_apigatewayv2_api.http_api.id
-  integration_type   = "HTTP_PROXY"
-  integration_method = "GET"
-  integration_uri    = "${var.apprunner_url}${var.apprunner_context_path}/share/{proxy}"
-  request_parameters = {
-    "overwrite:header.X-Origin-Verify" = var.origin_verify_secret
-  }
-}
-
 # 共有リンクは認証なしで公開する。api/ の share Lambda が処理する
 resource "aws_apigatewayv2_integration" "share_lambda_integration" {
   api_id                 = aws_apigatewayv2_api.http_api.id
