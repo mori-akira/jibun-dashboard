@@ -46,6 +46,12 @@ curl http://localhost:8081/api/v1/share/<トークン>
 go test ./...
 ```
 
+## デプロイ
+
+リソースごとに Lambda `<APP_NAME>-<ENV_NAME>-api-<リソース>` がある。
+Lambda 自体は `infra/main/modules/api-lambda` が仮のコードで作り、本物のコードは `cd.yaml` の `api` ジョブがデプロイする。
+デプロイ後に、存在しないトークンで呼び出して期待どおりのステータスが返るかを確かめる (スモークテスト)。
+
 ## 開発環境
 
 Go 1.27.5 を使う。ホストで直接開発しても、devcontainer で開発してもよい。

@@ -263,6 +263,7 @@ jobs:
             .
 
   api:
+    name: api (${{ matrix.resource.name }})
     runs-on: ubuntu-latest
     needs: [infra]
     permissions:
@@ -273,11 +274,20 @@ jobs:
       run:
         working-directory: api
 
+    env:
+      ROLE_ARN: arn:aws:iam::${{ secrets.AWS_ID }}:role/${{ secrets.ROLE_NAME }}
+      SESSION_NAME: gh-oidc-${{ github.run_id }}-${{ github.run_attempt }}
+      APP_NAME: ${{ vars.APP_NAME }}
+      ENV_NAME: ${{ vars.ENV_NAME }}
+
     # 1リソース = 1 Lambda。移行したリソースをここに追加する
+    # smoke_path / smoke_status: デプロイ直後に呼ぶパスと、期待するステータスコード
     strategy:
       matrix:
         resource:
-          - share
+          - name: share
+            smoke_path: /api/v1/share/00000000-0000-0000-0000-000000000000
+            smoke_status: 404
 
     steps:
       - name: Checkout
@@ -295,7 +305,7 @@ jobs:
 
       - name: No Changes Notification
         if: steps.filter_changes.outputs.changes != 'true'
-        run: echo "No changes for api/${{ matrix.resource }}. Skipping."
+        run: echo "No changes for api/${{ matrix.resource.name }}. Skipping."
 
       - name: Setup Go
         if: steps.filter_changes.outputs.changes == 'true'
@@ -316,15 +326,54 @@ jobs:
           CGO_ENABLED: "0"
         run: |
           go build -tags lambda.norpc -trimpath \
-            -o "dist/${{ matrix.resource }}/bootstrap" \
-            "./cmd/${{ matrix.resource }}"
+            -o "dist/${{ matrix.resource.name }}/bootstrap" \
+            "./cmd/${{ matrix.resource.name }}"
 
       - name: Create Deployment Package
         if: steps.filter_changes.outputs.changes == 'true'
-        working-directory: api/dist/${{ matrix.resource }}
-        run: zip ../${{ matrix.resource }}.zip bootstrap
+        working-directory: api/dist/${{ matrix.resource.name }}
+        run: zip ../${{ matrix.resource.name }}.zip bootstrap
 
-      # TODO(#97): Lambda を Terraform で作成したら、AWS 認証と aws lambda update-function-code を追加する
+      - name: Configure AWS Credentials
+        if: steps.filter_changes.outputs.changes == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          role-session-name: ${{ env.SESSION_NAME }}
+          aws-region: ${{ vars.REGION }}
+
+      - name: Deploy Lambda
+        if: steps.filter_changes.outputs.changes == 'true'
+        run: |
+          FUNC_NAME="${APP_NAME}-${ENV_NAME}-api-${{ matrix.resource.name }}"
+          echo "Updating Lambda function: ${FUNC_NAME}"
+          aws lambda update-function-code \
+            --function-name "${FUNC_NAME}" \
+            --zip-file "fileb://dist/${{ matrix.resource.name }}.zip" \
+            --output text --query 'LastUpdateStatus'
+          aws lambda wait function-updated-v2 --function-name "${FUNC_NAME}"
+
+      # 存在しないトークンで呼び、DynamoDB まで届いて 404 が返ることを確かめる
+      - name: Smoke Test
+        if: steps.filter_changes.outputs.changes == 'true'
+        run: |
+          FUNC_NAME="${APP_NAME}-${ENV_NAME}-api-${{ matrix.resource.name }}"
+          PAYLOAD='{"version":"2.0","rawPath":"${{ matrix.resource.smoke_path }}","requestContext":{"http":{"method":"GET"}}}'
+          aws lambda invoke \
+            --function-name "${FUNC_NAME}" \
+            --cli-binary-format raw-in-base64-out \
+            --payload "${PAYLOAD}" \
+            response.json > invoke.json
+          cat invoke.json response.json
+          if jq -e 'has("FunctionError")' invoke.json > /dev/null; then
+            echo "::error::Lambda returned a function error."
+            exit 1
+          fi
+          STATUS="$(jq -r '.statusCode' response.json)"
+          if [ "${STATUS}" != "${{ matrix.resource.smoke_status }}" ]; then
+            echo "::error::Expected status ${{ matrix.resource.smoke_status }}, got ${STATUS}."
+            exit 1
+          fi
 
   batch:
     runs-on: ubuntu-latest

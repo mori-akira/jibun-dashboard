@@ -70,6 +70,14 @@ If generation fails on a duplicate type name, it is usually an inline enum. Fix 
 CI (`.github/workflows/ci-api.yaml`) regenerates the code and fails if it differs from what is committed.
 When adding a tag, add `config/<resource>.yaml` and a `//go:generate` line in `internal/openapi/generate.go`.
 
+## Deployment
+
+- Each resource has a Lambda `<APP_NAME>-<ENV_NAME>-api-<resource>`, created by `infra/main/modules/api-lambda`
+  with placeholder code. `cd.yaml` (job `api`) builds, uploads and smoke-tests the real code on every push to `api/**`.
+- When migrating a resource: add a `module "api_<resource>"` in `infra/main/main.tf` (with only the DynamoDB actions
+  and tables it needs), add the resource to the `api` job matrix in `cd.yaml`, deploy, and only then point its
+  API Gateway routes to the Lambda.
+
 ## Development
 
 ```sh
