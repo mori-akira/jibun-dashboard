@@ -68,7 +68,7 @@ export default defineNuxtConfig({
     },
   },
   build: {
-    transpile: ["@vuepic/vue-datepicker", "form-data"],
+    transpile: ["@vuepic/vue-datepicker"],
   },
   nuxtCodemirror: {
     basicSetup: true,
