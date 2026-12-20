@@ -25,51 +25,6 @@ func toSharedLinkBase(item *repository.SharedLinkItem) openapi.SharedLinkBase {
 	return openapi.SharedLinkBase{DataTypes: types, ExpiresAt: openapi_types.Date{Time: expiresAt}}
 }
 
-// defaultSetting is used for a user without a setting, and for each missing attribute.
-// Keep it in sync with back/src/main/resources/defaults/setting.yaml.
-//
-// TODO: move it to a shared package when the Setting resource is migrated.
-var defaultSetting = repository.SettingItem{
-	Salary: &repository.SalarySetting{
-		FinancialYearStartMonth: ptr(4),
-		TransitionItemCount:     ptr(5),
-		CompareDataColors:       []string{"#EEBB44", "#EE88EE", "#44DDDD"},
-	},
-	Qualification: &repository.QualificationSetting{
-		RankAColor: ptr("#2B7FFF"),
-		RankBColor: ptr("#18CB56"),
-		RankCColor: ptr("#FF6900"),
-		RankDColor: ptr("#F0B100"),
-	},
-}
-
-// toSetting fills in the defaults. Unlike back/, it does not save the default setting,
-// so the public Share API stays read-only. The response is the same either way.
-func toSetting(item *repository.SettingItem) openapi.Setting {
-	d := defaultSetting
-	salary := repository.SalarySetting{}
-	qualification := repository.QualificationSetting{}
-	if item != nil && item.Salary != nil {
-		salary = *item.Salary
-	}
-	if item != nil && item.Qualification != nil {
-		qualification = *item.Qualification
-	}
-
-	var s openapi.Setting
-	s.Salary.FinancialYearStartMonth = *or(salary.FinancialYearStartMonth, d.Salary.FinancialYearStartMonth)
-	s.Salary.TransitionItemCount = *or(salary.TransitionItemCount, d.Salary.TransitionItemCount)
-	s.Salary.CompareDataColors = d.Salary.CompareDataColors
-	if salary.CompareDataColors != nil {
-		s.Salary.CompareDataColors = salary.CompareDataColors
-	}
-	s.Qualification.RankAColor = *or(qualification.RankAColor, d.Qualification.RankAColor)
-	s.Qualification.RankBColor = *or(qualification.RankBColor, d.Qualification.RankBColor)
-	s.Qualification.RankCColor = *or(qualification.RankCColor, d.Qualification.RankCColor)
-	s.Qualification.RankDColor = *or(qualification.RankDColor, d.Qualification.RankDColor)
-	return s
-}
-
 // payslipEntry has the same definition as the anonymous struct of openapi.PayslipData.Data,
 // so the two types are identical and assignable.
 type payslipEntry = struct {
@@ -241,14 +196,4 @@ func parseDateTime(s string) (time.Time, error) {
 		}
 	}
 	return time.Time{}, fmt.Errorf("invalid date-time %q", s)
-}
-
-func ptr[T any](v T) *T { return &v }
-
-// or returns v, or fallback when v is nil.
-func or[T any](v, fallback *T) *T {
-	if v != nil {
-		return v
-	}
-	return fallback
 }

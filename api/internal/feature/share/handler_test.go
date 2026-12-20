@@ -336,3 +336,5 @@ func assertJSON(t *testing.T, got, want string) {
 		t.Errorf("body mismatch\n got: %s\nwant: %s", gb, wb)
 	}
 }
+
+func ptr[T any](v T) *T { return &v }

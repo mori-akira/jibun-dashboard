@@ -13,6 +13,7 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/app"
 	"github.com/mori-akira/jibun-dashboard/api/internal/apperror"
 	"github.com/mori-akira/jibun-dashboard/api/internal/config"
+	"github.com/mori-akira/jibun-dashboard/api/internal/defaults"
 	"github.com/mori-akira/jibun-dashboard/api/internal/openapi"
 	gen "github.com/mori-akira/jibun-dashboard/api/internal/openapi/share"
 	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
@@ -102,7 +103,9 @@ func (h *Handler) GetShareSetting(ctx context.Context, req gen.GetShareSettingRe
 	if err != nil {
 		return nil, err
 	}
-	return gen.GetShareSetting200JSONResponse(toSetting(item)), nil
+	// Unlike back/, a missing setting is not saved here, so the public Share API stays read-only.
+	// The response is the same either way.
+	return gen.GetShareSetting200JSONResponse(defaults.Setting(item)), nil
 }
 
 func (h *Handler) GetShareSalaries(ctx context.Context, req gen.GetShareSalariesRequestObject) (gen.GetShareSalariesResponseObject, error) {
