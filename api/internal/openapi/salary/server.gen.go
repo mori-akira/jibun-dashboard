@@ -401,12 +401,12 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/salaries", wrapper.GetSalaries)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/salaries", wrapper.PostSalaries)
-	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/salaries/ocr-tasks", wrapper.GetSalaryOcrTasks)
-	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/salaries/ocr-tasks", wrapper.PostSalaryOcrTasks)
-	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/salaries/ocr-tasks/{ocrTaskId}", wrapper.GetSalaryOcrTasksById)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/salaries/{salaryId}", wrapper.DeleteSalariesById)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/salaries/{salaryId}", wrapper.GetSalariesById)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/salaries/{salaryId}", wrapper.PutSalariesById)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/salaries/ocr-tasks", wrapper.GetSalaryOcrTasks)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/salaries/ocr-tasks", wrapper.PostSalaryOcrTasks)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/salaries/ocr-tasks/{ocrTaskId}", wrapper.GetSalaryOcrTasksById)
 
 	return m
 }

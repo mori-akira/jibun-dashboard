@@ -6,8 +6,6 @@ generate:
 output: sharedlink/server.gen.go
 output-options:
   include-tags: [SharedLink]
-  overlay:
-    path: config/overlay.yaml
 additional-imports:
   - package: github.com/mori-akira/jibun-dashboard/api/internal/openapi
     alias: .

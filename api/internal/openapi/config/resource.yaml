@@ -6,8 +6,6 @@ generate:
 output: resource/server.gen.go
 output-options:
   include-tags: [Resource]
-  overlay:
-    path: config/overlay.yaml
 additional-imports:
   - package: github.com/mori-akira/jibun-dashboard/api/internal/openapi
     alias: .

@@ -3,6 +3,3 @@ package: openapi
 generate:
   models: true
 output: models.gen.go
-output-options:
-  overlay:
-    path: config/overlay.yaml

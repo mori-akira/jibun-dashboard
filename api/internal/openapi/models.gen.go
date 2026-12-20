@@ -30,24 +30,6 @@ func (e CardbookCheckResultSeverity) Valid() bool {
 	}
 }
 
-// Defines values for CardbookCheckResultStatusValue.
-const (
-	CardbookCheckResultStatusValueCHECKED   CardbookCheckResultStatusValue = "CHECKED"
-	CardbookCheckResultStatusValueUNCHECKED CardbookCheckResultStatusValue = "UNCHECKED"
-)
-
-// Valid indicates whether the value is a known member of the CardbookCheckResultStatusValue enum.
-func (e CardbookCheckResultStatusValue) Valid() bool {
-	switch e {
-	case CardbookCheckResultStatusValueCHECKED:
-		return true
-	case CardbookCheckResultStatusValueUNCHECKED:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for CardbookCheckResultBaseSeverity.
 const (
 	CardbookCheckResultBaseSeverityHIGH   CardbookCheckResultBaseSeverity = "HIGH"
@@ -117,6 +99,24 @@ func (e CardbookQuizHistoryBaseDirection) Valid() bool {
 	case CardbookQuizHistoryBaseDirectionBACKTOFRONT:
 		return true
 	case CardbookQuizHistoryBaseDirectionFRONTTOBACK:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CheckResultStatusValue.
+const (
+	CheckResultStatusValueCHECKED   CheckResultStatusValue = "CHECKED"
+	CheckResultStatusValueUNCHECKED CheckResultStatusValue = "UNCHECKED"
+)
+
+// Valid indicates whether the value is a known member of the CheckResultStatusValue enum.
+func (e CheckResultStatusValue) Valid() bool {
+	switch e {
+	case CheckResultStatusValueCHECKED:
+		return true
+	case CheckResultStatusValueUNCHECKED:
 		return true
 	default:
 		return false
@@ -381,24 +381,6 @@ func (e VocabularyCheckResultSeverity) Valid() bool {
 	case VocabularyCheckResultSeverityLOW:
 		return true
 	case VocabularyCheckResultSeverityMEDIUM:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for VocabularyCheckResultStatusValue.
-const (
-	VocabularyCheckResultStatusValueCHECKED   VocabularyCheckResultStatusValue = "CHECKED"
-	VocabularyCheckResultStatusValueUNCHECKED VocabularyCheckResultStatusValue = "UNCHECKED"
-)
-
-// Valid indicates whether the value is a known member of the VocabularyCheckResultStatusValue enum.
-func (e VocabularyCheckResultStatusValue) Valid() bool {
-	switch e {
-	case VocabularyCheckResultStatusValueCHECKED:
-		return true
-	case VocabularyCheckResultStatusValueUNCHECKED:
 		return true
 	default:
 		return false
@@ -705,14 +687,11 @@ type CardbookCheckResult struct {
 	Severity CardbookCheckResultSeverity `json:"severity"`
 
 	// Status 確認ステータス
-	Status CardbookCheckResultStatusValue `json:"status"`
+	Status CheckResultStatusValue `json:"status"`
 }
 
 // CardbookCheckResultSeverity 重要度
 type CardbookCheckResultSeverity string
-
-// CardbookCheckResultStatusValue 確認ステータス
-type CardbookCheckResultStatusValue string
 
 // CardbookCheckResultBase カードチェック結果基本情報
 type CardbookCheckResultBase struct {
@@ -747,7 +726,7 @@ type CardbookCheckResultId struct {
 // CardbookCheckResultStatus カードチェック結果確認ステータス
 type CardbookCheckResultStatus struct {
 	// Status 確認ステータス
-	Status CardbookCheckResultStatusValue `json:"status"`
+	Status CheckResultStatusValue `json:"status"`
 }
 
 // CardbookId カード帳ID
@@ -821,6 +800,9 @@ type CardbookQuizHistoryId struct {
 	// QuizHistoryId クイズ履歴ID
 	QuizHistoryId *openapi_types.UUID `json:"quizHistoryId,omitempty"`
 }
+
+// CheckResultStatusValue 確認ステータス
+type CheckResultStatusValue string
 
 // DownloadUrl ダウンロードURL情報
 type DownloadUrl struct {
@@ -1252,7 +1234,7 @@ type VocabularyCheckResult struct {
 	Severity VocabularyCheckResultSeverity `json:"severity"`
 
 	// Status 確認ステータス
-	Status VocabularyCheckResultStatusValue `json:"status"`
+	Status CheckResultStatusValue `json:"status"`
 
 	// VocabularyCheckResultId ボキャブラリーチェック結果ID
 	VocabularyCheckResultId *openapi_types.UUID `json:"vocabularyCheckResultId,omitempty"`
@@ -1269,9 +1251,6 @@ type VocabularyCheckResult struct {
 
 // VocabularyCheckResultSeverity 重要度
 type VocabularyCheckResultSeverity string
-
-// VocabularyCheckResultStatusValue 確認ステータス
-type VocabularyCheckResultStatusValue string
 
 // VocabularyCheckResultBase ボキャブラリーチェック結果基本情報
 type VocabularyCheckResultBase struct {
@@ -1303,7 +1282,7 @@ type VocabularyCheckResultId struct {
 // VocabularyCheckResultStatus ボキャブラリーチェック結果確認ステータス
 type VocabularyCheckResultStatus struct {
 	// Status 確認ステータス
-	Status VocabularyCheckResultStatusValue `json:"status"`
+	Status CheckResultStatusValue `json:"status"`
 }
 
 // VocabularyId ボキャブラリーID
