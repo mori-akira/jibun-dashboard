@@ -17,16 +17,23 @@ import (
 // reading the signed-in user from the X-User header.
 func Server(t *testing.T, register func(mux *http.ServeMux)) http.Handler {
 	t.Helper()
+	return ServerWithClaims(t, func(r *http.Request) (auth.Claims, bool) {
+		sub := r.Header.Get("X-User")
+		return auth.Claims{Subject: sub}, sub != ""
+	}, register)
+}
+
+// ServerWithClaims is Server with the signed-in user read by claims, for a test that needs
+// claims other than the subject (email, access token).
+func ServerWithClaims(t *testing.T, claims auth.Source, register func(mux *http.ServeMux)) http.Handler {
+	t.Helper()
 	mux := http.NewServeMux()
 	register(mux)
 	validated, err := middleware.ValidateRequest("/api/v1", mux)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return auth.Middleware(func(r *http.Request) (auth.Claims, bool) {
-		sub := r.Header.Get("X-User")
-		return auth.Claims{Subject: sub}, sub != ""
-	}, validated)
+	return auth.Middleware(claims, validated)
 }
 
 // Do sends a request as user (none when empty) with a JSON body (none when empty).

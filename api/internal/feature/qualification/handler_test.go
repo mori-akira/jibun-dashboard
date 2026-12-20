@@ -2,19 +2,16 @@ package qualification
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/google/uuid"
 
-	"github.com/mori-akira/jibun-dashboard/api/internal/auth"
-	"github.com/mori-akira/jibun-dashboard/api/internal/middleware"
 	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
 	"github.com/mori-akira/jibun-dashboard/api/internal/storage"
+	"github.com/mori-akira/jibun-dashboard/api/internal/testutil"
 )
 
 const (
@@ -74,33 +71,13 @@ func (f *fakeAssets) DeleteAsset(_ context.Context, t storage.AssetType, userID,
 
 func newServer(t *testing.T, store *fakeStore, assets *fakeAssets) http.Handler {
 	t.Helper()
-	mux := http.NewServeMux()
-	Register(mux, "/api/v1", NewHandler(Deps{
-		Qualifications: store,
-		Assets:         assets,
-		NewID:          func() uuid.UUID { return uuid.MustParse(newID) },
-	}))
-	validated, err := middleware.ValidateRequest("/api/v1", mux)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return auth.Middleware(func(r *http.Request) (auth.Claims, bool) {
-		sub := r.Header.Get("X-User")
-		return auth.Claims{Subject: sub}, sub != ""
-	}, validated)
-}
-
-func do(h http.Handler, method, path, user, body string) *httptest.ResponseRecorder {
-	r := httptest.NewRequest(method, path, strings.NewReader(body))
-	if body != "" {
-		r.Header.Set("Content-Type", "application/json")
-	}
-	if user != "" {
-		r.Header.Set("X-User", user)
-	}
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, r)
-	return rec
+	return testutil.Server(t, func(mux *http.ServeMux) {
+		Register(mux, "/api/v1", NewHandler(Deps{
+			Qualifications: store,
+			Assets:         assets,
+			NewID:          func() uuid.UUID { return uuid.MustParse(newID) },
+		}))
+	})
 }
 
 func seeded(assetID *string) *fakeStore {
@@ -117,9 +94,9 @@ const body = `{"order":2,"qualificationName":"Kotlin","status":"dream","rank":"B
 func TestGetQualifications(t *testing.T) {
 	t.Run("passes the query to the repository", func(t *testing.T) {
 		store := seeded(nil)
-		rec := do(newServer(t, store, &fakeAssets{}), http.MethodGet,
+		rec := testutil.Do(newServer(t, store, &fakeAssets{}), http.MethodGet,
 			"/api/v1/qualifications?qualificationName=G&status=acquired&status=dream&rank=A&acquiredDateFrom=2025-01-01", "user-1", "")
-		assertResponse(t, rec, http.StatusOK, `[{"qualificationId":"`+id1+`","order":1,"qualificationName":"Go","status":"acquired","rank":"A","organization":"Org","acquiredDate":"2025-04-01","officialUrl":"https://example.com"}]`)
+		testutil.AssertJSON(t, rec, http.StatusOK, `[{"qualificationId":"`+id1+`","order":1,"qualificationName":"Go","status":"acquired","rank":"A","organization":"Org","acquiredDate":"2025-04-01","officialUrl":"https://example.com"}]`)
 		want := repository.QualificationFilter{
 			QualificationName: ptr("G"), Statuses: []string{"acquired", "dream"}, Ranks: []string{"A"}, AcquiredDateFrom: ptr("2025-01-01"),
 		}
@@ -129,26 +106,24 @@ func TestGetQualifications(t *testing.T) {
 	})
 
 	t.Run("empty list", func(t *testing.T) {
-		rec := do(newServer(t, seeded(nil), &fakeAssets{}), http.MethodGet, "/api/v1/qualifications", "user-2", "")
-		assertResponse(t, rec, http.StatusOK, `[]`)
+		rec := testutil.Do(newServer(t, seeded(nil), &fakeAssets{}), http.MethodGet, "/api/v1/qualifications", "user-2", "")
+		testutil.AssertJSON(t, rec, http.StatusOK, `[]`)
 	})
 }
 
 func TestGetQualificationsById(t *testing.T) {
 	t.Run("another user's qualification is not found", func(t *testing.T) {
-		rec := do(newServer(t, seeded(nil), &fakeAssets{}), http.MethodGet, "/api/v1/qualifications/"+id1, "user-2", "")
-		if rec.Code != http.StatusNotFound {
-			t.Errorf("status = %d; body %s", rec.Code, rec.Body)
-		}
+		rec := testutil.Do(newServer(t, seeded(nil), &fakeAssets{}), http.MethodGet, "/api/v1/qualifications/"+id1, "user-2", "")
+		testutil.AssertStatus(t, rec, http.StatusNotFound)
 	})
 }
 
 func TestPostQualifications(t *testing.T) {
 	t.Run("creates a qualification and copies its certificate", func(t *testing.T) {
 		store, assets := seeded(nil), &fakeAssets{}
-		rec := do(newServer(t, store, assets), http.MethodPost, "/api/v1/qualifications", "user-1",
+		rec := testutil.Do(newServer(t, store, assets), http.MethodPost, "/api/v1/qualifications", "user-1",
 			strings.Replace(body, `{`, `{"certificationAssetId":"`+asset1+`",`, 1))
-		assertResponse(t, rec, http.StatusCreated, `{"qualificationId":"`+newID+`"}`)
+		testutil.AssertJSON(t, rec, http.StatusCreated, `{"qualificationId":"`+newID+`"}`)
 		want := repository.QualificationItem{
 			QualificationID: newID, UserID: "user-1", Order: 2, QualificationName: "Kotlin", Status: "dream", Rank: "B",
 			Organization: "JB", OfficialURL: "https://example.org", CertificationAssetID: ptr(asset1),
@@ -160,17 +135,17 @@ func TestPostQualifications(t *testing.T) {
 	})
 
 	t.Run("empty body", func(t *testing.T) {
-		rec := do(newServer(t, seeded(nil), &fakeAssets{}), http.MethodPost, "/api/v1/qualifications", "user-1", "")
-		assertResponse(t, rec, http.StatusBadRequest, `{"errors":[{"errorCode":"INVALID_ARGUMENT","errorLevel":"WARN","errorMessage":"Request body is required."}]}`)
+		rec := testutil.Do(newServer(t, seeded(nil), &fakeAssets{}), http.MethodPost, "/api/v1/qualifications", "user-1", "")
+		testutil.AssertJSON(t, rec, http.StatusBadRequest, `{"errors":[{"errorCode":"INVALID_ARGUMENT","errorLevel":"WARN","errorMessage":"Request body is required."}]}`)
 	})
 }
 
 func TestPutQualificationsById(t *testing.T) {
 	t.Run("replacing the certificate copies the new one and deletes the old one", func(t *testing.T) {
 		store, assets := seeded(ptr(asset1)), &fakeAssets{}
-		rec := do(newServer(t, store, assets), http.MethodPut, "/api/v1/qualifications/"+id1, "user-1",
+		rec := testutil.Do(newServer(t, store, assets), http.MethodPut, "/api/v1/qualifications/"+id1, "user-1",
 			strings.Replace(body, `{`, `{"certificationAssetId":"`+asset2+`",`, 1))
-		assertResponse(t, rec, http.StatusOK, `{"qualificationId":"`+id1+`"}`)
+		testutil.AssertJSON(t, rec, http.StatusOK, `{"qualificationId":"`+id1+`"}`)
 		if got := store.items[id1]; got.QualificationName != "Kotlin" || got.UserID != "user-1" {
 			t.Errorf("saved %+v", got)
 		}
@@ -179,20 +154,16 @@ func TestPutQualificationsById(t *testing.T) {
 
 	t.Run("keeping the certificate touches no file", func(t *testing.T) {
 		assets := &fakeAssets{}
-		rec := do(newServer(t, seeded(ptr(asset1)), assets), http.MethodPut, "/api/v1/qualifications/"+id1, "user-1",
+		rec := testutil.Do(newServer(t, seeded(ptr(asset1)), assets), http.MethodPut, "/api/v1/qualifications/"+id1, "user-1",
 			strings.Replace(body, `{`, `{"certificationAssetId":"`+asset1+`",`, 1))
-		if rec.Code != http.StatusOK {
-			t.Fatalf("status = %d; body %s", rec.Code, rec.Body)
-		}
+		testutil.AssertStatus(t, rec, http.StatusOK)
 		assertOps(t, assets)
 	})
 
 	t.Run("another user's qualification is not found", func(t *testing.T) {
 		store := seeded(nil)
-		rec := do(newServer(t, store, &fakeAssets{}), http.MethodPut, "/api/v1/qualifications/"+id1, "user-2", body)
-		if rec.Code != http.StatusNotFound {
-			t.Errorf("status = %d; body %s", rec.Code, rec.Body)
-		}
+		rec := testutil.Do(newServer(t, store, &fakeAssets{}), http.MethodPut, "/api/v1/qualifications/"+id1, "user-2", body)
+		testutil.AssertStatus(t, rec, http.StatusNotFound)
 		if store.items[id1].QualificationName != "Go" {
 			t.Error("replaced another user's qualification")
 		}
@@ -202,10 +173,8 @@ func TestPutQualificationsById(t *testing.T) {
 func TestDeleteQualificationsById(t *testing.T) {
 	t.Run("deletes the qualification and its certificate", func(t *testing.T) {
 		store, assets := seeded(ptr(asset1)), &fakeAssets{}
-		rec := do(newServer(t, store, assets), http.MethodDelete, "/api/v1/qualifications/"+id1, "user-1", "")
-		if rec.Code != http.StatusNoContent {
-			t.Fatalf("status = %d; body %s", rec.Code, rec.Body)
-		}
+		rec := testutil.Do(newServer(t, store, assets), http.MethodDelete, "/api/v1/qualifications/"+id1, "user-1", "")
+		testutil.AssertStatus(t, rec, http.StatusNoContent)
 		if !reflect.DeepEqual(store.deleted, []string{"user-1/" + id1}) {
 			t.Errorf("deleted %v", store.deleted)
 		}
@@ -214,10 +183,8 @@ func TestDeleteQualificationsById(t *testing.T) {
 
 	t.Run("another user's qualification is not found", func(t *testing.T) {
 		store := seeded(nil)
-		rec := do(newServer(t, store, &fakeAssets{}), http.MethodDelete, "/api/v1/qualifications/"+id1, "user-2", "")
-		if rec.Code != http.StatusNotFound {
-			t.Errorf("status = %d; body %s", rec.Code, rec.Body)
-		}
+		rec := testutil.Do(newServer(t, store, &fakeAssets{}), http.MethodDelete, "/api/v1/qualifications/"+id1, "user-2", "")
+		testutil.AssertStatus(t, rec, http.StatusNotFound)
 		if len(store.deleted) != 0 {
 			t.Error("deleted another user's qualification")
 		}
@@ -231,23 +198,6 @@ func assertOps(t *testing.T, assets *fakeAssets, want ...string) {
 	}
 	if !reflect.DeepEqual(assets.ops, want) {
 		t.Errorf("asset operations %v\nwant %v", assets.ops, want)
-	}
-}
-
-func assertResponse(t *testing.T, rec *httptest.ResponseRecorder, status int, want string) {
-	t.Helper()
-	if rec.Code != status {
-		t.Fatalf("status = %d, want %d; body %s", rec.Code, status, rec.Body)
-	}
-	var g, w any
-	if err := json.Unmarshal(rec.Body.Bytes(), &g); err != nil {
-		t.Fatalf("invalid JSON %s: %v", rec.Body, err)
-	}
-	if err := json.Unmarshal([]byte(want), &w); err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(g, w) {
-		t.Errorf("body = %s\nwant   %s", rec.Body, want)
 	}
 }
 

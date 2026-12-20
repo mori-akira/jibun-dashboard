@@ -2,15 +2,13 @@ package share
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
-	"github.com/mori-akira/jibun-dashboard/api/internal/middleware"
 	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
+	"github.com/mori-akira/jibun-dashboard/api/internal/testutil"
 )
 
 const (
@@ -83,7 +81,8 @@ func (f tags) FindByIDs(_ context.Context, _ string, ids []string) ([]repository
 }
 
 // newServer serves the Share routes with "now" fixed at 2026-12-20 10:00 JST.
-func newServer(f *fakeRepo) http.Handler {
+func newServer(t *testing.T, f *fakeRepo) http.Handler {
+	t.Helper()
 	h := NewHandler(Deps{
 		SharedLinks:    f,
 		Settings:       f,
@@ -93,16 +92,9 @@ func newServer(f *fakeRepo) http.Handler {
 		VocabularyTags: tags{f},
 		Now:            func() time.Time { return time.Date(2026, 12, 20, 1, 0, 0, 0, time.UTC) },
 	})
-	mux := http.NewServeMux()
-	Register(mux, "/api/v1", h)
-	return middleware.Wrap(mux)
-}
-
-func get(t *testing.T, h http.Handler, path string) (int, string) {
-	t.Helper()
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
-	return rec.Code, rec.Body.String()
+	return testutil.Server(t, func(mux *http.ServeMux) {
+		Register(mux, "/api/v1", h)
+	})
 }
 
 func linkWith(expiresAt string, dataTypes ...string) map[string]repository.SharedLinkItem {
@@ -171,19 +163,16 @@ func TestTokenValidation(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			status, body := get(t, newServer(tt.repo), tt.path)
-			if status != tt.wantStatus {
-				t.Errorf("status = %d, want %d", status, tt.wantStatus)
-			}
-			assertJSON(t, body, tt.wantBody)
+			rec := testutil.Do(newServer(t, tt.repo), http.MethodGet, tt.path, "", "")
+			testutil.AssertJSON(t, rec, tt.wantStatus, tt.wantBody)
 		})
 	}
 }
 
 func TestGetShareSetting(t *testing.T) {
 	t.Run("user without a setting gets the defaults", func(t *testing.T) {
-		_, body := get(t, newServer(&fakeRepo{links: linkWith("2026-12-31")}), "/api/v1/share/"+token+"/setting")
-		assertJSON(t, body, `{
+		rec := testutil.Do(newServer(t, &fakeRepo{links: linkWith("2026-12-31")}), http.MethodGet, "/api/v1/share/"+token+"/setting", "", "")
+		testutil.AssertJSON(t, rec, http.StatusOK, `{
 			"salary": {"financialYearStartMonth": 4, "transitionItemCount": 5, "compareDataColors": ["#EEBB44", "#EE88EE", "#44DDDD"]},
 			"qualification": {"rankAColor": "#2B7FFF", "rankBColor": "#18CB56", "rankCColor": "#FF6900", "rankDColor": "#F0B100"}
 		}`)
@@ -197,8 +186,8 @@ func TestGetShareSetting(t *testing.T) {
 				Qualification: &repository.QualificationSetting{RankAColor: ptr("#000000")},
 			},
 		}
-		_, body := get(t, newServer(repo), "/api/v1/share/"+token+"/setting")
-		assertJSON(t, body, `{
+		rec := testutil.Do(newServer(t, repo), http.MethodGet, "/api/v1/share/"+token+"/setting", "", "")
+		testutil.AssertJSON(t, rec, http.StatusOK, `{
 			"salary": {"financialYearStartMonth": 1, "transitionItemCount": 5, "compareDataColors": ["#EEBB44", "#EE88EE", "#44DDDD"]},
 			"qualification": {"rankAColor": "#000000", "rankBColor": "#18CB56", "rankCColor": "#FF6900", "rankDColor": "#F0B100"}
 		}`)
@@ -207,8 +196,8 @@ func TestGetShareSetting(t *testing.T) {
 
 func TestGetShareSalaries(t *testing.T) {
 	t.Run("no salaries is an empty array, not null", func(t *testing.T) {
-		_, body := get(t, newServer(&fakeRepo{links: linkWith("2026-12-31", "salary")}), "/api/v1/share/"+token+"/salaries")
-		assertJSON(t, body, `[]`)
+		rec := testutil.Do(newServer(t, &fakeRepo{links: linkWith("2026-12-31", "salary")}), http.MethodGet, "/api/v1/share/"+token+"/salaries", "", "")
+		testutil.AssertJSON(t, rec, http.StatusOK, `[]`)
 	})
 	t.Run("salary is converted", func(t *testing.T) {
 		repo := &fakeRepo{
@@ -222,8 +211,8 @@ func TestGetShareSalaries(t *testing.T) {
 				PayslipData: []repository.PayslipCategory{{Key: "支給", Data: []repository.PayslipEntry{{Key: "基本給", Data: 280000}}}},
 			}},
 		}
-		_, body := get(t, newServer(repo), "/api/v1/share/"+token+"/salaries")
-		assertJSON(t, body, `[{
+		rec := testutil.Do(newServer(t, repo), http.MethodGet, "/api/v1/share/"+token+"/salaries", "", "")
+		testutil.AssertJSON(t, rec, http.StatusOK, `[{
 			"salaryId": "dddddddd-dddd-dddd-dddd-dddddddddddd",
 			"targetDate": "2026-11-25",
 			"overview": {"grossIncome": 300000, "netIncome": 240000, "operatingTime": 160.5, "overtime": 0, "bonus": 0, "bonusTakeHome": 0},
@@ -249,9 +238,9 @@ func TestGetShareQualifications(t *testing.T) {
 			CertificationAssetID: ptr("ffffffff-ffff-ffff-ffff-ffffffffffff"),
 		}},
 	}
-	_, body := get(t, newServer(repo), "/api/v1/share/"+token+"/qualifications")
+	rec := testutil.Do(newServer(t, repo), http.MethodGet, "/api/v1/share/"+token+"/qualifications", "", "")
 	// certificationAssetId is hidden from the shared view.
-	assertJSON(t, body, `[{
+	testutil.AssertJSON(t, rec, http.StatusOK, `[{
 		"qualificationId": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
 		"order": 1,
 		"qualificationName": "基本情報技術者",
@@ -287,9 +276,9 @@ func TestGetShareVocabularies(t *testing.T) {
 			{VocabularyTagID: tagB, VocabularyTag: "B", Order: 2},
 		},
 	}
-	_, body := get(t, newServer(repo), "/api/v1/share/"+token+"/vocabularies")
+	rec := testutil.Do(newServer(t, repo), http.MethodGet, "/api/v1/share/"+token+"/vocabularies", "", "")
 	// Newest first, tags in the order of tagIds, unknown tag IDs skipped.
-	assertJSON(t, body, `[
+	testutil.AssertJSON(t, rec, http.StatusOK, `[
 		{
 			"vocabularyId": "`+vocabID+`",
 			"name": "newer",
@@ -316,25 +305,8 @@ func TestGetShareVocabularyTags(t *testing.T) {
 		links: linkWith("2026-12-31", "vocabulary"),
 		tags:  []repository.VocabularyTagItem{{VocabularyTagID: tagA, VocabularyTag: "A", Order: 1}},
 	}
-	_, body := get(t, newServer(repo), "/api/v1/share/"+token+"/vocabulary-tags")
-	assertJSON(t, body, `[{"vocabularyTagId": "`+tagA+`", "vocabularyTag": "A", "order": 1}]`)
-}
-
-// assertJSON compares two JSON documents, ignoring formatting and key order.
-func assertJSON(t *testing.T, got, want string) {
-	t.Helper()
-	var g, w any
-	if err := json.Unmarshal([]byte(got), &g); err != nil {
-		t.Fatalf("response is not JSON: %v\n%s", err, got)
-	}
-	if err := json.Unmarshal([]byte(want), &w); err != nil {
-		t.Fatalf("expected value is not JSON: %v", err)
-	}
-	gb, _ := json.Marshal(g)
-	wb, _ := json.Marshal(w)
-	if string(gb) != string(wb) {
-		t.Errorf("body mismatch\n got: %s\nwant: %s", gb, wb)
-	}
+	rec := testutil.Do(newServer(t, repo), http.MethodGet, "/api/v1/share/"+token+"/vocabulary-tags", "", "")
+	testutil.AssertJSON(t, rec, http.StatusOK, `[{"vocabularyTagId": "`+tagA+`", "vocabularyTag": "A", "order": 1}]`)
 }
 
 func ptr[T any](v T) *T { return &v }

@@ -2,7 +2,6 @@ package user
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -15,8 +14,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider/types"
 
 	"github.com/mori-akira/jibun-dashboard/api/internal/auth"
-	"github.com/mori-akira/jibun-dashboard/api/internal/middleware"
 	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
+	"github.com/mori-akira/jibun-dashboard/api/internal/testutil"
 )
 
 type fakeUsers struct {
@@ -84,25 +83,15 @@ type request struct {
 
 func serve(t *testing.T, users *fakeUsers, cognito *fakeCognito, req request) *httptest.ResponseRecorder {
 	t.Helper()
-	mux := http.NewServeMux()
-	Register(mux, "/api/v1", NewHandler(Deps{Users: users, Cognito: cognito}))
-	validated, err := middleware.ValidateRequest("/api/v1", mux)
-	if err != nil {
-		t.Fatal(err)
-	}
-	h := auth.Middleware(func(*http.Request) (auth.Claims, bool) {
+	h := testutil.ServerWithClaims(t, func(*http.Request) (auth.Claims, bool) {
 		if req.claims == nil {
 			return auth.Claims{}, false
 		}
 		return *req.claims, true
-	}, validated)
-	r := httptest.NewRequest(req.method, req.path, strings.NewReader(req.body))
-	if req.body != "" {
-		r.Header.Set("Content-Type", "application/json")
-	}
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, r)
-	return rec
+	}, func(mux *http.ServeMux) {
+		Register(mux, "/api/v1", NewHandler(Deps{Users: users, Cognito: cognito}))
+	})
+	return testutil.Do(h, req.method, req.path, "", req.body)
 }
 
 var user1 = &auth.Claims{Subject: "user-1", AccessToken: "token-1"}
@@ -116,7 +105,7 @@ func TestGetUsers(t *testing.T) {
 		users := &fakeUsers{items: map[string]repository.UserItem{"user-1": {UserID: "user-1", UserName: "Name", EmailAddress: "a@example.com"}}}
 		cognito := &fakeCognito{}
 		rec := serve(t, users, cognito, get)
-		assertJSON(t, rec, 200, `{"userId":"user-1","userName":"Name","emailAddress":"a@example.com"}`)
+		testutil.AssertJSON(t, rec, 200, `{"userId":"user-1","userName":"Name","emailAddress":"a@example.com"}`)
 		if len(cognito.calls) != 0 {
 			t.Errorf("called Cognito: %v", cognito.calls)
 		}
@@ -128,7 +117,7 @@ func TestGetUsers(t *testing.T) {
 		req := get
 		req.claims = &auth.Claims{Subject: "user-1", Email: "claim@example.com", AccessToken: "token-1"}
 		rec := serve(t, users, cognito, req)
-		assertJSON(t, rec, 200, `{"userId":"user-1","userName":"claim@example.com","emailAddress":"claim@example.com"}`)
+		testutil.AssertJSON(t, rec, 200, `{"userId":"user-1","userName":"claim@example.com","emailAddress":"claim@example.com"}`)
 		if len(cognito.calls) != 0 {
 			t.Errorf("called Cognito: %v", cognito.calls)
 		}
@@ -141,7 +130,7 @@ func TestGetUsers(t *testing.T) {
 		users := &fakeUsers{items: map[string]repository.UserItem{}}
 		cognito := &fakeCognito{email: "cognito@example.com"}
 		rec := serve(t, users, cognito, get)
-		assertJSON(t, rec, 200, `{"userId":"user-1","userName":"cognito@example.com","emailAddress":"cognito@example.com"}`)
+		testutil.AssertJSON(t, rec, 200, `{"userId":"user-1","userName":"cognito@example.com","emailAddress":"cognito@example.com"}`)
 		if want := []string{"GetUser token-1"}; !reflect.DeepEqual(cognito.calls, want) {
 			t.Errorf("calls = %v, want %v", cognito.calls, want)
 		}
@@ -153,7 +142,7 @@ func TestGetUsers(t *testing.T) {
 	t.Run("new user without an email", func(t *testing.T) {
 		users := &fakeUsers{items: map[string]repository.UserItem{}}
 		rec := serve(t, users, &fakeCognito{}, get)
-		assertJSON(t, rec, 500, unexpected)
+		testutil.AssertJSON(t, rec, 500, unexpected)
 		if len(users.items) != 0 {
 			t.Error("saved a profile without an email")
 		}
@@ -161,7 +150,7 @@ func TestGetUsers(t *testing.T) {
 
 	t.Run("Cognito failure", func(t *testing.T) {
 		rec := serve(t, &fakeUsers{items: map[string]repository.UserItem{}}, &fakeCognito{err: errors.New("boom")}, get)
-		assertJSON(t, rec, 500, unexpected)
+		testutil.AssertJSON(t, rec, 500, unexpected)
 	})
 
 	t.Run("without a user", func(t *testing.T) {
@@ -196,7 +185,7 @@ func TestPutUsers(t *testing.T) {
 		old := repository.UserItem{UserID: "user-1", UserName: "Old", EmailAddress: "old@example.com"}
 		users := &fakeUsers{items: map[string]repository.UserItem{"user-1": old}}
 		rec := serve(t, users, &fakeCognito{err: errors.New("boom")}, put)
-		assertJSON(t, rec, 500, unexpected)
+		testutil.AssertJSON(t, rec, 500, unexpected)
 		if users.items["user-1"] != old {
 			t.Errorf("profile changed to %+v", users.items["user-1"])
 		}
@@ -207,7 +196,7 @@ func TestPutUsers(t *testing.T) {
 		req := put
 		req.body = `{"userName":"New","emailAddress":"not-an-email"}`
 		rec := serve(t, &fakeUsers{items: map[string]repository.UserItem{}}, cognito, req)
-		assertJSON(t, rec, 400, `{"errors":[{"errorCode":"VALIDATION_ERROR","errorItem":["emailAddress"],"errorLevel":"WARN","errorMessage":"must be a well-formed email address"}]}`)
+		testutil.AssertJSON(t, rec, 400, `{"errors":[{"errorCode":"VALIDATION_ERROR","errorItem":["emailAddress"],"errorLevel":"WARN","errorMessage":"must be a well-formed email address"}]}`)
 		if len(cognito.calls) != 0 {
 			t.Errorf("called Cognito: %v", cognito.calls)
 		}
@@ -217,7 +206,7 @@ func TestPutUsers(t *testing.T) {
 		req := put
 		req.body = ""
 		rec := serve(t, &fakeUsers{items: map[string]repository.UserItem{}}, &fakeCognito{}, req)
-		assertJSON(t, rec, 400, `{"errors":[{"errorCode":"INVALID_ARGUMENT","errorLevel":"WARN","errorMessage":"Request body is required."}]}`)
+		testutil.AssertJSON(t, rec, 400, `{"errors":[{"errorCode":"INVALID_ARGUMENT","errorLevel":"WARN","errorMessage":"Request body is required."}]}`)
 	})
 }
 
@@ -237,28 +226,13 @@ func TestPutPassword(t *testing.T) {
 
 	t.Run("Cognito rejects the old password", func(t *testing.T) {
 		rec := serve(t, &fakeUsers{items: map[string]repository.UserItem{}}, &fakeCognito{err: &types.NotAuthorizedException{}}, put)
-		assertJSON(t, rec, 500, unexpected)
+		testutil.AssertJSON(t, rec, 500, unexpected)
 	})
 
 	t.Run("too short", func(t *testing.T) {
 		req := put
 		req.body = `{"oldPassword":"oldPass123","newPassword":"short"}`
 		rec := serve(t, &fakeUsers{items: map[string]repository.UserItem{}}, &fakeCognito{}, req)
-		assertJSON(t, rec, 400, `{"errors":[{"errorCode":"VALIDATION_ERROR","errorItem":["newPassword"],"errorLevel":"WARN","errorMessage":"size must be between 8 and 32"}]}`)
+		testutil.AssertJSON(t, rec, 400, `{"errors":[{"errorCode":"VALIDATION_ERROR","errorItem":["newPassword"],"errorLevel":"WARN","errorMessage":"size must be between 8 and 32"}]}`)
 	})
-}
-
-func assertJSON(t *testing.T, rec *httptest.ResponseRecorder, status int, want string) {
-	t.Helper()
-	if rec.Code != status {
-		t.Fatalf("status = %d, want %d; body %s", rec.Code, status, rec.Body)
-	}
-	var g, w any
-	if err := json.Unmarshal(rec.Body.Bytes(), &g); err != nil {
-		t.Fatalf("invalid JSON %s: %v", rec.Body, err)
-	}
-	_ = json.Unmarshal([]byte(want), &w)
-	if !reflect.DeepEqual(g, w) {
-		t.Errorf("body = %s\nwant   %s", rec.Body, want)
-	}
 }
