@@ -145,6 +145,28 @@ module "batch_cardbook_check" {
   cardbook_check_results_table_arn  = module.dynamodb["cardbook_check_results"].table_arn
 }
 
+module "api_share" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "share"
+
+  dynamodb_actions = [
+    "dynamodb:GetItem",
+    "dynamodb:Query",
+    "dynamodb:BatchGetItem",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["shared_links"].table_arn,
+    module.dynamodb["settings"].table_arn,
+    module.dynamodb["salaries"].table_arn,
+    module.dynamodb["qualifications"].table_arn,
+    module.dynamodb["vocabularies"].table_arn,
+    module.dynamodb["vocabulary_tags"].table_arn,
+  ]
+}
+
 module "apigateway" {
   source                 = "./modules/apigateway"
   region                 = var.region
