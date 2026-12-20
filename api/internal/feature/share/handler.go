@@ -10,6 +10,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/mori-akira/jibun-dashboard/api/internal/app"
 	"github.com/mori-akira/jibun-dashboard/api/internal/apperror"
 	"github.com/mori-akira/jibun-dashboard/api/internal/config"
 	"github.com/mori-akira/jibun-dashboard/api/internal/openapi"
@@ -223,4 +224,9 @@ func NewFromDynamoDB(db repository.DynamoDB, cfg config.Config) *Handler {
 		Vocabularies:   repository.NewVocabularyRepository(db, cfg),
 		VocabularyTags: repository.NewVocabularyTagRepository(db, cfg),
 	})
+}
+
+// Mount registers the Share routes with the shared dependencies. It is an app.RegisterFunc.
+func Mount(mux *http.ServeMux, deps app.Deps) {
+	Register(mux, deps.Config.BasePath, NewFromDynamoDB(deps.DynamoDB, deps.Config))
 }

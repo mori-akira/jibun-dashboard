@@ -3,36 +3,29 @@
 //	DYNAMODB_ENDPOINT=http://localhost:8000 go run ./cmd/local
 //
 // It does not verify JWTs: in AWS, the API Gateway JWT authorizer does that before the Lambda runs.
+// It reads the claims of the Bearer token as they are, so a token from tool/dev-jwt works.
 package main
 
 import (
-	"context"
 	"log/slog"
 	"net/http"
 	"os"
 
-	"github.com/mori-akira/jibun-dashboard/api/internal/config"
+	"github.com/mori-akira/jibun-dashboard/api/internal/app"
+	"github.com/mori-akira/jibun-dashboard/api/internal/auth"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/share"
-	"github.com/mori-akira/jibun-dashboard/api/internal/middleware"
-	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
 )
 
 func main() {
-	cfg := config.Load()
-	config.SetupLogger(cfg)
-
-	db, err := repository.NewDynamoDBClient(context.Background(), cfg)
-	if err != nil {
-		slog.Error("init failed", "error", err)
-		os.Exit(1)
-	}
-	mux := http.NewServeMux()
-	share.Register(mux, cfg.BasePath, share.NewFromDynamoDB(db, cfg))
+	deps := app.Init()
+	h := app.Handler(deps, auth.UnverifiedBearer,
+		share.Mount,
+	)
 
 	// 8081 avoids a clash with back/ (8080) while both run.
 	addr := ":" + getenv("PORT", "8081")
-	slog.Info("listening", "addr", addr, "basePath", cfg.BasePath)
-	if err := http.ListenAndServe(addr, middleware.Wrap(mux)); err != nil {
+	slog.Info("listening", "addr", addr, "basePath", deps.Config.BasePath)
+	if err := http.ListenAndServe(addr, h); err != nil {
 		slog.Error("server stopped", "error", err)
 		os.Exit(1)
 	}
