@@ -281,13 +281,22 @@ jobs:
       ENV_NAME: ${{ vars.ENV_NAME }}
 
     # 1リソース = 1 Lambda。移行したリソースをここに追加する
-    # smoke_path / smoke_status: デプロイ直後に呼ぶパスと、期待するステータスコード
+    # smoke_path / smoke_status: デプロイ直後に GET するパスと、期待するステータスコード
+    # smoke_user: 指定すると、JWT オーソライザーが渡すクレーム (sub) を付けて呼ぶ。
+    #   書き込みが起きるパスでは指定しない (スモークテスト用のデータを作らないため)
     strategy:
       matrix:
         resource:
           - name: share
             smoke_path: /api/v1/share/00000000-0000-0000-0000-000000000000
             smoke_status: 404
+          - name: setting
+            smoke_path: /api/v1/settings
+            smoke_status: 401
+          - name: resource
+            smoke_path: /api/v1/resources/i18n/en
+            smoke_status: 200
+            smoke_user: smoke-test
 
     steps:
       - name: Checkout
@@ -353,12 +362,17 @@ jobs:
             --output text --query 'LastUpdateStatus'
           aws lambda wait function-updated-v2 --function-name "${FUNC_NAME}"
 
-      # 存在しないトークンで呼び、DynamoDB まで届いて 404 が返ることを確かめる
+      # API Gateway を通さずに Lambda を直接呼び、期待するステータスが返ることを確かめる
       - name: Smoke Test
         if: steps.filter_changes.outputs.changes == 'true'
+        env:
+          SMOKE_PATH: ${{ matrix.resource.smoke_path }}
+          SMOKE_USER: ${{ matrix.resource.smoke_user }}
         run: |
           FUNC_NAME="${APP_NAME}-${ENV_NAME}-api-${{ matrix.resource.name }}"
-          PAYLOAD='{"version":"2.0","rawPath":"${{ matrix.resource.smoke_path }}","requestContext":{"http":{"method":"GET"}}}'
+          PAYLOAD="$(jq -cn --arg path "${SMOKE_PATH}" --arg user "${SMOKE_USER}" '
+            {version: "2.0", rawPath: $path, requestContext: {http: {method: "GET"}}}
+            | if $user != "" then .requestContext.authorizer = {jwt: {claims: {sub: $user}}} else . end')"
           aws lambda invoke \
             --function-name "${FUNC_NAME}" \
             --cli-binary-format raw-in-base64-out \
