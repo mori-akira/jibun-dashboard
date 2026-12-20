@@ -19,6 +19,8 @@ github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.19 h1:FUzXHjsc4tzvrPRCoY
 github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.19/go.mod h1:S94UR9WHx1p0gigea7Xh02I/0VLnCSNOnMqSJXtCOtM=
 github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.19 h1:zcdMrup6257dWZ7NJJ3/a6e0M1uB4nAO/5dxLE18/zY=
 github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.19/go.mod h1:K6c7OLSfgNbxGUsFdBXNFuzpWHiFeLSfJXLcxkDxXlA=
+github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.82.2 h1:DkOlzZAKqHzRwL+O1TLU2kChQneYo6gurFDLFPtO7Zw=
+github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.82.2/go.mod h1:nhzxwV0+FEUn6I9ZsCzLJpuSAbwWFBdPj9McLshJUoI=
 github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.2 h1:PcFUteZWP/S+kJbtjvZJbO6JZRu55F4V8tXrK2o+HS0=
 github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.2/go.mod h1:gdoolcL5fMBI7Yoly6ccoT+KK27yc01rqyQj8JsXfEM=
 github.com/aws/aws-sdk-go-v2/service/dynamodbstreams v1.50.2 h1:fY0+joP9sn44O1iaul15WGQKwz3Pv1Q1PyTYwbueKF4=

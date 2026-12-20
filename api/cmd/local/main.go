@@ -16,6 +16,7 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/resource"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/setting"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/share"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/user"
 )
 
 func main() {
@@ -24,6 +25,7 @@ func main() {
 		resource.Mount,
 		setting.Mount,
 		share.Mount,
+		user.Mount,
 	)
 
 	// 8081 avoids a clash with back/ (8080) while both run.

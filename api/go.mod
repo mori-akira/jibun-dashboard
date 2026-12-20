@@ -10,6 +10,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/config v1.34.2
 	github.com/aws/aws-sdk-go-v2/credentials v1.22.2
 	github.com/aws/aws-sdk-go-v2/feature/dynamodb/attributevalue v1.21.32
+	github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.82.2
 	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.2
 	github.com/awslabs/aws-lambda-go-api-proxy v0.16.2
 	github.com/getkin/kin-openapi v0.154.0
