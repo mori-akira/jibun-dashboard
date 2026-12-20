@@ -209,8 +209,26 @@ module "apigateway" {
   apprunner_context_path = "/api/v1"
   origin_verify_secret   = module.apprunner.origin_verify_secret
 
-  share_lambda_function_name = module.api_share.function_name
-  share_lambda_invoke_arn    = module.api_share.invoke_arn
+  lambda_routes = {
+    share = {
+      function_name = module.api_share.function_name
+      invoke_arn    = module.api_share.invoke_arn
+      route_keys    = ["GET /api/v1/share/{proxy+}"]
+      authorization = "NONE"
+    }
+    setting = {
+      function_name = module.api_setting.function_name
+      invoke_arn    = module.api_setting.invoke_arn
+      route_keys    = ["GET /api/v1/settings", "PUT /api/v1/settings"]
+      authorization = "JWT"
+    }
+    resource = {
+      function_name = module.api_resource.function_name
+      invoke_arn    = module.api_resource.invoke_arn
+      route_keys    = ["GET /api/v1/resources/{proxy+}"]
+      authorization = "JWT"
+    }
+  }
 }
 
 module "codebuild" {

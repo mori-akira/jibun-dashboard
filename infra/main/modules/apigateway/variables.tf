@@ -53,12 +53,17 @@ variable "apprunner_context_path" {
   }
 }
 
-variable "share_lambda_function_name" {
-  description = "共有リンク API の Lambda 関数名"
-  type        = string
-}
+variable "lambda_routes" {
+  description = "api/ の Lambda に振り分けるルート。キーはリソース名、authorization は JWT か NONE"
+  type = map(object({
+    function_name = string
+    invoke_arn    = string
+    route_keys    = list(string)
+    authorization = string
+  }))
 
-variable "share_lambda_invoke_arn" {
-  description = "共有リンク API の Lambda の呼び出し ARN"
-  type        = string
+  validation {
+    condition     = alltrue([for r in values(var.lambda_routes) : contains(["JWT", "NONE"], r.authorization)])
+    error_message = "authorization must be JWT or NONE."
+  }
 }

@@ -39,30 +39,69 @@ resource "aws_apigatewayv2_route" "default_route" {
   authorization_type = "NONE"
 }
 
-# 共有リンクは認証なしで公開する。api/ の share Lambda が処理する
-resource "aws_apigatewayv2_integration" "share_lambda_integration" {
+# api/ の Lambda に振り分けるルート。リソース (Lambda) ごとに統合と実行許可を1つずつ作る。
+# ここにないルートは api_v1_proxy で App Runner に流れる
+locals {
+  lambda_route_list = flatten([
+    for name, r in var.lambda_routes : [
+      for key in r.route_keys : {
+        resource      = name
+        route_key     = key
+        authorization = r.authorization
+      }
+    ]
+  ])
+  lambda_route_map = { for r in local.lambda_route_list : r.route_key => r }
+}
+
+resource "aws_apigatewayv2_integration" "lambda" {
+  for_each               = var.lambda_routes
   api_id                 = aws_apigatewayv2_api.http_api.id
   integration_type       = "AWS_PROXY"
-  integration_uri        = var.share_lambda_invoke_arn
+  integration_uri        = each.value.invoke_arn
   payload_format_version = "2.0"
 }
 
-resource "aws_lambda_permission" "share" {
-  statement_id  = "AllowInvokeFromApiGateway"
+resource "aws_lambda_permission" "lambda" {
+  for_each      = var.lambda_routes
+  statement_id  = "AllowInvokeFromApiGateway-${each.key}"
   action        = "lambda:InvokeFunction"
-  function_name = var.share_lambda_function_name
+  function_name = each.value.function_name
   principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_apigatewayv2_api.http_api.execution_arn}/*/GET/api/v1/share/*"
+  source_arn    = "${aws_apigatewayv2_api.http_api.execution_arn}/*/*"
+
+  # 置き換えるときは新しい許可を先に作り、呼び出せない時間を作らない
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
-resource "aws_apigatewayv2_route" "share_proxy" {
+resource "aws_apigatewayv2_route" "lambda" {
+  for_each           = local.lambda_route_map
   api_id             = aws_apigatewayv2_api.http_api.id
-  route_key          = "GET /api/v1/share/{proxy+}"
-  target             = "integrations/${aws_apigatewayv2_integration.share_lambda_integration.id}"
-  authorization_type = "NONE"
+  route_key          = each.key
+  target             = "integrations/${aws_apigatewayv2_integration.lambda[each.value.resource].id}"
+  authorization_type = each.value.authorization
+  authorizer_id      = each.value.authorization == "JWT" ? aws_apigatewayv2_authorizer.cognito_auth.id : null
 
   # Lambda の呼び出しを許可してから、ルートを切り替える
-  depends_on = [aws_lambda_permission.share]
+  depends_on = [aws_lambda_permission.lambda]
+}
+
+# share 専用に定義していたリソースを、作り直さずに上の for_each へ移す
+moved {
+  from = aws_apigatewayv2_integration.share_lambda_integration
+  to   = aws_apigatewayv2_integration.lambda["share"]
+}
+
+moved {
+  from = aws_lambda_permission.share
+  to   = aws_lambda_permission.lambda["share"]
+}
+
+moved {
+  from = aws_apigatewayv2_route.share_proxy
+  to   = aws_apigatewayv2_route.lambda["GET /api/v1/share/{proxy+}"]
 }
 
 resource "aws_apigatewayv2_route" "api_v1_proxy" {
