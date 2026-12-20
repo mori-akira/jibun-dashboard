@@ -48,7 +48,6 @@ No modules.
 | <a name="input_application_tag"></a> [application\_tag](#input\_application\_tag) | 自分ダッシュボード用のアプリケーションタグ | `map(string)` | n/a | yes |
 | <a name="input_build_timeout"></a> [build\_timeout](#input\_build\_timeout) | ビルドタイムアウト | `number` | `30` | no |
 | <a name="input_cognito_domain"></a> [cognito\_domain](#input\_cognito\_domain) | Cognitoドメイン | `string` | n/a | yes |
-| <a name="input_enable_trigger_cd"></a> [enable\_trigger\_cd](#input\_enable\_trigger\_cd) | cd.yaml の front・api デプロイ完了→E2E起動の有効/無効 | `bool` | `true` | no |
 | <a name="input_github_url"></a> [github\_url](#input\_github\_url) | GitHubリポジトリURL | `string` | n/a | yes |
 | <a name="input_password"></a> [password](#input\_password) | E2Eテスト用のパスワード | `string` | n/a | yes |
 | <a name="input_project_name"></a> [project\_name](#input\_project\_name) | プロジェクト名 | `string` | n/a | yes |
@@ -58,8 +57,5 @@ No modules.
 
 ## Outputs
 
-| Name | Description |
-|------|-------------|
-| <a name="output_artifacts_bucket"></a> [artifacts\_bucket](#output\_artifacts\_bucket) | n/a |
-| <a name="output_project_name"></a> [project\_name](#output\_project\_name) | n/a |
+No outputs.
 <!-- END_TF_DOCS -->

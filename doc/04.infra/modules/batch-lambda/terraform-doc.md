@@ -52,13 +52,12 @@ No modules.
 | <a name="input_policy_statements"></a> [policy\_statements](#input\_policy\_statements) | Lambda に許可する権限 (DynamoDB・S3・Bedrock など)。キューの受信権限は sqs\_queue からモジュールが付ける | <pre>list(object({<br/>    sid       = string<br/>    actions   = list(string)<br/>    resources = list(string)<br/>  }))</pre> | `[]` | no |
 | <a name="input_runtime"></a> [runtime](#input\_runtime) | n/a | `string` | `"python3.12"` | no |
 | <a name="input_schedule"></a> [schedule](#input\_schedule) | 定期的に起動するときのスケジュール。null なら作らない | <pre>object({<br/>    expression  = string<br/>    description = string<br/>    timezone    = optional(string, "Asia/Tokyo")<br/>  })</pre> | `null` | no |
-| <a name="input_sqs_queue"></a> [sqs\_queue](#input\_sqs\_queue) | キューのメッセージで起動するときの設定。null ならキューを作らない | <pre>object({<br/>    batch_size        = optional(number, 1)<br/>    max_receive_count = optional(number, 3)<br/>  })</pre> | `null` | no |
+| <a name="input_sqs_queue"></a> [sqs\_queue](#input\_sqs\_queue) | キューのメッセージで起動するときの設定。null ならキューを作らない | <pre>object({<br/>    batch_size        = optional(number, 1)<br/>    max_receive_count = optional(number, 3)<br/>    # ハンドラが {"batchItemFailures": [...]} を返すとき true<br/>    report_batch_item_failures = optional(bool, true)<br/>  })</pre> | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| <a name="output_function_name"></a> [function\_name](#output\_function\_name) | Lambda 関数名 |
 | <a name="output_sqs_queue_arn"></a> [sqs\_queue\_arn](#output\_sqs\_queue\_arn) | 起動に使うキューの ARN。sqs\_queue を渡さなければ null |
 | <a name="output_sqs_queue_url"></a> [sqs\_queue\_url](#output\_sqs\_queue\_url) | 起動に使うキューの URL。sqs\_queue を渡さなければ null |
 <!-- END_TF_DOCS -->
