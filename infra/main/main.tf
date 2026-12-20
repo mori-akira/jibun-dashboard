@@ -40,12 +40,6 @@ module "cognito" {
   cognito_logout_url   = var.cognito_logout_url
 }
 
-module "ecr" {
-  source          = "./modules/ecr"
-  app_name        = var.app_name
-  application_tag = module.application.application_tag
-}
-
 module "dynamodb" {
   source   = "./modules/dynamodb"
   for_each = local.dynamodb_specs
