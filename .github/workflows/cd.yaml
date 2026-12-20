@@ -36,11 +36,11 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Filter Changes
         id: filter_changes
-        uses: dorny/paths-filter@v2
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             changes:
@@ -53,7 +53,7 @@ jobs:
 
       - name: AWS Configure
         if: steps.filter_changes.outputs.changes == 'true'
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ env.ROLE_ARN }}
           role-session-name: ${{ env.SESSION_NAME }}
@@ -61,7 +61,7 @@ jobs:
 
       - name: Setup Terraform
         if: steps.filter_changes.outputs.changes == 'true'
-        uses: hashicorp/setup-terraform@v3
+        uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "1.11"
 
@@ -106,11 +106,11 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Filter Changes
         id: filter_changes
-        uses: dorny/paths-filter@v2
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             changes:
@@ -124,9 +124,9 @@ jobs:
 
       - name: Setup Node.js
         if: steps.filter_changes.outputs.changes == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version: "26"
 
       - name: Install Dependencies
         if: steps.filter_changes.outputs.changes == 'true'
@@ -162,7 +162,7 @@ jobs:
 
       - name: Configure AWS Credentials
         if: steps.filter_changes.outputs.changes == 'true'
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ env.ROLE_ARN }}
           role-session-name: ${{ env.SESSION_NAME }}
@@ -194,12 +194,12 @@ jobs:
     # <APP_NAME>-<ENV_NAME>-api-<リソース> にデプロイする。動作の確認は、e2e-trigger ジョブが起動する E2E に任せる
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # 全 Lambda が internal/ を共有するので、api/ のどこが変わっても全リソースをデプロイする
       - name: Filter Changes
         id: filter_changes
-        uses: dorny/paths-filter@v2
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             changes:
@@ -212,7 +212,7 @@ jobs:
 
       - name: Setup Go
         if: steps.filter_changes.outputs.changes == 'true'
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: api/go.mod
           cache-dependency-path: api/go.sum
@@ -238,7 +238,7 @@ jobs:
 
       - name: Configure AWS Credentials
         if: steps.filter_changes.outputs.changes == 'true'
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ env.ROLE_ARN }}
           role-session-name: ${{ env.SESSION_NAME }}
@@ -277,12 +277,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # front・api・infra ジョブの Filter Changes を合わせた条件
       - name: Filter Changes
         id: filter_changes
-        uses: dorny/paths-filter@v2
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             changes:
@@ -298,7 +298,7 @@ jobs:
 
       - name: Configure AWS Credentials
         if: steps.filter_changes.outputs.changes == 'true'
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ env.ROLE_ARN }}
           role-session-name: ${{ env.SESSION_NAME }}
@@ -346,11 +346,11 @@ jobs:
     
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Filter Changes
         id: filter_changes
-        uses: dorny/paths-filter@v2
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             salary-ocr:
@@ -372,7 +372,7 @@ jobs:
 
       - name: Setup Python
         if: steps.filter_changes.outputs[matrix.batch.filter] == 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -398,7 +398,7 @@ jobs:
 
       - name: Configure AWS Credentials
         if: steps.filter_changes.outputs[matrix.batch.filter] == 'true'
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ env.ROLE_ARN }}
           role-session-name: ${{ env.SESSION_NAME }}
