@@ -16,7 +16,7 @@
     "generate:api": "node ./scripts/generate-api-client.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.47.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "dotenv": "^16.4.5",
     "typescript": "^5.6.3"
