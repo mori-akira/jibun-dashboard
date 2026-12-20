@@ -160,11 +160,25 @@ func main() {
 		}
 	}
 
-	out1, _ := json.MarshalIndent(results, "", "  ")
-	os.WriteFile("../../openapi/examples/salary/get.json", out1, 0644)
-	os.WriteFile("../../front/public/mock-api/salary.json", out1, 0644)
+	// Run from this directory: the paths are relative to it
+	latest := results[len(results)-1]
+	writeJSON(results, "../../openapi/examples/salaries/get.json", "../../front/public/mock-api/salaries.json")
+	writeJSON(latest, "../../openapi/examples/salaries/salaryId/get.json",
+		fmt.Sprintf("../../front/public/mock-api/salaries/%s.json", latest.SalaryId))
+}
 
-	out2, _ := json.MarshalIndent(results[len(results)-1], "", "  ")
-	os.WriteFile("../../openapi/examples/salary/salaryId/get.json", out2, 0644)
-	os.WriteFile(fmt.Sprintf("../../front/public/mock-api/salary/%s.json", results[len(results)-1].SalaryId), out2, 0644)
+// writeJSON writes v to every path, and exits on the first failure.
+func writeJSON(v any, paths ...string) {
+	out, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	for _, p := range paths {
+		if err := os.WriteFile(p, out, 0644); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		fmt.Println("wrote", p)
+	}
 }
