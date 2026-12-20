@@ -198,6 +198,24 @@ module "api_resource" {
   ]
 }
 
+# Cognito の API (GetUser, UpdateUserAttributes, ChangePassword) はユーザーのアクセストークンで呼ぶので、
+# IAM の権限は要らない
+module "api_user" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "user"
+
+  dynamodb_actions = [
+    "dynamodb:GetItem",
+    "dynamodb:PutItem",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["users"].table_arn,
+  ]
+}
+
 module "apigateway" {
   source                 = "./modules/apigateway"
   region                 = var.region
