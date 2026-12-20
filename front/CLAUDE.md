@@ -71,7 +71,7 @@ scripts/        # Build-time scripts (generate-api-client.mjs)
 | Chart.js + vue-chartjs     | Data visualisation                              |
 | openapi-zod-client         | Zod schema generation from OpenAPI (via npx)    |
 | @stoplight/prism-cli       | Mock API server                                 |
-| Vitest + @nuxt/test-utils  | Unit testing                                    |
+| Vitest                     | Unit testing                                    |
 | @vite-pwa/nuxt             | PWA support                                     |
 | AWS Cognito                | Authentication & authorisation                  |
 

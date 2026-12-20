@@ -12,7 +12,6 @@ export default defineNuxtConfig({
     "@nuxt/eslint",
     "@nuxt/ui",
     "@nuxt/icon",
-    "@nuxt/test-utils/module",
     "@nuxtjs/i18n",
     [
       "@vee-validate/nuxt",
