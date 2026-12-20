@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getShortMonthLabel } from "./date";
+import { formatLocalDate, getShortMonthLabel } from "./date";
 
 describe("getShortMonthLabel", () => {
   it("1〜12月を英語の短縮表記にする", () => {
@@ -31,5 +31,12 @@ describe("getShortMonthLabel", () => {
   it("整数以外は空文字を返す", () => {
     expect(getShortMonthLabel(1.5)).toBe("");
     expect(getShortMonthLabel(NaN)).toBe("");
+  });
+});
+
+describe("formatLocalDate", () => {
+  it("ローカルタイムゾーンの yyyy-MM-dd にする", () => {
+    expect(formatLocalDate(new Date(2025, 0, 2, 23, 59))).toBe("2025-01-02");
+    expect(formatLocalDate(new Date(2025, 11, 31, 0, 0))).toBe("2025-12-31");
   });
 });

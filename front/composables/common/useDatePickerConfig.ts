@@ -1,5 +1,6 @@
-import moment from "moment";
 import { computed } from "vue";
+
+import { formatLocalDate } from "~/utils/date";
 
 type DatePickerConfigOptions = {
   autoPosition?: "top" | "bottom";
@@ -7,7 +8,7 @@ type DatePickerConfigOptions = {
 };
 
 export const useDatePickerConfig = (options: DatePickerConfigOptions) => {
-  const format = (date: Date) => moment(date).format("YYYY-MM-DD");
+  const format = (date: Date) => formatLocalDate(date);
 
   const config = computed(() => ({
     enableTimePicker: false,
