@@ -295,6 +295,9 @@ jobs:
             smoke_path: /api/v1/resources/i18n/en
             smoke_status: 200
             smoke_user: smoke-test
+          - name: user
+            smoke_path: /api/v1/users
+            smoke_status: 401
 
     steps:
       - name: Checkout
