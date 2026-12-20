@@ -1,0 +1,20 @@
+{
+    "name": "Jibun Dashboard API (Go)",
+    "build": {
+        "context": "..",
+        "dockerfile": "Dockerfile"
+    },
+    // oapi-codegen で ../openapi を参照するため、リポジトリのルートをマウントする
+    "workspaceMount": "source=${localWorkspaceFolder}/..,target=/workspaces/jibun-dashboard,type=bind",
+    "workspaceFolder": "/workspaces/jibun-dashboard/api",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "golang.Go"
+            ]
+        }
+    },
+    "forwardPorts": [],
+    "postCreateCommand": "go mod download && go install github.com/go-delve/delve/cmd/dlv@latest",
+    "remoteUser": "vscode"
+}

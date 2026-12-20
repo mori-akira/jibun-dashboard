@@ -16,6 +16,7 @@ Monorepo containing frontend, backend, batch jobs, infrastructure, and supportin
 ├ openapi/  — API contract (OpenAPI YAML split by path/schema); source of truth for front & back
 ├ front/    — Nuxt 4 / Vue 3 / TypeScript SPA (SSR off); see front/CLAUDE.md
 ├ back/     — Kotlin / Spring Boot 4 REST API; see back/CLAUDE.md
+├ api/      — Go REST API on AWS Lambda, replacing back/ resource by resource (Issue #97); see api/CLAUDE.md
 ├ batch/    — Python AWS Lambda functions
 │   ├ salary-ocr/               — OCR processing for payslip images
 │   ├ vocabulary-check/         — Vocabulary quiz batch
@@ -56,4 +57,5 @@ GitHub Actions workflows in `.github/workflows/`:
 
 For module-specific commands, architecture, and conventions, see:
 - [back/CLAUDE.md](back/CLAUDE.md)
+- [api/CLAUDE.md](api/CLAUDE.md)
 - [front/CLAUDE.md](front/CLAUDE.md)

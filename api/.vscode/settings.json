@@ -1,0 +1,10 @@
+{
+    "editor.formatOnSave": true,
+    "files.eol": "\n",
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": true,
+    "go.formatTool": "gofmt",
+    "editor.codeActionsOnSave": {
+        "source.organizeImports": "explicit"
+    }
+}
