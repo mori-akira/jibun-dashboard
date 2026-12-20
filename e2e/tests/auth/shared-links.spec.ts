@@ -1,7 +1,7 @@
 import { test, expect } from "../_fixtures";
 import { openSubMenu } from "../helpers/ui";
 
-test("test shared-links function", async ({ page, browser }) => {
+test("test shared-links function", async ({ page, browser, baseURL }) => {
   const userName = process.env.E2E_USERNAME;
   if (!userName) {
     throw new Error("E2E_USERNAME is not set");
@@ -19,8 +19,8 @@ test("test shared-links function", async ({ page, browser }) => {
   // open add modal
   await page.getByRole("button", { name: "Add New One" }).click();
 
-  // select data type: Vocabulary
-  await page.getByRole('dialog').getByText('Qualification').click();
+  // select data type: Qualification only
+  await page.getByRole("dialog").getByText("Qualification").click();
 
   // set expiry date (1 year from now)
   const currentDate = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
@@ -32,9 +32,10 @@ test("test shared-links function", async ({ page, browser }) => {
   await page.getByRole("button", { name: "Execute", exact: true }).click();
   await page.getByRole("button", { name: "OK", exact: true }).click();
 
-  // verify link appears in table
-  await expect(page.getByText("vocabulary")).toBeVisible();
-  await expect(page.getByText("active")).toBeVisible();
+  // verify link appears in table with its data type
+  const linkRow = page.locator("table tbody tr").first();
+  await expect(linkRow.getByText("qualification", { exact: true })).toBeVisible();
+  await expect(linkRow.getByText("active", { exact: true })).toBeVisible();
 
   // verify Shared Links summary on PC home
   await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -66,13 +67,54 @@ test("test shared-links function", async ({ page, browser }) => {
   // verify share URL is accessible without auth (new browser context)
   const unauthContext = await browser.newContext();
   const unauthPage = await unauthContext.newPage();
-  await unauthPage.goto(shareUrl!, { waitUntil: "domcontentloaded" });
+  const shareToken = new URL(shareUrl!, baseURL).pathname.split("/")[2];
+  const waitForShareApi = (resource: string) =>
+    unauthPage.waitForResponse((res) =>
+      new URL(res.url()).pathname.endsWith(
+        `/api/v1/share/${shareToken}/${resource}`
+      )
+    );
+  const [qualificationsRes, salariesRes, vocabulariesRes] = await Promise.all([
+    waitForShareApi("qualifications"),
+    waitForShareApi("salaries"),
+    waitForShareApi("vocabularies"),
+    unauthPage.goto(shareUrl!, { waitUntil: "domcontentloaded" }),
+  ]);
   await unauthPage.waitForLoadState("networkidle");
 
   const currentUrl = new URL(unauthPage.url());
   const cognitoDomain = process.env.E2E_COGNITO_DOMAIN ?? "";
   expect(currentUrl.host).not.toBe(cognitoDomain);
   expect(currentUrl.pathname).toMatch(/^\/share\//);
+
+  // only the shared data type is readable; the others are forbidden
+  expect(qualificationsRes.status()).toBe(200);
+  expect(Array.isArray(await qualificationsRes.json())).toBe(true);
+  expect(salariesRes.status()).toBe(403);
+  expect(vocabulariesRes.status()).toBe(403);
+  await expect(
+    unauthPage.getByText("This share link does not include salary data.")
+  ).toBeVisible();
+  await expect(
+    unauthPage.getByText("This share link does not include vocabulary data.")
+  ).toBeVisible();
+  await expect(
+    unauthPage.getByText("This share link does not include qualification data.")
+  ).toHaveCount(0);
+
+  // the qualification page of the share link shows the result table
+  // the new context does not inherit baseURL, so build an absolute URL
+  await unauthPage.goto(
+    new URL(`/share/${shareToken}/qualification`, baseURL).toString(),
+    { waitUntil: "domcontentloaded" }
+  );
+  await unauthPage.waitForLoadState("networkidle");
+  await expect(
+    unauthPage.getByRole("main").getByText("Result", { exact: true })
+  ).toBeVisible();
+  await expect(
+    unauthPage.getByText("This share link does not include qualification data.")
+  ).toHaveCount(0);
   await unauthContext.close();
 
   // back to shared-links page
