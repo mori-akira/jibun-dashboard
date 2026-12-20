@@ -17,9 +17,11 @@ No modules.
 
 | Name | Type |
 |------|------|
+| [aws_cloudwatch_event_rule.api_lambdas_deployed](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_rule) | resource |
 | [aws_cloudwatch_event_rule.apprunner_deploy_succeeded](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_rule) | resource |
 | [aws_cloudwatch_event_rule.codebuild_failed](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_rule) | resource |
 | [aws_cloudwatch_event_rule.s3_front_updated](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_rule) | resource |
+| [aws_cloudwatch_event_target.api_lambdas_to_codebuild](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_target) | resource |
 | [aws_cloudwatch_event_target.apprunner_to_codebuild](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_target) | resource |
 | [aws_cloudwatch_event_target.s3_to_codebuild](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_target) | resource |
 | [aws_cloudwatch_event_target.to_sns](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_target) | resource |
@@ -52,6 +54,7 @@ No modules.
 | <a name="input_apprunner_service_arn"></a> [apprunner\_service\_arn](#input\_apprunner\_service\_arn) | バックエンドのAppRunner Service ARN | `string` | n/a | yes |
 | <a name="input_build_timeout"></a> [build\_timeout](#input\_build\_timeout) | ビルドタイムアウト | `number` | `30` | no |
 | <a name="input_cognito_domain"></a> [cognito\_domain](#input\_cognito\_domain) | Cognitoドメイン | `string` | n/a | yes |
+| <a name="input_enable_trigger_api_lambda"></a> [enable\_trigger\_api\_lambda](#input\_enable\_trigger\_api\_lambda) | api/ の Lambda デプロイ完了→E2E起動の有効/無効 | `bool` | `true` | no |
 | <a name="input_enable_trigger_apprunner"></a> [enable\_trigger\_apprunner](#input\_enable\_trigger\_apprunner) | App Runnerデプロイ成功→E2E起動の有効/無効 | `bool` | `true` | no |
 | <a name="input_enable_trigger_s3"></a> [enable\_trigger\_s3](#input\_enable\_trigger\_s3) | S3更新→E2E起動の有効/無効 | `bool` | `true` | no |
 | <a name="input_github_url"></a> [github\_url](#input\_github\_url) | GitHubリポジトリURL | `string` | n/a | yes |
