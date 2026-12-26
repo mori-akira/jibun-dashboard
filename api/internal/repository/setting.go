@@ -9,15 +9,22 @@ import (
 // SettingItem is an item of the settings table. Partition key: userId.
 // Nested values are pointers because an attribute may be missing; callers fill in the defaults.
 type SettingItem struct {
-	UserID        string                `dynamodbav:"userId"`
-	Salary        *SalarySetting        `dynamodbav:"salary"`
-	Qualification *QualificationSetting `dynamodbav:"qualification"`
+	UserID         string                 `dynamodbav:"userId"`
+	Salary         *SalarySetting         `dynamodbav:"salary"`
+	FinancialAsset *FinancialAssetSetting `dynamodbav:"financialAsset"`
+	Qualification  *QualificationSetting  `dynamodbav:"qualification"`
 }
 
 type SalarySetting struct {
 	FinancialYearStartMonth *int     `dynamodbav:"financialYearStartMonth"`
 	TransitionItemCount     *int     `dynamodbav:"transitionItemCount"`
 	CompareDataColors       []string `dynamodbav:"compareDataColors"`
+}
+
+type FinancialAssetSetting struct {
+	StockColor *string `dynamodbav:"stockColor"`
+	EtfColor   *string `dynamodbav:"etfColor"`
+	FundColor  *string `dynamodbav:"fundColor"`
 }
 
 type QualificationSetting struct {

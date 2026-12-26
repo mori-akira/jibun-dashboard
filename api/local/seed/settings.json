@@ -29,6 +29,19 @@
               }
             }
           },
+          "financialAsset": {
+            "M": {
+              "stockColor": {
+                "S": "#2A78D6"
+              },
+              "etfColor": {
+                "S": "#EB6834"
+              },
+              "fundColor": {
+                "S": "#1BAF7A"
+              }
+            }
+          },
           "qualification": {
             "M": {
               "rankAColor": {

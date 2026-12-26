@@ -62,7 +62,11 @@
             <Icon name="tabler:chart-donut" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Composition</span>
           </h3>
-          <CompositionGraph :items="getComposition(current)" class="mt-4" />
+          <CompositionGraph
+            v-if="composition"
+            :items="composition"
+            class="mt-4"
+          />
         </Panel>
       </div>
     </template>
@@ -79,11 +83,13 @@ import CompositionGraph from "~/components/financial-asset/dashboard/Composition
 import TransitionGraph from "~/components/financial-asset/dashboard/TransitionGraph.vue";
 import { useCommonStore } from "~/stores/common";
 import { useFinancialAssetStore } from "~/stores/financialAsset";
+import { useSettingStore } from "~/stores/setting";
 import { withErrorHandling } from "~/utils/api-call";
 import { getComposition } from "~/utils/financialAsset";
 
 const commonStore = useCommonStore();
 const financialAssetStore = useFinancialAssetStore();
+const settingStore = useSettingStore();
 
 const isLoaded = ref(false);
 onMounted(async () => {
@@ -102,4 +108,9 @@ const snapshots = computed(() => financialAssetStore.snapshots ?? []);
 
 // 最後の月は当月で、現時点の値が入っている
 const current = computed(() => transitions.value.at(-1));
+
+const composition = computed(() => {
+  const colors = settingStore.setting?.financialAsset;
+  return current.value && colors && getComposition(current.value, colors);
+});
 </script>

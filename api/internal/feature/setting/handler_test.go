@@ -58,7 +58,7 @@ func do(h http.Handler, method, user, body string) *httptest.ResponseRecorder {
 	return testutil.Do(h, method, "/api/v1/settings", user, body)
 }
 
-const defaultJSON = `{"userId":"user-1","salary":{"financialYearStartMonth":4,"transitionItemCount":5,"compareDataColors":["#EEBB44","#EE88EE","#44DDDD"]},"qualification":{"rankAColor":"#2B7FFF","rankBColor":"#18CB56","rankCColor":"#FF6900","rankDColor":"#F0B100"}}`
+const defaultJSON = `{"userId":"user-1","salary":{"financialYearStartMonth":4,"transitionItemCount":5,"compareDataColors":["#EEBB44","#EE88EE","#44DDDD"]},"financialAsset":{"stockColor":"#2A78D6","etfColor":"#EB6834","fundColor":"#1BAF7A"},"qualification":{"rankAColor":"#2B7FFF","rankBColor":"#18CB56","rankCColor":"#FF6900","rankDColor":"#F0B100"}}`
 
 func TestGetSettings(t *testing.T) {
 	t.Run("saves and returns the default for a new user", func(t *testing.T) {
@@ -99,7 +99,7 @@ func TestGetSettings(t *testing.T) {
 }
 
 func TestPutSettings(t *testing.T) {
-	body := `{"userId":"someone-else","salary":{"financialYearStartMonth":1,"transitionItemCount":3,"compareDataColors":["#111","#222","#333"]},"qualification":{"rankAColor":"#AAA","rankBColor":"#BBB","rankCColor":"#CCC","rankDColor":"#DDD"}}`
+	body := `{"userId":"someone-else","salary":{"financialYearStartMonth":1,"transitionItemCount":3,"compareDataColors":["#111","#222","#333"]},"financialAsset":{"stockColor":"#444","etfColor":"#555","fundColor":"#666"},"qualification":{"rankAColor":"#AAA","rankBColor":"#BBB","rankCColor":"#CCC","rankDColor":"#DDD"}}`
 
 	t.Run("replaces the user's setting", func(t *testing.T) {
 		store := &fakeStore{items: map[string]repository.SettingItem{}}
@@ -109,6 +109,9 @@ func TestPutSettings(t *testing.T) {
 			UserID: "user-1", // not the userId of the body
 			Salary: &repository.SalarySetting{
 				FinancialYearStartMonth: ptr(1), TransitionItemCount: ptr(3), CompareDataColors: []string{"#111", "#222", "#333"},
+			},
+			FinancialAsset: &repository.FinancialAssetSetting{
+				StockColor: ptr("#444"), EtfColor: ptr("#555"), FundColor: ptr("#666"),
 			},
 			Qualification: &repository.QualificationSetting{
 				RankAColor: ptr("#AAA"), RankBColor: ptr("#BBB"), RankCColor: ptr("#CCC"), RankDColor: ptr("#DDD"),

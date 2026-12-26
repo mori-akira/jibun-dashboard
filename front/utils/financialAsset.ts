@@ -5,6 +5,7 @@ import type {
   FinancialAssetSnapshot,
   FinancialAssetTransition,
   FinancialAssetType,
+  SettingFinancialAsset,
 } from "~/generated/api/client";
 
 export const accountLabels: Record<FinancialAssetAccount, string> = {
@@ -150,13 +151,6 @@ export function groupBySecurity(
   });
 }
 
-// 種別ごとに固定で割り当てる（金額の順位や、保有の有無で色を変えない）
-const COMPOSITION_COLORS: Record<FinancialAssetType, string> = {
-  stock: "#2a78d6",
-  etf: "#eb6834",
-  fund: "#1baf7a",
-};
-
 export type CompositionItem = {
   key: FinancialAssetType;
   label: string;
@@ -166,10 +160,11 @@ export type CompositionItem = {
   share?: number;
 };
 
-/** 評価額の内訳を種別ごとに集計する。保有のない種別は含めない。 */
-export function getComposition({
-  breakdowns,
-}: FinancialAssetTransition): CompositionItem[] {
+/** 評価額の内訳を種別ごとに集計する。色は設定のもの。保有のない種別は含めない。 */
+export function getComposition(
+  { breakdowns }: FinancialAssetTransition,
+  colors: SettingFinancialAsset,
+): CompositionItem[] {
   const total = breakdowns.reduce((sum, b) => sum + b.valuationAmount, 0);
   const types = Object.keys(assetTypeLabels) as FinancialAssetType[];
   return types.flatMap((key) => {
@@ -181,7 +176,7 @@ export function getComposition({
     return {
       key,
       label: assetTypeLabels[key],
-      color: COMPOSITION_COLORS[key],
+      color: colors[`${key}Color`],
       valuation,
       share: total ? valuation / total : undefined,
     };

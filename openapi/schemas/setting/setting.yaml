@@ -3,6 +3,7 @@ description: 設定情報
 
 required:
   - salary
+  - financialAsset
   - qualification
 
 properties:
@@ -43,6 +44,29 @@ properties:
           pattern: "#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})"
         minItems: 3
         maxItems: 3
+
+  financialAsset:
+    description: 金融資産設定
+    type: object
+
+    required:
+      - stockColor
+      - etfColor
+      - fundColor
+
+    properties:
+
+      stockColor:
+        type: string
+        pattern: "#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})"
+
+      etfColor:
+        type: string
+        pattern: "#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})"
+
+      fundColor:
+        type: string
+        pattern: "#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})"
 
   qualification:
     description: 資格設定

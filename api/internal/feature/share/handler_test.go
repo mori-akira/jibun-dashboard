@@ -174,6 +174,7 @@ func TestGetShareSetting(t *testing.T) {
 		rec := testutil.Do(newServer(t, &fakeRepo{links: linkWith("2026-12-31")}), http.MethodGet, "/api/v1/share/"+token+"/setting", "", "")
 		testutil.AssertJSON(t, rec, http.StatusOK, `{
 			"salary": {"financialYearStartMonth": 4, "transitionItemCount": 5, "compareDataColors": ["#EEBB44", "#EE88EE", "#44DDDD"]},
+			"financialAsset": {"stockColor": "#2A78D6", "etfColor": "#EB6834", "fundColor": "#1BAF7A"},
 			"qualification": {"rankAColor": "#2B7FFF", "rankBColor": "#18CB56", "rankCColor": "#FF6900", "rankDColor": "#F0B100"}
 		}`)
 	})
@@ -189,6 +190,7 @@ func TestGetShareSetting(t *testing.T) {
 		rec := testutil.Do(newServer(t, repo), http.MethodGet, "/api/v1/share/"+token+"/setting", "", "")
 		testutil.AssertJSON(t, rec, http.StatusOK, `{
 			"salary": {"financialYearStartMonth": 1, "transitionItemCount": 5, "compareDataColors": ["#EEBB44", "#EE88EE", "#44DDDD"]},
+			"financialAsset": {"stockColor": "#2A78D6", "etfColor": "#EB6834", "fundColor": "#1BAF7A"},
 			"qualification": {"rankAColor": "#000000", "rankBColor": "#18CB56", "rankCColor": "#FF6900", "rankDColor": "#F0B100"}
 		}`)
 	})

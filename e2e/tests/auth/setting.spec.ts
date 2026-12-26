@@ -33,6 +33,7 @@ test("test setting function", async ({ page }) => {
   expect(putRes.ok()).toBe(true);
   const saved = putRes.request().postDataJSON();
   expect(saved.salary).toEqual(loaded.salary);
+  expect(saved.financialAsset).toEqual(loaded.financialAsset);
   expect(saved.qualification).toEqual(loaded.qualification);
 
   await expect(page.getByText("Process completed successfully")).toBeVisible();
@@ -59,5 +60,6 @@ test("test setting function", async ({ page }) => {
   ]);
   const reloaded = await reloadRes.json();
   expect(reloaded.salary).toEqual(loaded.salary);
+  expect(reloaded.financialAsset).toEqual(loaded.financialAsset);
   expect(reloaded.qualification).toEqual(loaded.qualification);
 });

@@ -211,19 +211,17 @@ describe("getComposition", () => {
     },
   ]);
 
-  it("種別ごとに合算し、保有のない種別を除く", () => {
-    expect(getComposition(target)).toMatchObject([
-      { key: "stock", valuation: 600, share: 0.6 },
-      { key: "fund", valuation: 400, share: 0.4 },
-    ]);
-  });
+  const colors = {
+    stockColor: "#111111",
+    etfColor: "#222222",
+    fundColor: "#333333",
+  };
 
-  it("保有のない種別があっても色を変えない", () => {
-    const colors = (t: FinancialAssetTransition) =>
-      getComposition(t).find((c) => c.key === "fund")?.color;
-    expect(
-      colors({ ...target, breakdowns: target.breakdowns.slice(0, 1) }),
-    ).toBe(colors(target));
+  it("種別ごとに合算し、保有のない種別を除く。色は設定のものを使う", () => {
+    expect(getComposition(target, colors)).toMatchObject([
+      { key: "stock", valuation: 600, share: 0.6, color: "#111111" },
+      { key: "fund", valuation: 400, share: 0.4, color: "#333333" },
+    ]);
   });
 });
 

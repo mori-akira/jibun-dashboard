@@ -11,6 +11,7 @@ import (
 
 const validSetting = `{
 	"salary": {"financialYearStartMonth": 4, "transitionItemCount": 5, "compareDataColors": ["#EEBB44", "#EE88EE", "#44DDDD"]},
+	"financialAsset": {"stockColor": "#2A78D6", "etfColor": "#EB6834", "fundColor": "#1BAF7A"},
 	"qualification": {"rankAColor": "#2B7FFF", "rankBColor": "#18CB56", "rankCColor": "#FF6900", "rankDColor": "#F0B100"}
 }`
 

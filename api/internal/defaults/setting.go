@@ -10,6 +10,9 @@ import (
 const (
 	financialYearStartMonth = 4
 	transitionItemCount     = 5
+	stockColor              = "#2A78D6"
+	etfColor                = "#EB6834"
+	fundColor               = "#1BAF7A"
 	rankAColor              = "#2B7FFF"
 	rankBColor              = "#18CB56"
 	rankCColor              = "#FF6900"
@@ -27,6 +30,11 @@ func SettingItem(userID string) repository.SettingItem {
 			TransitionItemCount:     ptr(transitionItemCount),
 			CompareDataColors:       compareDataColors(),
 		},
+		FinancialAsset: &repository.FinancialAssetSetting{
+			StockColor: ptr(stockColor),
+			EtfColor:   ptr(etfColor),
+			FundColor:  ptr(fundColor),
+		},
 		Qualification: &repository.QualificationSetting{
 			RankAColor: ptr(rankAColor),
 			RankBColor: ptr(rankBColor),
@@ -40,9 +48,13 @@ func SettingItem(userID string) repository.SettingItem {
 // A nil item gives the default setting. The result has no userId; callers set it when they need it.
 func Setting(item *repository.SettingItem) openapi.Setting {
 	var salary repository.SalarySetting
+	var financialAsset repository.FinancialAssetSetting
 	var qualification repository.QualificationSetting
 	if item != nil && item.Salary != nil {
 		salary = *item.Salary
+	}
+	if item != nil && item.FinancialAsset != nil {
+		financialAsset = *item.FinancialAsset
 	}
 	if item != nil && item.Qualification != nil {
 		qualification = *item.Qualification
@@ -55,6 +67,9 @@ func Setting(item *repository.SettingItem) openapi.Setting {
 	if s.Salary.CompareDataColors == nil {
 		s.Salary.CompareDataColors = compareDataColors()
 	}
+	s.FinancialAsset.StockColor = or(financialAsset.StockColor, stockColor)
+	s.FinancialAsset.EtfColor = or(financialAsset.EtfColor, etfColor)
+	s.FinancialAsset.FundColor = or(financialAsset.FundColor, fundColor)
 	s.Qualification.RankAColor = or(qualification.RankAColor, rankAColor)
 	s.Qualification.RankBColor = or(qualification.RankBColor, rankBColor)
 	s.Qualification.RankCColor = or(qualification.RankCColor, rankCColor)

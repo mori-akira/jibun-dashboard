@@ -104,6 +104,11 @@ func (h *Handler) PutSettings(ctx context.Context, req gen.PutSettingsRequestObj
 			TransitionItemCount:     &b.Salary.TransitionItemCount,
 			CompareDataColors:       b.Salary.CompareDataColors,
 		},
+		FinancialAsset: &repository.FinancialAssetSetting{
+			StockColor: &b.FinancialAsset.StockColor,
+			EtfColor:   &b.FinancialAsset.EtfColor,
+			FundColor:  &b.FinancialAsset.FundColor,
+		},
 		Qualification: &repository.QualificationSetting{
 			RankAColor: &b.Qualification.RankAColor,
 			RankBColor: &b.Qualification.RankBColor,

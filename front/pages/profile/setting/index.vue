@@ -117,6 +117,76 @@
         </Accordion>
 
         <Accordion
+          title="Financial Asset"
+          title-class="font-cursive"
+          wrapper-class="m-4"
+        >
+          <Field
+            :key="`stockColor-${setting?.financialAsset?.stockColor}`"
+            v-slot="{ field, errorMessage }"
+            name="financialAsset.stockColor"
+            :rules="validationRules.financialAsset.stockColor"
+            :value="setting?.financialAsset?.stockColor"
+          >
+            <ColorPicker
+              label="Stock Color"
+              v-bind="field"
+              format="hex"
+              :error-message="errorMessage"
+              required
+              wrapper-class="m-4 w-full justify-center"
+              label-class="w-56 ml-4 font-cursive"
+              input-wrapper-class="w-48"
+              input-class="text-center"
+              @input:event="field.onBlur"
+              @input:value="() => commonStore.setHasUnsavedChange(true)"
+            />
+          </Field>
+          <Field
+            :key="`etfColor-${setting?.financialAsset?.etfColor}`"
+            v-slot="{ field, errorMessage }"
+            name="financialAsset.etfColor"
+            :rules="validationRules.financialAsset.etfColor"
+            :value="setting?.financialAsset?.etfColor"
+          >
+            <ColorPicker
+              label="ETF Color"
+              v-bind="field"
+              format="hex"
+              :error-message="errorMessage"
+              required
+              wrapper-class="m-4 w-full justify-center"
+              label-class="w-56 ml-4 font-cursive"
+              input-wrapper-class="w-48"
+              input-class="text-center"
+              @input:event="field.onBlur"
+              @input:value="() => commonStore.setHasUnsavedChange(true)"
+            />
+          </Field>
+          <Field
+            :key="`fundColor-${setting?.financialAsset?.fundColor}`"
+            v-slot="{ field, errorMessage }"
+            name="financialAsset.fundColor"
+            :rules="validationRules.financialAsset.fundColor"
+            :value="setting?.financialAsset?.fundColor"
+          >
+            <ColorPicker
+              label="Fund Color"
+              v-bind="field"
+              format="hex"
+              :error-message="errorMessage"
+              required
+              wrapper-class="m-4 w-full justify-center"
+              label-class="w-56 ml-4 font-cursive"
+              input-wrapper-class="w-48"
+              input-class="text-center"
+              @input:event="field.onBlur"
+              @input:value="() => commonStore.setHasUnsavedChange(true)"
+            />
+          </Field>
+        </Accordion>
+
+        <Accordion
           title="Qualification"
           title-class="font-cursive"
           wrapper-class="m-4"
@@ -260,7 +330,7 @@ const { t } = useI18n();
 const commonStore = useCommonStore();
 const settingStore = useSettingStore();
 const setting = computed<Setting>(
-  () => ({ ...settingStore.setting } as Setting),
+  () => ({ ...settingStore.setting }) as Setting,
 );
 const { showInfoDialog, infoDialogMessage, openInfoDialog, onInfoOk } =
   useInfoDialog();
@@ -280,6 +350,17 @@ const validationRules = {
     ),
     compareDataColor3: zodToVeeRules(
       schemas.Setting.shape.salary.shape.compareDataColors.element,
+    ),
+  },
+  financialAsset: {
+    stockColor: zodToVeeRules(
+      schemas.Setting.shape.financialAsset.shape.stockColor,
+    ),
+    etfColor: zodToVeeRules(
+      schemas.Setting.shape.financialAsset.shape.etfColor,
+    ),
+    fundColor: zodToVeeRules(
+      schemas.Setting.shape.financialAsset.shape.fundColor,
     ),
   },
   qualification: {
@@ -311,6 +392,12 @@ const onSubmit: SubmissionHandler<GenericObject> = async (values) => {
           values.salary.compareDataColor2,
           values.salary.compareDataColor3,
         ],
+      },
+      financialAsset: {
+        ...setting.value.financialAsset,
+        stockColor: values.financialAsset.stockColor,
+        etfColor: values.financialAsset.etfColor,
+        fundColor: values.financialAsset.fundColor,
       },
       qualification: {
         ...setting.value.qualification,

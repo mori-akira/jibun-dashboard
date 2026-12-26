@@ -9,7 +9,7 @@ import (
 
 func TestSetting(t *testing.T) {
 	def := Setting(nil)
-	if def.Salary.FinancialYearStartMonth != 4 || len(def.Salary.CompareDataColors) != 3 || def.Qualification.RankDColor != "#F0B100" {
+	if def.Salary.FinancialYearStartMonth != 4 || len(def.Salary.CompareDataColors) != 3 || def.FinancialAsset.FundColor != "#1BAF7A" || def.Qualification.RankDColor != "#F0B100" {
 		t.Errorf("default = %+v", def)
 	}
 
@@ -19,11 +19,13 @@ func TestSetting(t *testing.T) {
 	}
 
 	partial := repository.SettingItem{
-		Salary:        &repository.SalarySetting{TransitionItemCount: ptr(9)},
-		Qualification: &repository.QualificationSetting{RankAColor: ptr("#000000")},
+		Salary:         &repository.SalarySetting{TransitionItemCount: ptr(9)},
+		FinancialAsset: &repository.FinancialAssetSetting{EtfColor: ptr("#111111")},
+		Qualification:  &repository.QualificationSetting{RankAColor: ptr("#000000")},
 	}
 	got := Setting(&partial)
 	if got.Salary.TransitionItemCount != 9 || got.Salary.FinancialYearStartMonth != 4 ||
+		got.FinancialAsset.EtfColor != "#111111" || got.FinancialAsset.StockColor != "#2A78D6" ||
 		got.Qualification.RankAColor != "#000000" || got.Qualification.RankBColor != "#18CB56" ||
 		!reflect.DeepEqual(got.Salary.CompareDataColors, def.Salary.CompareDataColors) {
 		t.Errorf("partial = %+v", got)
