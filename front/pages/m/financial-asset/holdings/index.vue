@@ -44,6 +44,7 @@
         :valuation="totals.valuation"
         :cost="totals.cost"
         :last-month-valuation="lastMonthValuation"
+        stacked
         class="w-full ml-2"
       />
     </div>

@@ -33,7 +33,7 @@
             :valuation="asset.valuationAmount"
             :cost="asset.costAmount"
             hide-last-month
-            class="justify-center text-center"
+            class="flex-col"
           />
           <p v-else-if="financialAssetStore.transitions">No holdings yet.</p>
         </div>

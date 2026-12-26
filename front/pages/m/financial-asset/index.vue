@@ -28,6 +28,7 @@
           :valuation="current.valuationAmount"
           :cost="current.costAmount"
           :last-month-valuation="transitions.at(-2)?.valuationAmount"
+          stacked
           class="w-full ml-2"
         />
       </div>
