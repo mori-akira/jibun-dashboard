@@ -1,0 +1,296 @@
+package financialasset
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"net/http"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/mori-akira/jibun-dashboard/api/internal/openapi"
+	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
+	"github.com/mori-akira/jibun-dashboard/api/internal/testutil"
+)
+
+const base = "/api/v1/financial-assets"
+
+// fakeStore keeps the items by user and sort key, like the tables.
+type fakeStore struct {
+	snapshots  map[[2]string]repository.FinancialAssetSnapshotItem
+	securities map[[2]string]repository.FinancialAssetSecurityItem
+	prices     map[[2]string]repository.FinancialAssetPriceItem
+}
+
+func ofUser[T any](m map[[2]string]T, user string) []T {
+	var out []T
+	for _, k := range slices.SortedFunc(maps.Keys(m), func(a, b [2]string) int { return strings.Compare(a[1], b[1]) }) {
+		if k[0] == user {
+			out = append(out, m[k])
+		}
+	}
+	return out
+}
+
+func (f *fakeStore) FindSnapshots(_ context.Context, u string) ([]repository.FinancialAssetSnapshotItem, error) {
+	return ofUser(f.snapshots, u), nil
+}
+func (f *fakeStore) FindSecurities(_ context.Context, u string) ([]repository.FinancialAssetSecurityItem, error) {
+	return ofUser(f.securities, u), nil
+}
+func (f *fakeStore) FindPrices(_ context.Context, u string) ([]repository.FinancialAssetPriceItem, error) {
+	return ofUser(f.prices, u), nil
+}
+func (f *fakeStore) GetSecurity(_ context.Context, u, id string) (*repository.FinancialAssetSecurityItem, error) {
+	if s, ok := f.securities[[2]string{u, id}]; ok {
+		return &s, nil
+	}
+	return nil, nil
+}
+func (f *fakeStore) SetSecurityAssetType(_ context.Context, u, id, assetType, updatedAt string) error {
+	s := f.securities[[2]string{u, id}]
+	s.AssetType, s.UpdatedAt = assetType, updatedAt
+	f.securities[[2]string{u, id}] = s
+	return nil
+}
+func (f *fakeStore) SaveImport(_ context.Context, in repository.FinancialAssetImport) error {
+	f.snapshots[[2]string{in.Snapshot.UserID, in.Snapshot.SnapshotKey}] = in.Snapshot
+	for _, s := range in.NewSecurities {
+		f.securities[[2]string{s.UserID, s.SecurityID}] = s
+	}
+	for _, p := range in.Prices {
+		f.prices[[2]string{p.UserID, p.PriceKey}] = p
+	}
+	f.deletePrices(in.StalePrices)
+	return nil
+}
+func (f *fakeStore) DeleteSnapshot(_ context.Context, u, key string, stale []repository.FinancialAssetPriceItem) error {
+	delete(f.snapshots, [2]string{u, key})
+	f.deletePrices(stale)
+	return nil
+}
+func (f *fakeStore) deletePrices(items []repository.FinancialAssetPriceItem) {
+	for _, p := range items {
+		delete(f.prices, [2]string{p.UserID, p.PriceKey})
+	}
+}
+
+type env struct {
+	*testing.T
+	store  *fakeStore
+	server http.Handler
+	now    time.Time
+}
+
+// newEnv starts at 2026-03-15 08:00 JST, when the date in UTC is still 03-14.
+func newEnv(t *testing.T) *env {
+	e := &env{T: t, now: time.Date(2026, 3, 14, 23, 0, 0, 0, time.UTC), store: &fakeStore{
+		snapshots:  map[[2]string]repository.FinancialAssetSnapshotItem{},
+		securities: map[[2]string]repository.FinancialAssetSecurityItem{},
+		prices:     map[[2]string]repository.FinancialAssetPriceItem{},
+	}}
+	e.server = testutil.Server(t, func(mux *http.ServeMux) {
+		Register(mux, "/api/v1", NewHandler(Deps{Store: e.store, Now: func() time.Time { return e.now }}))
+	})
+	return e
+}
+
+func stock(code string, quantity, cost, price float64) string {
+	return fmt.Sprintf(`{"code":%q,"name":"Stock %s","assetType":"stock","depositType":"specific","quantity":%v,"unitCost":%v,"price":%v}`, code, code, quantity, cost, price)
+}
+
+func fund(name, deposit string, quantity, cost, price float64, priceDate string) string {
+	return fmt.Sprintf(`{"name":%q,"assetType":"fund","depositType":%q,"quantity":%v,"unitCost":%v,"price":%v,"priceDate":%q}`, name, deposit, quantity, cost, price, priceDate)
+}
+
+func (e *env) put(status int, path string, holdings ...string) string {
+	e.Helper()
+	rec := testutil.Do(e.server, http.MethodPut, base+"/snapshots/"+path, "user-1", `{"holdings":[`+strings.Join(holdings, ",")+`]}`)
+	testutil.AssertStatus(e.T, rec, status)
+	return rec.Body.String()
+}
+
+func get[T any](e *env, path string) []T {
+	e.Helper()
+	rec := testutil.Do(e.server, http.MethodGet, base+path, "user-1", "")
+	testutil.AssertStatus(e.T, rec, http.StatusOK)
+	var out []T
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || out == nil {
+		e.Fatalf("body %s: %v", rec.Body, err)
+	}
+	return out
+}
+
+func (e *env) holdings(query string) []openapi.FinancialAssetHolding {
+	e.Helper()
+	return get[openapi.FinancialAssetHolding](e, "/holdings"+query)
+}
+
+func (e *env) transitions(query string) string {
+	e.Helper()
+	var parts []string
+	for _, m := range get[openapi.FinancialAssetTransition](e, "/transitions"+query) {
+		parts = append(parts, fmt.Sprintf("%s:%d/%d", m.TargetMonth, m.CostAmount, m.ValuationAmount))
+	}
+	return strings.Join(parts, " ")
+}
+
+func (e *env) equal(what string, got, want any) {
+	e.Helper()
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		e.Errorf("%s = %v, want %v", what, got, want)
+	}
+}
+
+func TestHoldingsAreEmptyWithoutImports(t *testing.T) {
+	e := newEnv(t)
+	e.equal("holdings", len(e.holdings("")), 0)
+	e.equal("transitions", e.transitions(""), "")
+	e.equal("snapshots", len(get[openapi.FinancialAssetSnapshot](e, "/snapshots")), 0)
+}
+
+// Amounts round down like the brokers. A fund is quoted per 10,000 units.
+func TestAmounts(t *testing.T) {
+	e := newEnv(t)
+	e.put(200, "nomura/2026-03-15", fund("Fund", "specific", 12345, 10007, 20011, "2026-03-13"))
+	e.put(200, "sbi/2026-03-15", stock("546A", 200, 100, 1301.5), stock("2", 10, 182.7, 90))
+	h := e.holdings("")
+	e.equal("fund", []any{h[0].CostAmount, h[0].ValuationAmount, h[0].ProfitLoss, h[0].PriceUnit, h[0].PriceDate, h[0].BaseDate},
+		"[12353 24703 12350 10000 2026-03-13 2026-03-15]") // 12353.6415 and 24703.5795
+	e.equal("stock", []any{*h[1].Code, h[1].ValuationAmount, h[1].PriceDate, h[1].PriceSource}, "[546A 260300 2026-03-15 csv]")
+	e.equal("float error", h[2].CostAmount, 1827)
+}
+
+func TestSecuritiesMatchAcrossImports(t *testing.T) {
+	e := newEnv(t)
+	e.put(200, "nomura/2026-03-01",
+		fund("ｅＭＡＸＩＳ　Ｓｌｉｍ　（ＴＯＰＩＸ）", "specific", 1, 1, 1, "2026-03-01"),
+		fund("ｅＭＡＸＩＳ　Ｓｌｉｍ　（ＴＯＰＩＸ）", "nisa_growth", 1, 1, 1, "2026-03-01"), stock("1489", 1, 1, 1))
+	e.put(200, "sbi/2026-03-02", fund("eMAXIS Slim(TOPIX)", "specific", 1, 1, 1, "2026-03-02"), stock(" 1489", 1, 1, 1))
+	e.equal("securities", len(e.store.securities), 2)
+}
+
+func TestPutRejectsInconsistentImports(t *testing.T) {
+	tests := map[string]struct {
+		path     string
+		holdings []string
+		message  string
+	}{
+		"future base date":    {"sbi/2026-03-16", []string{stock("1", 1, 1, 1)}, "future"},
+		"duplicated holding":  {"sbi/2026-03-15", []string{stock("1", 1, 1, 1), stock("1", 2, 1, 1)}, "duplicated"},
+		"price after base":    {"sbi/2026-03-10", []string{fund("F", "specific", 1, 1, 1, "2026-03-11")}, "after the base date"},
+		"prices differ":       {"sbi/2026-03-10", []string{fund("F", "specific", 1, 1, 1, "2026-03-01"), fund("F", "nisa_growth", 1, 1, 2, "2026-03-01")}, "differ"},
+		"unit does not match": {"sbi/2026-03-10", []string{strings.Replace(fund("Known", "specific", 1, 1, 1, "2026-03-01"), `"fund"`, `"etf"`, 1)}, "does not match"},
+		"zero quantity":       {"sbi/2026-03-10", []string{stock("1", 0, 1, 1)}, "INVALID_REQUEST_BODY"},
+		"unknown account":     {"other/2026-03-10", nil, "account"},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			e := newEnv(t)
+			e.put(200, "nomura/2026-01-01", fund("Known", "specific", 1, 1, 1, "2026-01-01"))
+			if body := e.put(400, tt.path, tt.holdings...); !strings.Contains(body, tt.message) {
+				t.Errorf("body %s does not contain %q", body, tt.message)
+			}
+			e.equal("snapshots", len(e.store.snapshots), 1)
+		})
+	}
+}
+
+func TestPutReplacesTheSnapshotOfTheSameDate(t *testing.T) {
+	e := newEnv(t)
+	e.put(200, "sbi/2026-03-01", stock("1", 1, 1, 10), stock("2", 1, 1, 20))
+	e.now = e.now.Add(time.Hour)
+	e.put(200, "sbi/2026-03-01", stock("1", 5, 1, 11))
+	h := e.holdings("")
+	e.equal("holdings", []any{len(h), h[0].Quantity, h[0].Price}, "[1 5 11]")
+	e.equal("prices", len(e.store.prices), 1)
+	s := get[openapi.FinancialAssetSnapshot](e, "/snapshots")
+	e.equal("snapshot", []any{len(s), s[0].HoldingCount, s[0].UpdatedAt.Sub(s[0].CreatedAt)}, "[1 1 1h0m0s]")
+}
+
+func TestOfficialPriceTakesPrecedence(t *testing.T) {
+	e := newEnv(t)
+	e.put(200, "nomura/2026-03-10", fund("F", "specific", 10000, 1, 100, "2026-03-09"))
+	official := e.store.prices[[2]string{"user-1", ofUser(e.store.prices, "user-1")[0].PriceKey}]
+	official.Price, official.Source = 200, sourceMUFG
+	e.store.prices[[2]string{"user-1", official.PriceKey}] = official
+
+	e.put(200, "nomura/2026-03-10", fund("F", "specific", 10000, 1, 100, "2026-03-09"))
+	h := e.holdings("")
+	e.equal("price", []any{h[0].Price, h[0].PriceSource}, "[200 mufg]")
+
+	rec := testutil.Do(e.server, http.MethodDelete, base+"/snapshots/nomura/2026-03-10", "user-1", "")
+	testutil.AssertStatus(t, rec, http.StatusNoContent)
+	e.equal("official prices kept", len(e.store.prices), 1)
+}
+
+// Two imports in a row carry the same fund price, which must survive the deletion of either.
+func TestDeleteKeepsPricesOfOtherSnapshots(t *testing.T) {
+	e := newEnv(t)
+	f := fund("F", "specific", 10000, 1, 100, "2026-03-09")
+	e.put(200, "nomura/2026-03-10", f)
+	e.put(200, "nomura/2026-03-11", f, stock("1", 1, 1, 1))
+	del := func(status int, user string) {
+		t.Helper()
+		testutil.AssertStatus(t, testutil.Do(e.server, http.MethodDelete, base+"/snapshots/nomura/2026-03-11", user, ""), status)
+	}
+	del(404, "user-2")
+	del(204, "user-1")
+	del(404, "user-1")
+	h := e.holdings("")
+	e.equal("holdings", []any{len(h), h[0].BaseDate, h[0].ValuationAmount}, "[1 2026-03-10 100]")
+	e.equal("prices", len(e.store.prices), 1)
+}
+
+func TestTransitions(t *testing.T) {
+	e := newEnv(t)
+	e.put(200, "sbi/2025-12-10", stock("1", 10, 100, 100))
+	e.put(200, "sbi/2025-12-20", stock("1", 20, 100, 110))
+	e.put(200, "nomura/2026-01-31", fund("F", "nisa_growth", 10000, 500, 600, "2026-01-30"))
+	e.put(200, "sbi/2026-02-28")
+	// A price of the batch after the last import counts from its date on.
+	p := ofUser(e.store.prices, "user-1")
+	i := slices.IndexFunc(p, func(p repository.FinancialAssetPriceItem) bool { return p.Price == 600 })
+	fundID := p[i].SecurityID
+	next := p[i]
+	next.PriceDate, next.PriceKey, next.Price = "2026-03-13", repository.FinancialAssetPriceKey(fundID, "2026-03-13"), 700
+	e.store.prices[[2]string{"user-1", next.PriceKey}] = next
+
+	e.equal("all", e.transitions(""), "2025-12:2000/2200 2026-01:2500/2800 2026-02:500/600 2026-03:500/700")
+	e.equal("range", e.transitions("?targetMonthFrom=2026-01&targetMonthTo=2026-02"), "2026-01:2500/2800 2026-02:500/600")
+	e.equal("before and after the data", e.transitions("?targetMonthFrom=2020-01&targetMonthTo=2030-01"), e.transitions(""))
+	e.equal("reversed", e.transitions("?targetMonthFrom=2026-02&targetMonthTo=2026-01"), "")
+	e.equal("security", e.transitions("?securityId="+fundID), "2026-01:500/600 2026-02:500/600 2026-03:500/700")
+	e.equal("unknown security", e.transitions("?securityId=11111111-1111-1111-1111-111111111111"), "")
+	e.equal("holdings in the past", e.holdings("?baseDate=2025-12-15")[0].Quantity, 10)
+
+	b := get[openapi.FinancialAssetTransition](e, "/transitions?targetMonthTo=2026-01")[1].Breakdowns
+	e.equal("breakdowns", b, "[{nomura fund 500 nisa_growth 600} {sbi stock 2000 specific 2200}]")
+}
+
+func TestPutSecurity(t *testing.T) {
+	e := newEnv(t)
+	e.put(200, "nomura/2026-03-01", stock("1489", 1, 1, 1))
+	id := e.holdings("")[0].SecurityId.String()
+	put := func(status int, user, id, assetType string) {
+		t.Helper()
+		testutil.AssertStatus(t, testutil.Do(e.server, http.MethodPut, base+"/securities/"+id, user, `{"assetType":"`+assetType+`"}`), status)
+	}
+	put(200, "user-1", id, "etf")
+	put(400, "user-1", id, "fund")
+	put(404, "user-2", id, "etf")
+	// The next import says "stock" again and must not undo the correction.
+	e.put(200, "nomura/2026-03-02", stock("1489", 2, 1, 1))
+	h := e.holdings("")
+	e.equal("holding", []any{h[0].AssetType, h[0].Quantity}, "[etf 2]")
+}
+
+func TestUsersAreSeparated(t *testing.T) {
+	e := newEnv(t)
+	e.put(200, "sbi/2026-03-01", stock("1", 1, 1, 1))
+	testutil.AssertJSON(t, testutil.Do(e.server, http.MethodGet, base+"/holdings", "user-2", ""), 200, `[]`)
+	testutil.AssertStatus(t, testutil.Do(e.server, http.MethodGet, base+"/holdings", "", ""), 401)
+}

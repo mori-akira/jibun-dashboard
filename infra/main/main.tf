@@ -479,6 +479,28 @@ module "api_cardbook" {
   ]
 }
 
+# 価格更新タスク (price-tasks) は、financial-asset-price-update バッチと一緒に追加する
+module "api_financialasset" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "financialasset"
+
+  dynamodb_actions = [
+    "dynamodb:GetItem",
+    "dynamodb:Query",
+    "dynamodb:PutItem",
+    "dynamodb:UpdateItem",
+    "dynamodb:DeleteItem",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["financial_asset_snapshots"].table_arn,
+    module.dynamodb["financial_asset_securities"].table_arn,
+    module.dynamodb["financial_asset_prices"].table_arn,
+  ]
+}
+
 module "apigateway" {
   source               = "./modules/apigateway"
   region               = var.region
@@ -592,6 +614,19 @@ module "apigateway" {
         "DELETE /api/v1/cardbook-quiz-histories/{quizHistoryId}",
         "GET /api/v1/cardbook-check-results",
         "PUT /api/v1/cardbook-check-results/{checkResultId}/status",
+      ]
+      authorization = "JWT"
+    }
+    financialasset = {
+      function_name = module.api_financialasset.function_name
+      invoke_arn    = module.api_financialasset.invoke_arn
+      route_keys = [
+        "GET /api/v1/financial-assets/holdings",
+        "GET /api/v1/financial-assets/transitions",
+        "GET /api/v1/financial-assets/snapshots",
+        "PUT /api/v1/financial-assets/snapshots/{account}/{baseDate}",
+        "DELETE /api/v1/financial-assets/snapshots/{account}/{baseDate}",
+        "PUT /api/v1/financial-assets/securities/{securityId}",
       ]
       authorization = "JWT"
     }

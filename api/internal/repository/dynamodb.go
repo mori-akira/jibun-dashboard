@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -27,6 +28,7 @@ type DynamoDB interface {
 	PutItem(ctx context.Context, in *dynamodb.PutItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.PutItemOutput, error)
 	DeleteItem(ctx context.Context, in *dynamodb.DeleteItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.DeleteItemOutput, error)
 	UpdateItem(ctx context.Context, in *dynamodb.UpdateItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.UpdateItemOutput, error)
+	TransactWriteItems(ctx context.Context, in *dynamodb.TransactWriteItemsInput, opts ...func(*dynamodb.Options)) (*dynamodb.TransactWriteItemsOutput, error)
 }
 
 // NewDynamoDBClient creates a client from the shared AWS configuration.
@@ -122,24 +124,37 @@ func deleteItem(ctx context.Context, db DynamoDB, table string, key map[string]a
 // setAttribute sets one string attribute of an existing item, keeping its other attributes.
 // It does nothing when the item does not exist.
 func setAttribute(ctx context.Context, db DynamoDB, table string, key map[string]any, attr, value string) error {
+	return setAttributes(ctx, db, table, key, map[string]string{attr: value})
+}
+
+// setAttributes is setAttribute for several attributes.
+func setAttributes(ctx context.Context, db DynamoDB, table string, key map[string]any, attrs map[string]string) error {
 	k, err := attributevalue.MarshalMap(key)
 	if err != nil {
 		return fmt.Errorf("encode key: %w", err)
 	}
-	names := map[string]string{"#attr": attr}
+	names := map[string]string{}
+	values := map[string]types.AttributeValue{}
+	set := make([]string, 0, len(attrs))
+	for name, value := range attrs {
+		names["#attr_"+name] = name
+		values[":"+name] = &types.AttributeValueMemberS{Value: value}
+		set = append(set, "#attr_"+name+" = :"+name)
+	}
 	condition := make([]string, 0, len(key))
 	for name := range key {
 		names["#key_"+name] = name
 		condition = append(condition, "attribute_exists(#key_"+name+")")
 	}
+	sort.Strings(set)
 	sort.Strings(condition)
 	_, err = db.UpdateItem(ctx, &dynamodb.UpdateItemInput{
 		TableName:                 aws.String(table),
 		Key:                       k,
-		UpdateExpression:          aws.String("SET #attr = :value"),
+		UpdateExpression:          aws.String("SET " + strings.Join(set, ", ")),
 		ConditionExpression:       aws.String(strings.Join(condition, " AND ")),
 		ExpressionAttributeNames:  names,
-		ExpressionAttributeValues: map[string]types.AttributeValue{":value": &types.AttributeValueMemberS{Value: value}},
+		ExpressionAttributeValues: values,
 	})
 	var missing *types.ConditionalCheckFailedException
 	if errors.As(err, &missing) {
@@ -172,6 +187,37 @@ func putItemIfAbsent(ctx context.Context, db DynamoDB, table, attr string, item 
 		return false, fmt.Errorf("put %s: %w", table, err)
 	}
 	return true, nil
+}
+
+// maxTransactItems is the most writes that DynamoDB accepts in one transaction.
+const maxTransactItems = 100
+
+// transactWrite applies the writes in order, atomically when they fit in one transaction.
+// Beyond that it runs several transactions and stops at the first failure, so order the writes
+// such that the ones already applied do no harm on their own.
+func transactWrite(ctx context.Context, db DynamoDB, writes []types.TransactWriteItem) error {
+	for chunk := range slices.Chunk(writes, maxTransactItems) {
+		if _, err := db.TransactWriteItems(ctx, &dynamodb.TransactWriteItemsInput{TransactItems: chunk}); err != nil {
+			return fmt.Errorf("transact write: %w", err)
+		}
+	}
+	return nil
+}
+
+func transactPut(table string, item any) (types.TransactWriteItem, error) {
+	av, err := attributevalue.MarshalMap(item)
+	if err != nil {
+		return types.TransactWriteItem{}, fmt.Errorf("encode %s: %w", table, err)
+	}
+	return types.TransactWriteItem{Put: &types.Put{TableName: aws.String(table), Item: av}}, nil
+}
+
+func transactDelete(table string, key map[string]any) (types.TransactWriteItem, error) {
+	k, err := attributevalue.MarshalMap(key)
+	if err != nil {
+		return types.TransactWriteItem{}, fmt.Errorf("encode key: %w", err)
+	}
+	return types.TransactWriteItem{Delete: &types.Delete{TableName: aws.String(table), Key: k}}, nil
 }
 
 // byPartitionKey builds a query for every item that has the given partition key value.

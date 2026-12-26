@@ -15,6 +15,7 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/auth"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/cardbook"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/file"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/financialasset"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/qualification"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/resource"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/salary"
@@ -30,6 +31,7 @@ func main() {
 	h := app.Handler(deps, auth.UnverifiedBearer,
 		cardbook.Mount,
 		file.Mount,
+		financialasset.Mount,
 		qualification.Mount,
 		resource.Mount,
 		salary.Mount,

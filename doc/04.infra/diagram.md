@@ -61,6 +61,7 @@ flowchart LR
   ARS --> DDBQ
   ARS --> DDBV
   ARS --> DDBCB
+  ARS --> DDBFA
   ARS --> S3_UP
 
   %% 給与OCRバッチフロー
