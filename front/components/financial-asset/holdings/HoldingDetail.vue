@@ -5,39 +5,42 @@
       :item-defs="itemDefs"
       wrapper-class="flex flex-col items-center"
       label-class="bg-gray-800 text-white w-1/3 font-cursive"
-      item-class="bg-gray-200 w-2/3"
+      item-class="bg-gray-200 w-2/3 !whitespace-normal"
     />
 
-    <table v-if="security.details.length > 1" class="w-full mt-4">
-      <thead>
-        <tr class="font-cursive h-8 bg-gray-800 text-white">
-          <th class="px-2">Account</th>
-          <th class="px-2 border-l border-white">Deposit</th>
-          <th class="px-2 border-l border-white">Quantity</th>
-          <th class="px-2 border-l border-white">Unit Cost</th>
-          <th class="px-2 border-l border-white">Valuation</th>
-          <th class="px-2 border-l border-white">Profit / Loss</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="d in security.details"
-          :key="`${d.account}-${d.depositType}`"
-          class="h-12 border-b border-[#333]"
-        >
-          <td class="px-2 text-center">{{ accountLabels[d.account] }}</td>
-          <td class="px-2 text-center">
-            {{ depositTypeLabels[d.depositType] }}
-          </td>
-          <td class="px-2 text-right">{{ d.quantity.toLocaleString() }}</td>
-          <td class="px-2 text-right">{{ d.unitCost.toLocaleString() }}</td>
-          <td class="px-2 text-right">{{ formatYen(d.valuationAmount) }}</td>
-          <td :class="['px-2 text-right', getProfitClass(d.profitLoss)]">
-            {{ formatSignedYen(d.profitLoss) }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <!-- 幅の狭い画面では、内訳の表だけを横にスクロールする -->
+    <div v-if="security.details.length > 1" class="mt-4 overflow-x-auto">
+      <table class="w-full whitespace-nowrap max-md:text-sm">
+        <thead>
+          <tr class="font-cursive h-8 bg-gray-800 text-white">
+            <th class="px-2">Account</th>
+            <th class="px-2 border-l border-white">Deposit</th>
+            <th class="px-2 border-l border-white">Quantity</th>
+            <th class="px-2 border-l border-white">Unit Cost</th>
+            <th class="px-2 border-l border-white">Valuation</th>
+            <th class="px-2 border-l border-white">Profit / Loss</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="d in security.details"
+            :key="`${d.account}-${d.depositType}`"
+            class="h-12 border-b border-[#333]"
+          >
+            <td class="px-2 text-center">{{ accountLabels[d.account] }}</td>
+            <td class="px-2 text-center">
+              {{ depositTypeLabels[d.depositType] }}
+            </td>
+            <td class="px-2 text-right">{{ d.quantity.toLocaleString() }}</td>
+            <td class="px-2 text-right">{{ d.unitCost.toLocaleString() }}</td>
+            <td class="px-2 text-right">{{ formatYen(d.valuationAmount) }}</td>
+            <td :class="['px-2 text-right', getProfitClass(d.profitLoss)]">
+              {{ formatSignedYen(d.profitLoss) }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </template>
 
@@ -93,12 +96,7 @@ const item = computed(() => {
 });
 
 const itemDefs: ItemDef[] = [
-  {
-    field: "name",
-    label: "Code / Name",
-    skipIfNull: true,
-    itemClass: "!whitespace-normal",
-  },
+  { field: "name", label: "Code / Name", skipIfNull: true },
   { field: "assetType", label: "Type", skipIfNull: true },
   {
     field: "account",

@@ -10,10 +10,32 @@
         </h3>
         <div class="h-36 flex items-center">
           <AnnualComparer
-            :selector="(salary: Salary) => salary.overview.grossIncome + salary.overview.bonus"
+            :selector="
+              (salary: Salary) =>
+                salary.overview.grossIncome + salary.overview.bonus
+            "
             :value-format="(value: number) => `￥${value.toLocaleString()}`"
             wrapper-class="w-full"
           />
+        </div>
+      </Panel>
+    </div>
+
+    <div class="flex-1 w-full mt-4">
+      <Panel wrapper-class="w-full ml-2">
+        <h3>
+          <Icon name="tabler:chart-pie" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Financial Asset</span>
+        </h3>
+        <div class="h-36 flex justify-center items-center">
+          <SummaryFigures
+            v-if="asset"
+            :valuation="asset.valuationAmount"
+            :cost="asset.costAmount"
+            hide-last-month
+            class="justify-center text-center"
+          />
+          <p v-else-if="financialAssetStore.transitions">No holdings yet.</p>
         </div>
       </Panel>
     </div>
@@ -52,22 +74,6 @@
         </div>
       </Panel>
     </div>
-
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
-        <h3>
-          <Icon name="tabler:link" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Shared Links</span>
-        </h3>
-        <div class="h-36 flex items-center">
-          <StatusSummary
-            :shared-links="sharedLinkStore.sharedLinks ?? []"
-            wrapper-class="w-full"
-            :on-navigate="() => navigateTo('/profile/shared-links')"
-          />
-        </div>
-      </Panel>
-    </div>
   </div>
 </template>
 
@@ -75,15 +81,15 @@
 import type { Salary } from "~/generated/api/client";
 import { useCommonStore } from "~/stores/common";
 import { useSalaryStore } from "~/stores/salary";
+import { useFinancialAssetStore } from "~/stores/financialAsset";
 import { useQualificationStore } from "~/stores/qualification";
 import { useVocabularyStore } from "~/stores/vocabulary";
-import { useSharedLinkStore } from "~/stores/sharedLink";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
 import AnnualComparer from "~/components/salary/AnnualComparer.vue";
+import SummaryFigures from "~/components/financial-asset/SummaryFigures.vue";
 import RankSummary from "~/components/qualification/RankSummary.vue";
 import TagCountSummary from "~/components/vocabulary/TagCountSummary.vue";
-import StatusSummary from "~/components/shared-link/StatusSummary.vue";
 import { withErrorHandling } from "~/utils/api-call";
 
 definePageMeta({
@@ -92,17 +98,20 @@ definePageMeta({
 
 const commonStore = useCommonStore();
 const salaryStore = useSalaryStore();
+const financialAssetStore = useFinancialAssetStore();
 const qualificationStore = useQualificationStore();
 const vocabularyStore = useVocabularyStore();
-const sharedLinkStore = useSharedLinkStore();
+
+// 最後の月は当月で、現時点の値が入っている
+const asset = computed(() => financialAssetStore.transitions?.at(-1));
 
 onMounted(async () => {
   await withErrorHandling(async () => {
     await Promise.all([
       qualificationStore.fetchQualification(),
       salaryStore.fetchSalary(),
+      financialAssetStore.fetchTransitions(),
       vocabularyStore.fetchVocabularies(),
-      sharedLinkStore.fetchSharedLinks(),
     ]);
   }, commonStore);
 });

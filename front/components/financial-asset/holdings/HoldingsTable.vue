@@ -1,12 +1,17 @@
 <template>
   <DataTable
     :rows="rows"
-    :column-defs="columnDefs"
+    :column-defs="compact ? compactColumnDefs : columnDefs"
     :init-sort-state="{ column: 'valuation', direction: 'desc' }"
     row-clickable
-    table-class="min-w-[60rem]"
-    header-class="font-cursive h-8 bg-gray-800 text-white"
-    body-class="h-12"
+    :table-class="compact ? undefined : 'min-w-[60rem]'"
+    :header-class="
+      [
+        'font-cursive h-8 bg-gray-800 text-white',
+        compact ? '!px-1 text-[0.8rem]' : '',
+      ].join(' ')
+    "
+    :body-class="compact ? 'h-12 text-[0.8rem]' : 'h-12'"
     @click:row="(row) => emit('click:row', row.securityId)"
   >
     <template #cell-price="{ row }">
@@ -45,6 +50,8 @@ import type { SecurityHolding } from "~/utils/financialAsset";
 
 const props = defineProps<{
   securities: SecurityHolding[];
+  /** 幅の狭い画面用に、銘柄名・評価額・損益だけを表示する */
+  compact?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -105,4 +112,13 @@ const columnDefs: ColumnDef<Row>[] = [
     bodyClassFunction: (_, row) => getProfitClass(row.profitLoss),
   },
 ];
+
+const compactColumnDefs = columnDefs
+  .filter(({ field }) =>
+    ["name", "valuation", "profitLoss"].includes(field ?? ""),
+  )
+  .map((def) => ({
+    ...def,
+    headerClass: def.field === "name" ? undefined : "w-24",
+  }));
 </script>
