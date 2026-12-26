@@ -36,11 +36,17 @@ test("test setting function", async ({ page }) => {
   expect(saved.qualification).toEqual(loaded.qualification);
 
   await expect(page.getByText("Process completed successfully")).toBeVisible();
-  await page.getByRole("button", { name: "OK", exact: true }).click();
+  // the top page also gets the setting: wait for that response, or it would be taken for the reload below
+  // and its body dropped when the page moves on. "networkidle" does not wait here, as the page is not reloaded
+  await Promise.all([
+    page.waitForResponse(
+      (res) =>
+        res.request().method() === "GET" &&
+        new URL(res.url()).pathname.endsWith("/api/v1/settings")
+    ),
+    page.getByRole("button", { name: "OK", exact: true }).click(),
+  ]);
   await page.waitForURL((url) => url.pathname === "/");
-  // the top page also gets the setting: let it finish, or its response would be taken for the reload below
-  // and its body dropped when the page moves on
-  await page.waitForLoadState("networkidle");
 
   // the saved setting is returned as it was
   const [reloadRes] = await Promise.all([
