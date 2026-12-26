@@ -79,7 +79,7 @@ describe("calcAmount", () => {
 });
 
 describe("filterHoldings", () => {
-  const none = { accounts: [], assetTypes: [], depositTypes: [] };
+  const none = { keyword: "", accounts: [], assetTypes: [], depositTypes: [] };
 
   it("選択のない項目では絞り込まない", () => {
     expect(filterHoldings(holdings, none)).toHaveLength(3);
@@ -91,11 +91,27 @@ describe("filterHoldings", () => {
     ).toHaveLength(3);
     expect(
       filterHoldings(holdings, {
+        ...none,
         accounts: ["nomura"],
         assetTypes: ["fund"],
         depositTypes: ["nisa_growth"],
       }),
     ).toEqual([holdings[2]]);
+  });
+
+  it("コードか銘柄名の一部で絞り込み、全角・半角と大文字・小文字を区別しない", () => {
+    const targets = [
+      holding({ code: "546A", name: "銘柄A" }),
+      holding({ code: undefined, name: "ｅＭＡＸＩＳ Slim 国内株式" }),
+    ];
+    const search = (keyword: string) =>
+      filterHoldings(targets, { ...none, keyword }).map((h) => h.name);
+    expect(search("46a")).toEqual([targets[0]!.name]);
+    expect(search("５４６")).toEqual([targets[0]!.name]);
+    expect(search(" emaxis slim ")).toEqual([targets[1]!.name]);
+    expect(search("国内")).toEqual([targets[1]!.name]);
+    expect(search("%")).toEqual([]);
+    expect(search(" ")).toHaveLength(2);
   });
 });
 

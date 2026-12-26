@@ -21,7 +21,7 @@ export const assetTypeLabels: Record<FinancialAssetType, string> = {
 export const depositTypeLabels: Record<FinancialAssetDepositType, string> = {
   specific: "Specific",
   nisa_growth: "NISA (Growth)",
-  nisa_tsumitate: "NISA (Tsumitate)",
+  nisa_tsumitate: "NISA (Regular)",
 };
 
 export const formatYen = (value: number) => `￥${value.toLocaleString()}`;
@@ -55,20 +55,27 @@ export function calcAmount(
 }
 
 export type HoldingCondition = {
+  /** コードか銘柄名の一部 */
+  keyword: string;
   accounts: string[];
   assetTypes: string[];
   depositTypes: string[];
 };
 
-/** 条件に合う保有を返す。選択のない項目では絞り込まない。 */
+// 全角と半角、大文字と小文字を区別しない
+const normalize = (text: string) => text.normalize("NFKC").toLowerCase();
+
+/** 条件に合う保有を返す。入力や選択のない項目では絞り込まない。 */
 export function filterHoldings(
   holdings: FinancialAssetHolding[],
-  { accounts, assetTypes, depositTypes }: HoldingCondition,
+  { keyword, accounts, assetTypes, depositTypes }: HoldingCondition,
 ): FinancialAssetHolding[] {
   const matches = (selected: string[], value: string) =>
     selected.length === 0 || selected.includes(value);
+  const word = normalize(keyword.trim());
   return holdings.filter(
     (h) =>
+      [h.code ?? "", h.name].some((e) => normalize(e).includes(word)) &&
       matches(accounts, h.account) &&
       matches(assetTypes, h.assetType) &&
       matches(depositTypes, h.depositType),

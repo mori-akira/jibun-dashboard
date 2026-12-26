@@ -92,6 +92,7 @@
       <DataTable
         :rows="historyRows"
         :column-defs="historyColumnDefs"
+        :init-sort-state="{ column: 'importedAt', direction: 'desc' }"
         :is-loading="isLoading"
         :page-size="paginationPageSize"
         wrapper-class="mt-4"
@@ -315,6 +316,7 @@ const historyColumnDefs: ColumnDef<HistoryRow>[] = [
   {
     field: "holdingCount",
     header: "Holdings",
+    sortable: true,
     bodyClass: "text-center",
   },
   {
