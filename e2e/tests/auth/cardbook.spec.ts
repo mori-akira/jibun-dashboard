@@ -140,7 +140,7 @@ test("test cardbook function", async ({ page }) => {
   await page.waitForLoadState("networkidle");
 
   // select all via header checkbox
-  await page.locator(".iconify.i-tabler\\:square-dashed").first().click();
+  await page.locator(".iconify.i-tabler\\:square").first().click();
   await page.getByRole("button", { name: "Delete All" }).click();
   await expect(
     page.getByText("Confirm deletion of all checked cards?")

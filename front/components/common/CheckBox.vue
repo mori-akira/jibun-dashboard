@@ -2,7 +2,7 @@
   <div :class="['cursor-pointer', wrapperClass]" @click="onClick">
     <Icon
       v-if="props.status === 'off'"
-      name="tabler:square-dashed"
+      name="tabler:square"
       :class="['adjust-icon-4', iconClass]"
     />
     <Icon
