@@ -41,6 +41,7 @@ assets/css/     # Global CSS (Tailwind entry point)
 components/
   app/          # Desktop header / navigation
   common/       # Shared UI components (Button, Dialog, DataTable, etc.)
+  financial-asset/ # Financial asset feature components
   mobile/       # Mobile-specific header / navigation
   qualification/# Qualification feature components
   salary/       # Salary feature components

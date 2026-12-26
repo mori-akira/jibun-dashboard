@@ -1,0 +1,16 @@
+[
+  {
+    "account": "sbi",
+    "baseDate": "2025-01-10",
+    "holdingCount": 1,
+    "createdAt": "2025-01-10T09:00:00.000Z",
+    "updatedAt": "2025-01-10T09:00:00.000Z"
+  },
+  {
+    "account": "nomura",
+    "baseDate": "2025-01-08",
+    "holdingCount": 1,
+    "createdAt": "2025-01-08T09:00:00.000Z",
+    "updatedAt": "2025-01-08T09:00:00.000Z"
+  }
+]

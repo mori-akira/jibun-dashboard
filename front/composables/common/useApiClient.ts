@@ -2,6 +2,7 @@ import { Configuration } from "~/generated/api/client/configuration";
 import {
   CardbookApi,
   FileApi,
+  FinancialAssetApi,
   QualificationApi,
   SalaryApi,
   SettingApi,
@@ -27,6 +28,8 @@ export const useApiClient = () => {
 
   const getCardbookApi = () => new CardbookApi(getConfiguration());
   const getFileApi = () => new FileApi(getConfiguration());
+  const getFinancialAssetApi = () =>
+    new FinancialAssetApi(getConfiguration());
   const getQualificationApi = () => new QualificationApi(getConfiguration());
   const getSalaryApi = () => new SalaryApi(getConfiguration());
   const getSettingApi = () => new SettingApi(getConfiguration());
@@ -39,6 +42,7 @@ export const useApiClient = () => {
     getConfiguration,
     getCardbookApi,
     getFileApi,
+    getFinancialAssetApi,
     getQualificationApi,
     getSalaryApi,
     getSettingApi,
