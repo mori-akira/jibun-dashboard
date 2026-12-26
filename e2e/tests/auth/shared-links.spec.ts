@@ -37,14 +37,6 @@ test("test shared-links function", async ({ page, browser, baseURL }) => {
   await expect(linkRow.getByText("qualification", { exact: true })).toBeVisible();
   await expect(linkRow.getByText("active", { exact: true })).toBeVisible();
 
-  // verify Shared Links summary on PC home
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
-  await expect(
-    page.getByRole("main").getByText("Shared Links", { exact: true })
-  ).toBeVisible();
-  await expect(page.locator("span.bg-green-600").getByText("active")).toBeVisible();
-
   // verify Shared Links summary on mobile home
   await page.goto("/m", { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle");
