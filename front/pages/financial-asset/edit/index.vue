@@ -96,7 +96,7 @@
         :rows="historyRows"
         :column-defs="historyColumnDefs"
         :is-loading="isLoading"
-        :page-size="10"
+        :page-size="paginationPageSize"
         wrapper-class="mt-4"
         header-class="font-cursive h-8 bg-gray-800 text-white"
         body-class="h-12"
@@ -279,6 +279,10 @@ const historyRows = computed<HistoryRow[]>(() =>
     accountLabel: accountLabels[s.account],
     importedAt: formatToJST(s.updatedAt) ?? "",
   })),
+);
+
+const paginationPageSize = computed(() =>
+  historyRows.value.length > 100 ? [100, 300, 500] : undefined,
 );
 
 const onDelete = async ({ account, baseDate: date }: HistoryRow) => {
