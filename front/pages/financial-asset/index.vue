@@ -19,7 +19,7 @@
           size="small"
           button-class="w-32"
           wrapper-class="ml-2"
-          @click:button="() => navigateTo('/financial-asset/edit')"
+          @click:button="() => navigateTo('/financial-asset/import')"
         >
           <Icon name="tabler:file-import" class="text-base translate-y-0.5" />
           <span class="font-cursive ml-2">Import</span>
@@ -31,7 +31,7 @@
       <p class="p-8 text-center">
         No holdings yet.
         <AnchorLink
-          link="/financial-asset/edit"
+          link="/financial-asset/import"
           text="Import a CSV"
           target="_self"
         />

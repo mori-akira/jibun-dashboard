@@ -16,7 +16,7 @@
           type="navigation"
           size="small"
           button-class="w-32"
-          @click:button="() => navigateTo('/financial-asset/edit')"
+          @click:button="() => navigateTo('/financial-asset/import')"
         >
           <Icon name="tabler:file-import" class="text-base translate-y-0.5" />
           <span class="font-cursive ml-2">Import</span>

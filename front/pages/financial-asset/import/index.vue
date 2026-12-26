@@ -135,7 +135,7 @@ import Dialog from "~/components/common/Dialog.vue";
 import FileUploader from "~/components/common/FileUploader.vue";
 import MessageBox from "~/components/common/MessageBox.vue";
 import Panel from "~/components/common/Panel.vue";
-import ImportPreview from "~/components/financial-asset/edit/ImportPreview.vue";
+import ImportPreview from "~/components/financial-asset/import/ImportPreview.vue";
 import {
   useConfirmDialog,
   useInfoDialog,
