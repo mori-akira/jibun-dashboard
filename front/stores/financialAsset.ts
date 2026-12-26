@@ -10,9 +10,11 @@ import type {
   FinancialAssetType,
 } from "~/generated/api/client/api";
 import { useApiClient } from "~/composables/common/useApiClient";
+import { getLastMonthEnd, getTodayJST } from "~/utils/date";
 
 export const useFinancialAssetStore = defineStore("financialAsset", () => {
   const holdings = ref<FinancialAssetHolding[] | null>(null);
+  const lastMonthHoldings = ref<FinancialAssetHolding[] | null>(null);
   const transitions = ref<FinancialAssetTransition[] | null>(null);
   const snapshots = ref<FinancialAssetSnapshot[] | null>(null);
   const { getFinancialAssetApi } = useApiClient();
@@ -20,6 +22,14 @@ export const useFinancialAssetStore = defineStore("financialAsset", () => {
   async function fetchHoldings() {
     const res = await getFinancialAssetApi().getFinancialAssetHoldings();
     holdings.value = res.data;
+  }
+
+  /** 先月末の時点の保有と評価額を取得する。 */
+  async function fetchLastMonthHoldings() {
+    const res = await getFinancialAssetApi().getFinancialAssetHoldings(
+      getLastMonthEnd(getTodayJST()),
+    );
+    lastMonthHoldings.value = res.data;
   }
 
   async function fetchTransitions() {
@@ -75,9 +85,11 @@ export const useFinancialAssetStore = defineStore("financialAsset", () => {
 
   return {
     holdings,
+    lastMonthHoldings,
     transitions,
     snapshots,
     fetchHoldings,
+    fetchLastMonthHoldings,
     fetchTransitions,
     putSecurity,
     postPriceTask,

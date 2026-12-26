@@ -48,6 +48,12 @@ export function getTodayJST(): string {
   return localeString.split(" ")[0] ?? "";
 }
 
+/** 日付（yyyy-MM-dd）の前の月の末日を返す。 */
+export function getLastMonthEnd(date: string): string {
+  const [year, month] = date.split("-").map(Number) as [number, number];
+  return new Date(Date.UTC(year, month - 1, 0)).toISOString().slice(0, 10);
+}
+
 export function getCurrentMonthFirstDateString(
   timeZone = "Asia/Tokyo",
 ): string {

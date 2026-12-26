@@ -55,12 +55,12 @@
         <span class="font-cursive font-bold ml-2">Summary</span>
       </h3>
       <dl class="flex flex-wrap gap-x-16 gap-y-4 mt-4 px-4">
-        <div class="flex items-baseline gap-4">
-          <dt class="font-cursive">Valuation</dt>
-          <dd class="text-2xl font-bold">{{ formatYen(totals.valuation) }}</dd>
+        <div>
+          <dt class="font-cursive text-sm">Valuation</dt>
+          <dd class="text-4xl font-bold">{{ formatYen(totals.valuation) }}</dd>
         </div>
-        <div class="flex items-baseline gap-4">
-          <dt class="font-cursive">Profit / Loss</dt>
+        <div>
+          <dt class="font-cursive text-sm">Profit / Loss</dt>
           <dd
             :class="['text-2xl font-bold', getProfitClass(totals.profitLoss)]"
           >
@@ -69,6 +69,22 @@
               >({{ formatRate(totals.profitRate, true) }})</span
             >
           </dd>
+        </div>
+        <div>
+          <dt class="font-cursive text-sm">vs. Last Month-End</dt>
+          <dd
+            v-if="monthlyChange"
+            :class="[
+              'text-2xl font-bold',
+              getProfitClass(monthlyChange.amount),
+            ]"
+          >
+            {{ formatSignedYen(monthlyChange.amount) }}
+            <span class="text-base"
+              >({{ formatRate(monthlyChange.rate, true) }})</span
+            >
+          </dd>
+          <dd v-else class="text-2xl font-bold">-</dd>
         </div>
       </dl>
     </Panel>
@@ -175,6 +191,7 @@ import {
   formatRate,
   formatSignedYen,
   formatYen,
+  getChange,
   getLastImportedAt,
   getProfitClass,
   groupBySecurity,
@@ -199,7 +216,11 @@ const fetchWithLoading = async (fetch: () => Promise<void>) => {
     }
   });
 };
-const fetchHoldings = () => fetchWithLoading(financialAssetStore.fetchHoldings);
+const fetchHoldings = () =>
+  Promise.all([
+    fetchWithLoading(financialAssetStore.fetchHoldings),
+    fetchWithLoading(financialAssetStore.fetchLastMonthHoldings),
+  ]);
 onMounted(async () => {
   await Promise.all([
     fetchHoldings(),
@@ -237,6 +258,17 @@ const filtered = computed(() =>
 );
 const totals = computed(() => sumHoldings(filtered.value));
 const securities = computed(() => groupBySecurity(filtered.value));
+const monthlyChange = computed(() => {
+  const lastMonth = financialAssetStore.lastMonthHoldings;
+  // 先月末までに取込がなければ、比べる対象がない
+  if (!lastMonth?.length) {
+    return undefined;
+  }
+  return getChange(
+    totals.value.valuation,
+    sumHoldings(filterHoldings(lastMonth, condition.value)).valuation,
+  );
+});
 
 // ── Last import ──────────────────────────────────────────────────────────────
 

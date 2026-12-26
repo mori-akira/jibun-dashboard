@@ -241,11 +241,14 @@ export function getMonthlyChange(
   if (!previous || !current) {
     return undefined;
   }
-  const amount = current.valuationAmount - previous.valuationAmount;
-  return {
-    amount,
-    rate: previous.valuationAmount
-      ? amount / previous.valuationAmount
-      : undefined,
-  };
+  return getChange(current.valuationAmount, previous.valuationAmount);
+}
+
+/** 前の値からの差と割合を返す。前の値が0なら、割合は undefined */
+export function getChange(
+  current: number,
+  previous: number,
+): { amount: number; rate?: number } {
+  const amount = current - previous;
+  return { amount, rate: previous ? amount / previous : undefined };
 }
