@@ -1,43 +1,295 @@
 [
   {
-    "targetMonth": "2024-12",
-    "costAmount": 350000,
-    "valuationAmount": 415000,
+    "targetMonth": "2024-08",
+    "costAmount": 5976000,
+    "valuationAmount": 6169000,
     "breakdowns": [
       {
         "assetType": "stock",
         "account": "sbi",
         "depositType": "specific",
-        "costAmount": 200000,
-        "valuationAmount": 240000
+        "costAmount": 4260000,
+        "valuationAmount": 4399000
+      },
+      {
+        "assetType": "stock",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 186000,
+        "valuationAmount": 174000
+      },
+      {
+        "assetType": "etf",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 462000,
+        "valuationAmount": 429000
       },
       {
         "assetType": "fund",
         "account": "nomura",
         "depositType": "nisa_growth",
-        "costAmount": 150000,
-        "valuationAmount": 175000
+        "costAmount": 416000,
+        "valuationAmount": 493000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_tsumitate",
+        "costAmount": 441000,
+        "valuationAmount": 493000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "specific",
+        "costAmount": 211000,
+        "valuationAmount": 181000
+      }
+    ]
+  },
+  {
+    "targetMonth": "2024-09",
+    "costAmount": 6402000,
+    "valuationAmount": 6963000,
+    "breakdowns": [
+      {
+        "assetType": "stock",
+        "account": "sbi",
+        "depositType": "specific",
+        "costAmount": 4564000,
+        "valuationAmount": 4966000
+      },
+      {
+        "assetType": "stock",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 199000,
+        "valuationAmount": 196000
+      },
+      {
+        "assetType": "etf",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 495000,
+        "valuationAmount": 484000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 446000,
+        "valuationAmount": 556000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_tsumitate",
+        "costAmount": 472000,
+        "valuationAmount": 557000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "specific",
+        "costAmount": 226000,
+        "valuationAmount": 204000
+      }
+    ]
+  },
+  {
+    "targetMonth": "2024-10",
+    "costAmount": 6999000,
+    "valuationAmount": 7961000,
+    "breakdowns": [
+      {
+        "assetType": "stock",
+        "account": "sbi",
+        "depositType": "specific",
+        "costAmount": 4990000,
+        "valuationAmount": 5676000
+      },
+      {
+        "assetType": "stock",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 217000,
+        "valuationAmount": 224000
+      },
+      {
+        "assetType": "etf",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 541000,
+        "valuationAmount": 554000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 487000,
+        "valuationAmount": 636000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_tsumitate",
+        "costAmount": 517000,
+        "valuationAmount": 637000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "specific",
+        "costAmount": 247000,
+        "valuationAmount": 234000
+      }
+    ]
+  },
+  {
+    "targetMonth": "2024-11",
+    "costAmount": 7511000,
+    "valuationAmount": 8358000,
+    "breakdowns": [
+      {
+        "assetType": "stock",
+        "account": "sbi",
+        "depositType": "specific",
+        "costAmount": 5355000,
+        "valuationAmount": 5960000
+      },
+      {
+        "assetType": "stock",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 233000,
+        "valuationAmount": 235000
+      },
+      {
+        "assetType": "etf",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 581000,
+        "valuationAmount": 581000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 523000,
+        "valuationAmount": 668000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_tsumitate",
+        "costAmount": 554000,
+        "valuationAmount": 669000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "specific",
+        "costAmount": 265000,
+        "valuationAmount": 245000
+      }
+    ]
+  },
+  {
+    "targetMonth": "2024-12",
+    "costAmount": 8108000,
+    "valuationAmount": 9253000,
+    "breakdowns": [
+      {
+        "assetType": "stock",
+        "account": "sbi",
+        "depositType": "specific",
+        "costAmount": 5781000,
+        "valuationAmount": 6598000
+      },
+      {
+        "assetType": "stock",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 252000,
+        "valuationAmount": 260000
+      },
+      {
+        "assetType": "etf",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 627000,
+        "valuationAmount": 644000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 564000,
+        "valuationAmount": 739000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_tsumitate",
+        "costAmount": 598000,
+        "valuationAmount": 740000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "specific",
+        "costAmount": 286000,
+        "valuationAmount": 272000
       }
     ]
   },
   {
     "targetMonth": "2025-01",
-    "costAmount": 350000,
-    "valuationAmount": 430000,
+    "costAmount": 8535000,
+    "valuationAmount": 9949900,
     "breakdowns": [
       {
         "assetType": "stock",
         "account": "sbi",
         "depositType": "specific",
-        "costAmount": 200000,
-        "valuationAmount": 250000
+        "costAmount": 6085000,
+        "valuationAmount": 7095000
+      },
+      {
+        "assetType": "stock",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 265000,
+        "valuationAmount": 280000
+      },
+      {
+        "assetType": "etf",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 660000,
+        "valuationAmount": 692000
       },
       {
         "assetType": "fund",
         "account": "nomura",
         "depositType": "nisa_growth",
-        "costAmount": 150000,
-        "valuationAmount": 180000
+        "costAmount": 594000,
+        "valuationAmount": 795000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_tsumitate",
+        "costAmount": 630000,
+        "valuationAmount": 795900
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "specific",
+        "costAmount": 301000,
+        "valuationAmount": 292000
       }
     ]
   }

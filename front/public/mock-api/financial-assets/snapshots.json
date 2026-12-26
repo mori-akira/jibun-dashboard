@@ -2,15 +2,78 @@
   {
     "account": "sbi",
     "baseDate": "2025-01-10",
-    "holdingCount": 1,
+    "holdingCount": 9,
     "createdAt": "2025-01-10T09:00:00.000Z",
     "updatedAt": "2025-01-10T09:00:00.000Z"
   },
   {
     "account": "nomura",
     "baseDate": "2025-01-08",
-    "holdingCount": 1,
+    "holdingCount": 7,
     "createdAt": "2025-01-08T09:00:00.000Z",
     "updatedAt": "2025-01-08T09:00:00.000Z"
+  },
+  {
+    "account": "sbi",
+    "baseDate": "2024-12-10",
+    "holdingCount": 8,
+    "createdAt": "2024-12-10T09:00:00.000Z",
+    "updatedAt": "2024-12-10T09:00:00.000Z"
+  },
+  {
+    "account": "nomura",
+    "baseDate": "2024-12-08",
+    "holdingCount": 6,
+    "createdAt": "2024-12-08T09:00:00.000Z",
+    "updatedAt": "2024-12-08T09:00:00.000Z"
+  },
+  {
+    "account": "sbi",
+    "baseDate": "2024-11-10",
+    "holdingCount": 8,
+    "createdAt": "2024-11-10T09:00:00.000Z",
+    "updatedAt": "2024-11-10T09:00:00.000Z"
+  },
+  {
+    "account": "sbi",
+    "baseDate": "2024-10-10",
+    "holdingCount": 8,
+    "createdAt": "2024-10-10T09:00:00.000Z",
+    "updatedAt": "2024-10-10T09:00:00.000Z"
+  },
+  {
+    "account": "nomura",
+    "baseDate": "2024-10-08",
+    "holdingCount": 6,
+    "createdAt": "2024-10-08T09:00:00.000Z",
+    "updatedAt": "2024-10-08T09:00:00.000Z"
+  },
+  {
+    "account": "sbi",
+    "baseDate": "2024-09-10",
+    "holdingCount": 7,
+    "createdAt": "2024-09-10T09:00:00.000Z",
+    "updatedAt": "2024-09-10T09:00:00.000Z"
+  },
+  {
+    "account": "nomura",
+    "baseDate": "2024-09-08",
+    "holdingCount": 5,
+    "createdAt": "2024-09-08T09:00:00.000Z",
+    "updatedAt": "2024-09-08T09:00:00.000Z"
+  },
+  {
+    "account": "sbi",
+    "baseDate": "2024-08-10",
+    "holdingCount": 7,
+    "createdAt": "2024-08-10T09:00:00.000Z",
+    "updatedAt": "2024-08-10T09:00:00.000Z"
+  },
+  {
+    "account": "nomura",
+    "baseDate": "2024-08-08",
+    "holdingCount": 5,
+    "createdAt": "2024-08-08T09:00:00.000Z",
+    "updatedAt": "2024-08-08T09:00:00.000Z"
   }
 ]
