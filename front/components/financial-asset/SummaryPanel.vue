@@ -7,7 +7,7 @@
     <dl class="flex flex-wrap gap-x-16 gap-y-4 mt-4 px-4">
       <div>
         <dt class="font-cursive text-sm">Valuation</dt>
-        <dd class="text-4xl font-bold">{{ formatYen(valuation) }}</dd>
+        <dd class="text-2xl font-bold">{{ formatYen(valuation) }}</dd>
       </div>
       <div v-for="item in changes" :key="item.label">
         <dt class="font-cursive text-sm">{{ item.label }}</dt>
