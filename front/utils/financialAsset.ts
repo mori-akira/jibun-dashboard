@@ -183,19 +183,6 @@ export function getComposition(
   });
 }
 
-/** 口座ごとに、最後に取り込んだ日時を返す（基準日の新しさは問わない）。 */
-export function getLastImportedAt(
-  snapshots: FinancialAssetSnapshot[],
-): Map<FinancialAssetAccount, string> {
-  const dates = new Map<FinancialAssetAccount, string>();
-  for (const { account, updatedAt } of snapshots) {
-    if (updatedAt > (dates.get(account) ?? "")) {
-      dates.set(account, updatedAt);
-    }
-  }
-  return dates;
-}
-
 /** その月に取込がなく、前の月までの保有数量を引き継いでいる口座。 */
 export function getCarriedAccounts(
   targetMonth: string,
