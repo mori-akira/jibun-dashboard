@@ -71,6 +71,12 @@ func TestValidateRequest(t *testing.T) {
 		{"path parameter pattern", http.MethodGet, "/api/v1/resources/i18n/EN", "",
 			400, []detail{{"VALIDATION_ERROR", `must match "^[a-z]{2}$"`, []string{"getResourcesI18n.localeCode"}}}},
 		{"valid path parameter", http.MethodGet, "/api/v1/resources/i18n/en", "", http.StatusTeapot, nil},
+		{"invalid date query", http.MethodGet, "/api/v1/salaries?targetDateFrom=2025-13-01", "",
+			400, []detail{{"TYPE_MISMATCH", "Parameter 'targetDateFrom' is invalid.", []string{"targetDateFrom"}}}},
+		{"empty optional query is missing", http.MethodGet, "/api/v1/salaries?targetDateFrom=&targetDateTo=", "", http.StatusTeapot, nil},
+		{"empty value in an array query", http.MethodGet, "/api/v1/qualifications?status=&status=dream", "", http.StatusTeapot, nil},
+		{"empty required query is missing", http.MethodGet, "/api/v1/salaries/ocr-tasks?targetDate=", "",
+			400, []detail{{"MISSING_PARAMETER", "Required request parameter 'targetDate' is missing.", []string{"targetDate"}}}},
 		{"route not in the spec", http.MethodGet, "/api/v1/unknown", "", http.StatusTeapot, nil},
 		{"method not in the spec", http.MethodDelete, "/api/v1/settings", "", http.StatusTeapot, nil},
 		{"outside the base path", http.MethodGet, "/other", "", http.StatusTeapot, nil},
@@ -131,4 +137,17 @@ func equalDetails(got, want []detail) bool {
 		}
 	}
 	return true
+}
+
+func TestValidateRequestDropsEmptyQuery(t *testing.T) {
+	var query string
+	next := http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { query = r.URL.RawQuery })
+	h, err := ValidateRequest("/api/v1", next)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/api/v1/salaries?targetDateFrom=&targetDateTo=2025-03-31", nil))
+	if query != "targetDateTo=2025-03-31" {
+		t.Errorf("the handler got query %q", query)
+	}
 }

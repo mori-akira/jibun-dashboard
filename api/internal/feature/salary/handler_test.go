@@ -166,6 +166,9 @@ func TestGetSalaries(t *testing.T) {
 		{"?targetDateFrom=2025-05-01", []string{newID}},
 		{"?targetDateTo=2025-05-01", []string{id1}},
 		{"?targetDateFrom=2025-04-01&targetDateTo=2025-06-30", []string{id1, newID}},
+		// The payslip page sends empty values when no period is selected.
+		{"?targetDateFrom=&targetDateTo=", []string{id1, newID}},
+		{"?targetDateFrom=2025-05-01&targetDateTo=", []string{newID}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.query, func(t *testing.T) {

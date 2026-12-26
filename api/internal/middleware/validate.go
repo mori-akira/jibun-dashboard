@@ -21,6 +21,9 @@ import (
 //
 // basePath is the prefix of every route (e.g. "/api/v1"); the spec's paths do not include it.
 // A request whose route is not in the spec goes on to next, which answers 404 or 405.
+//
+// An empty query parameter ("?targetDateFrom=") is treated as missing, as back/ (Spring) did.
+// Otherwise a date, uuid or enum parameter fails to convert, and the front sends empty values.
 func ValidateRequest(basePath string, next http.Handler) (http.Handler, error) {
 	// "email" is not checked unless registered.
 	openapi3.DefineStringFormatValidator("email", openapi3.NewRegexpFormatValidator(openapi3.FormatOfStringForEmail))
@@ -49,6 +52,7 @@ func ValidateRequest(basePath string, next http.Handler) (http.Handler, error) {
 			next.ServeHTTP(w, r)
 			return
 		}
+		r = dropEmptyQuery(r)
 		// Look up the route with the path the spec uses, but validate the original request.
 		lookup := r.Clone(r.Context())
 		lookup.URL.Path = path
@@ -78,4 +82,36 @@ func ValidateRequest(basePath string, next http.Handler) (http.Handler, error) {
 		}
 		next.ServeHTTP(w, r)
 	}), nil
+}
+
+// dropEmptyQuery removes the empty values of the query parameters, and a parameter that has no other value.
+func dropEmptyQuery(r *http.Request) *http.Request {
+	if r.URL.RawQuery == "" {
+		return r
+	}
+	query := r.URL.Query()
+	changed := false
+	for name, values := range query {
+		kept := values[:0:0]
+		for _, v := range values {
+			if v != "" {
+				kept = append(kept, v)
+			}
+		}
+		if len(kept) == len(values) {
+			continue
+		}
+		changed = true
+		if len(kept) == 0 {
+			query.Del(name)
+		} else {
+			query[name] = kept
+		}
+	}
+	if !changed {
+		return r
+	}
+	r = r.Clone(r.Context())
+	r.URL.RawQuery = query.Encode()
+	return r
 }
