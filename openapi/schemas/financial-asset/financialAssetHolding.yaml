@@ -1,0 +1,94 @@
+type: object
+description: 保有銘柄（銘柄・口座・預り区分ごと）
+
+required:
+  - securityId
+  - name
+  - assetType
+  - account
+  - baseDate
+  - depositType
+  - quantity
+  - unitCost
+  - priceUnit
+  - price
+  - priceDate
+  - priceSource
+  - costAmount
+  - valuationAmount
+  - profitLoss
+
+properties:
+  securityId:
+    description: 銘柄ID
+    type: string
+    format: uuid
+
+  code:
+    description: 銘柄コード（投資信託などコードがない場合は省略）
+    type: string
+    minLength: 1
+    maxLength: 16
+
+  name:
+    description: 銘柄名
+    type: string
+    minLength: 1
+    maxLength: 256
+
+  assetType:
+    $ref: "./financialAssetType.yaml"
+
+  account:
+    $ref: "./financialAssetAccount.yaml"
+
+  baseDate:
+    description: 保有数量の基準日（取込の基準日）
+    type: string
+    format: date
+
+  depositType:
+    $ref: "./financialAssetDepositType.yaml"
+
+  quantity:
+    description: 保有数量（株または口）
+    type: number
+    format: double
+
+  unitCost:
+    description: 取得単価（priceUnitあたり、円）
+    type: number
+    format: double
+
+  priceUnit:
+    description: 単価の基準となる数量（株式・ETFは1、投資信託は10000）
+    type: integer
+    minimum: 1
+
+  price:
+    description: 最新価格（priceUnitあたり、円）
+    type: number
+    format: double
+
+  priceDate:
+    description: 最新価格の日付
+    type: string
+    format: date
+
+  priceSource:
+    $ref: "./financialAssetPriceSource.yaml"
+
+  costAmount:
+    description: 取得額（円、小数点以下切り捨て）
+    type: integer
+    format: int64
+
+  valuationAmount:
+    description: 評価額（円、小数点以下切り捨て）
+    type: integer
+    format: int64
+
+  profitLoss:
+    description: 評価損益（評価額 - 取得額、円）
+    type: integer
+    format: int64

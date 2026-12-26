@@ -1,0 +1,21 @@
+type: object
+description: 取込履歴
+allOf:
+  - $ref: "./financialAssetSnapshotId.yaml"
+  - type: object
+    required:
+      - holdingCount
+      - createdAt
+      - updatedAt
+    properties:
+      holdingCount:
+        description: 保有明細の件数
+        type: integer
+      createdAt:
+        description: 作成日時
+        type: string
+        format: date-time
+      updatedAt:
+        description: 更新日時
+        type: string
+        format: date-time

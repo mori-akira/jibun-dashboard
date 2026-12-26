@@ -1,0 +1,16 @@
+post:
+  operationId: postFinancialAssetPriceTasks
+  summary: 価格更新タスク開始
+  description: 最新価格の取得を開始する。実行中のタスクがある場合は、新しく作らずそのIDを返す
+  tags:
+    - FinancialAsset
+
+  responses:
+    "202":
+      description: 正常時(タスク受付)
+      content:
+        application/json:
+          schema:
+            $ref: "../../../openapi.yaml#/components/schemas/FinancialAssetPriceTaskId"
+    "400":
+      $ref: "../../../openapi.yaml#/components/responses/BadRequest"

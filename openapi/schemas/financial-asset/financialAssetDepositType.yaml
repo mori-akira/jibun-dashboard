@@ -1,0 +1,6 @@
+type: string
+description: 預り区分（specific=特定、nisa_growth=NISA成長投資枠、nisa_tsumitate=NISAつみたて投資枠）
+enum:
+  - specific
+  - nisa_growth
+  - nisa_tsumitate

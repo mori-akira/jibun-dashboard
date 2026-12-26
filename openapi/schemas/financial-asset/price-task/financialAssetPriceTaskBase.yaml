@@ -1,0 +1,21 @@
+type: object
+description: 価格更新タスク基本情報
+
+required:
+  - status
+  - createdAt
+  - updatedAt
+
+properties:
+  status:
+    $ref: "./financialAssetPriceTaskStatus.yaml"
+
+  createdAt:
+    description: 作成日時
+    type: string
+    format: date-time
+
+  updatedAt:
+    description: 更新日時
+    type: string
+    format: date-time

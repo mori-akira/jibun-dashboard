@@ -1,0 +1,43 @@
+get:
+  operationId: getFinancialAssetTransitions
+  summary: 資産推移取得
+  description: 月ごとの取得額と評価額を、対象年月の昇順で取得する。最初の取込より前の月は含まない
+  tags:
+    - FinancialAsset
+
+  parameters:
+    - in: query
+      name: targetMonthFrom
+      description: 対象年月From（yyyy-MM）
+      required: false
+      schema:
+        type: string
+        pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$"
+    - in: query
+      name: targetMonthTo
+      description: 対象年月To（yyyy-MM）
+      required: false
+      schema:
+        type: string
+        pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$"
+    - in: query
+      name: securityId
+      description: 銘柄ID（指定時はその銘柄だけを集計する）
+      required: false
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    "200":
+      description: 正常時
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "../../openapi.yaml#/components/schemas/FinancialAssetTransition"
+          example:
+            $ref: "../../examples/financial-assets/transitions/get.json"
+    "400":
+      $ref: "../../openapi.yaml#/components/responses/BadRequest"

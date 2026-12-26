@@ -1,0 +1,8 @@
+type: object
+description: 銘柄ID
+
+properties:
+  securityId:
+    description: 銘柄ID
+    type: string
+    format: uuid

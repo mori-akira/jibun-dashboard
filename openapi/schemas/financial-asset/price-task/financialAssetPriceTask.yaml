@@ -1,0 +1,5 @@
+type: object
+description: 価格更新タスク
+allOf:
+  - $ref: "./financialAssetPriceTaskId.yaml"
+  - $ref: "./financialAssetPriceTaskBase.yaml"

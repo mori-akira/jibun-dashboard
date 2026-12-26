@@ -1,0 +1,8 @@
+type: object
+description: 価格更新タスクID
+
+properties:
+  taskId:
+    description: 価格更新タスクID
+    type: string
+    format: uuid

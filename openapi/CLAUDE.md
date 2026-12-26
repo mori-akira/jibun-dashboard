@@ -8,6 +8,7 @@ OpenAPI 3.0 spec — the single source of truth for the API contract between `fr
 openapi.yaml        # Root spec (references paths/ and schemas/ via $ref)
 paths/              # One file per resource group
   files/
+  financial-assets/
   qualifications/
   resources/
   salaries/
@@ -23,6 +24,7 @@ schemas/            # Reusable schema objects
   common/           # Schemas shared across resources (e.g. enums)
   error/
   file/
+  financial-asset/
   qualification/
   resource/
   salary/

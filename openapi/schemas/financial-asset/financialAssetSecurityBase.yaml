@@ -1,0 +1,9 @@
+type: object
+description: 銘柄基本情報（利用者が変更できる項目）
+
+required:
+  - assetType
+
+properties:
+  assetType:
+    $ref: "./financialAssetType.yaml"

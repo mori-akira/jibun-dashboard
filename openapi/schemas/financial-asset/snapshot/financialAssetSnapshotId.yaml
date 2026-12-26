@@ -1,0 +1,15 @@
+type: object
+description: 取込の識別情報（口座と基準日で一意）
+
+required:
+  - account
+  - baseDate
+
+properties:
+  account:
+    $ref: "../financialAssetAccount.yaml"
+
+  baseDate:
+    description: 基準日
+    type: string
+    format: date

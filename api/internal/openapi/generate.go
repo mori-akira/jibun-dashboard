@@ -14,6 +14,7 @@ package openapi
 //go:generate go tool oapi-codegen -config config/models.yaml openapi.bundle.yaml
 //go:generate go tool oapi-codegen -config config/cardbook.yaml openapi.bundle.yaml
 //go:generate go tool oapi-codegen -config config/file.yaml openapi.bundle.yaml
+//go:generate go tool oapi-codegen -config config/financialasset.yaml openapi.bundle.yaml
 //go:generate go tool oapi-codegen -config config/qualification.yaml openapi.bundle.yaml
 //go:generate go tool oapi-codegen -config config/resource.yaml openapi.bundle.yaml
 //go:generate go tool oapi-codegen -config config/salary.yaml openapi.bundle.yaml

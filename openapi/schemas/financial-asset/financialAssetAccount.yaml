@@ -1,0 +1,5 @@
+type: string
+description: 証券口座（sbi=SBI証券、nomura=野村證券）
+enum:
+  - sbi
+  - nomura

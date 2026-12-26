@@ -1,0 +1,29 @@
+type: object
+description: 資産推移の内訳
+
+required:
+  - assetType
+  - account
+  - depositType
+  - costAmount
+  - valuationAmount
+
+properties:
+  assetType:
+    $ref: "./financialAssetType.yaml"
+
+  account:
+    $ref: "./financialAssetAccount.yaml"
+
+  depositType:
+    $ref: "./financialAssetDepositType.yaml"
+
+  costAmount:
+    description: 取得額（円）
+    type: integer
+    format: int64
+
+  valuationAmount:
+    description: 評価額（円）
+    type: integer
+    format: int64

@@ -1,0 +1,7 @@
+type: string
+description: 価格更新タスクステータス
+enum:
+  - PENDING
+  - RUNNING
+  - COMPLETED
+  - FAILED

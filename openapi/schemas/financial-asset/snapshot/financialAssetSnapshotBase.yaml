@@ -1,0 +1,13 @@
+type: object
+description: 取込基本情報
+
+required:
+  - holdings
+
+properties:
+  holdings:
+    description: 保有明細（空の場合は保有なし）
+    type: array
+    maxItems: 500
+    items:
+      $ref: "./financialAssetSnapshotHolding.yaml"

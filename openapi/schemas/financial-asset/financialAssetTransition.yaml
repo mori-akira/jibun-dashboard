@@ -1,0 +1,30 @@
+type: object
+description: 月ごとの資産推移（当月は現時点の値）
+
+required:
+  - targetMonth
+  - costAmount
+  - valuationAmount
+  - breakdowns
+
+properties:
+  targetMonth:
+    description: 対象年月（yyyy-MM）
+    type: string
+    pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$"
+
+  costAmount:
+    description: 取得額（円）
+    type: integer
+    format: int64
+
+  valuationAmount:
+    description: 評価額（円）
+    type: integer
+    format: int64
+
+  breakdowns:
+    description: 種別・口座・預り区分の組み合わせごとの内訳
+    type: array
+    items:
+      $ref: "./financialAssetTransitionBreakdown.yaml"

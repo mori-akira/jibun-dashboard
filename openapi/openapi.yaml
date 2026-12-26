@@ -21,6 +21,8 @@ tags:
     description: ボキャブラリー情報API
   - name: Cardbook
     description: カード帳API
+  - name: FinancialAsset
+    description: 金融資産API
   - name: SharedLink
     description: 共有リンクAPI
   - name: Share
@@ -91,6 +93,20 @@ paths:
     $ref: "paths/cardbook-check-results/index.yaml"
   /cardbook-check-results/{checkResultId}/status:
     $ref: "paths/cardbook-check-results/checkResultId/status.yaml"
+  /financial-assets/holdings:
+    $ref: "paths/financial-assets/holdings.yaml"
+  /financial-assets/transitions:
+    $ref: "paths/financial-assets/transitions.yaml"
+  /financial-assets/snapshots:
+    $ref: "paths/financial-assets/snapshots/index.yaml"
+  /financial-assets/snapshots/{account}/{baseDate}:
+    $ref: "paths/financial-assets/snapshots/account/baseDate.yaml"
+  /financial-assets/securities/{securityId}:
+    $ref: "paths/financial-assets/securities/securityId.yaml"
+  /financial-assets/price-tasks:
+    $ref: "paths/financial-assets/price-tasks/index.yaml"
+  /financial-assets/price-tasks/{taskId}:
+    $ref: "paths/financial-assets/price-tasks/taskId.yaml"
   /shared-links:
     $ref: "paths/shared-links/index.yaml"
   /shared-links/{token}:
@@ -205,6 +221,40 @@ components:
       $ref: "schemas/cardbook/cardbookCheckResult/cardbookCheckResultBase.yaml"
     CardbookCheckResultStatus:
       $ref: "schemas/cardbook/cardbookCheckResult/cardbookCheckResultStatus.yaml"
+    FinancialAssetHolding:
+      $ref: "schemas/financial-asset/financialAssetHolding.yaml"
+    FinancialAssetTransition:
+      $ref: "schemas/financial-asset/financialAssetTransition.yaml"
+    FinancialAssetTransitionBreakdown:
+      $ref: "schemas/financial-asset/financialAssetTransitionBreakdown.yaml"
+    FinancialAssetSnapshot:
+      $ref: "schemas/financial-asset/snapshot/financialAssetSnapshot.yaml"
+    FinancialAssetSnapshotId:
+      $ref: "schemas/financial-asset/snapshot/financialAssetSnapshotId.yaml"
+    FinancialAssetSnapshotBase:
+      $ref: "schemas/financial-asset/snapshot/financialAssetSnapshotBase.yaml"
+    FinancialAssetSnapshotHolding:
+      $ref: "schemas/financial-asset/snapshot/financialAssetSnapshotHolding.yaml"
+    FinancialAssetSecurityId:
+      $ref: "schemas/financial-asset/financialAssetSecurityId.yaml"
+    FinancialAssetSecurityBase:
+      $ref: "schemas/financial-asset/financialAssetSecurityBase.yaml"
+    FinancialAssetPriceTask:
+      $ref: "schemas/financial-asset/price-task/financialAssetPriceTask.yaml"
+    FinancialAssetPriceTaskId:
+      $ref: "schemas/financial-asset/price-task/financialAssetPriceTaskId.yaml"
+    FinancialAssetPriceTaskBase:
+      $ref: "schemas/financial-asset/price-task/financialAssetPriceTaskBase.yaml"
+    FinancialAssetPriceTaskStatus:
+      $ref: "schemas/financial-asset/price-task/financialAssetPriceTaskStatus.yaml"
+    FinancialAssetAccount:
+      $ref: "schemas/financial-asset/financialAssetAccount.yaml"
+    FinancialAssetDepositType:
+      $ref: "schemas/financial-asset/financialAssetDepositType.yaml"
+    FinancialAssetType:
+      $ref: "schemas/financial-asset/financialAssetType.yaml"
+    FinancialAssetPriceSource:
+      $ref: "schemas/financial-asset/financialAssetPriceSource.yaml"
     SharedLink:
       $ref: "schemas/shared-link/sharedLink.yaml"
     SharedLinkToken:
