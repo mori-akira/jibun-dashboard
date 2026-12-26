@@ -3,7 +3,11 @@
     <div class="flex justify-between">
       <Breadcrumb
         :items="[
-          { text: 'Financial Asset', iconName: 'tabler:chart-pie' },
+          {
+            text: 'Financial Asset',
+            iconName: 'tabler:chart-pie',
+            link: '/financial-asset',
+          },
           { text: 'Holdings', iconName: 'tabler:list' },
         ]"
       />

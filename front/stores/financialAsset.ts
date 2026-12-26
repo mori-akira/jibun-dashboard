@@ -6,18 +6,25 @@ import type {
   FinancialAssetHolding,
   FinancialAssetSnapshot,
   FinancialAssetSnapshotHolding,
+  FinancialAssetTransition,
   FinancialAssetType,
 } from "~/generated/api/client/api";
 import { useApiClient } from "~/composables/common/useApiClient";
 
 export const useFinancialAssetStore = defineStore("financialAsset", () => {
   const holdings = ref<FinancialAssetHolding[] | null>(null);
+  const transitions = ref<FinancialAssetTransition[] | null>(null);
   const snapshots = ref<FinancialAssetSnapshot[] | null>(null);
   const { getFinancialAssetApi } = useApiClient();
 
   async function fetchHoldings() {
     const res = await getFinancialAssetApi().getFinancialAssetHoldings();
     holdings.value = res.data;
+  }
+
+  async function fetchTransitions() {
+    const res = await getFinancialAssetApi().getFinancialAssetTransitions();
+    transitions.value = res.data;
   }
 
   async function putSecurity(
@@ -68,8 +75,10 @@ export const useFinancialAssetStore = defineStore("financialAsset", () => {
 
   return {
     holdings,
+    transitions,
     snapshots,
     fetchHoldings,
+    fetchTransitions,
     putSecurity,
     postPriceTask,
     fetchPriceTaskStatus,

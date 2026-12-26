@@ -3,6 +3,8 @@ import type {
   FinancialAssetDepositType,
   FinancialAssetHolding,
   FinancialAssetPriceSource,
+  FinancialAssetSnapshot,
+  FinancialAssetTransition,
   FinancialAssetType,
 } from "~/generated/api/client";
 
@@ -172,4 +174,91 @@ export function sortSecurities(
       ? (x - y) * order
       : String(x).localeCompare(String(y), "ja") * order;
   });
+}
+
+export type CompositionKey = "assetType" | "account" | "depositType";
+
+const compositionLabels: Record<CompositionKey, Record<string, string>> = {
+  assetType: assetTypeLabels,
+  account: accountLabels,
+  depositType: depositTypeLabels,
+};
+// 区分ごとに固定で割り当てる（金額の順位や、保有の有無で色を変えない）
+const COMPOSITION_COLORS = ["#2a78d6", "#eb6834", "#1baf7a"];
+
+export type CompositionItem = {
+  key: string;
+  label: string;
+  color: string;
+  valuation: number;
+  /** 評価額の構成比。合計が0なら undefined */
+  share?: number;
+};
+
+/** 評価額の内訳を、指定した区分で集計する。保有のない区分は含めない。 */
+export function getComposition(
+  { breakdowns }: FinancialAssetTransition,
+  key: CompositionKey,
+): CompositionItem[] {
+  const total = breakdowns.reduce((sum, b) => sum + b.valuationAmount, 0);
+  return Object.entries(compositionLabels[key]).flatMap(([value, label], i) => {
+    const items = breakdowns.filter((b) => b[key] === value);
+    if (items.length === 0) {
+      return [];
+    }
+    const valuation = items.reduce((sum, b) => sum + b.valuationAmount, 0);
+    return {
+      key: value,
+      label,
+      color: COMPOSITION_COLORS[i] ?? "#888",
+      valuation,
+      share: total ? valuation / total : undefined,
+    };
+  });
+}
+
+/** 口座ごとの、最新の取込の基準日。 */
+export function getLatestBaseDates(
+  snapshots: FinancialAssetSnapshot[],
+): Map<FinancialAssetAccount, string> {
+  const dates = new Map<FinancialAssetAccount, string>();
+  for (const { account, baseDate } of snapshots) {
+    if (baseDate > (dates.get(account) ?? "")) {
+      dates.set(account, baseDate);
+    }
+  }
+  return dates;
+}
+
+/** その月に取込がなく、前の月までの保有数量を引き継いでいる口座。 */
+export function getCarriedAccounts(
+  targetMonth: string,
+  snapshots: FinancialAssetSnapshot[],
+): FinancialAssetAccount[] {
+  const months = snapshots.map(({ account, baseDate }) => ({
+    account,
+    month: baseDate.slice(0, 7),
+  }));
+  return (Object.keys(accountLabels) as FinancialAssetAccount[]).filter(
+    (account) =>
+      months.some((m) => m.account === account && m.month < targetMonth) &&
+      !months.some((m) => m.account === account && m.month === targetMonth),
+  );
+}
+
+/** 最新の月の評価額の、前月末からの増減。前月がなければ undefined。 */
+export function getMonthlyChange(
+  transitions: FinancialAssetTransition[],
+): { amount: number; rate?: number } | undefined {
+  const [previous, current] = transitions.slice(-2);
+  if (!previous || !current) {
+    return undefined;
+  }
+  const amount = current.valuationAmount - previous.valuationAmount;
+  return {
+    amount,
+    rate: previous.valuationAmount
+      ? amount / previous.valuationAmount
+      : undefined,
+  };
 }

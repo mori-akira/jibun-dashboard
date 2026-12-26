@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
-import type { FinancialAssetHolding } from "~/generated/api/client";
+import type {
+  FinancialAssetHolding,
+  FinancialAssetSnapshot,
+  FinancialAssetTransition,
+} from "~/generated/api/client";
 import {
   calcAmount,
   filterHoldings,
   formatRate,
   formatSignedYen,
+  getCarriedAccounts,
+  getComposition,
+  getLatestBaseDates,
+  getMonthlyChange,
   groupBySecurity,
   sortSecurities,
   sumHoldings,
@@ -150,5 +158,116 @@ describe("format", () => {
     expect(formatRate(-0.1234, true)).toBe("-12.3%");
     expect(formatRate(0.1234)).toBe("12.3%");
     expect(formatRate(undefined)).toBe("-");
+  });
+});
+
+const snapshot = (
+  account: FinancialAssetSnapshot["account"],
+  baseDate: string,
+): FinancialAssetSnapshot => ({
+  account,
+  baseDate,
+  holdingCount: 1,
+  createdAt: "",
+  updatedAt: "",
+});
+const transition = (
+  targetMonth: string,
+  valuationAmount: number,
+  breakdowns: FinancialAssetTransition["breakdowns"] = [],
+): FinancialAssetTransition => ({
+  targetMonth,
+  costAmount: 0,
+  valuationAmount,
+  breakdowns,
+});
+
+describe("getComposition", () => {
+  const target = transition("2025-01", 1000, [
+    {
+      assetType: "fund",
+      account: "nomura",
+      depositType: "specific",
+      costAmount: 0,
+      valuationAmount: 300,
+    },
+    {
+      assetType: "fund",
+      account: "nomura",
+      depositType: "nisa_growth",
+      costAmount: 0,
+      valuationAmount: 100,
+    },
+    {
+      assetType: "stock",
+      account: "sbi",
+      depositType: "specific",
+      costAmount: 0,
+      valuationAmount: 600,
+    },
+  ]);
+
+  it("区分ごとに合算し、保有のない区分を除く", () => {
+    expect(getComposition(target, "assetType")).toMatchObject([
+      { key: "stock", valuation: 600, share: 0.6 },
+      { key: "fund", valuation: 400, share: 0.4 },
+    ]);
+    expect(getComposition(target, "depositType")).toMatchObject([
+      { key: "specific", valuation: 900 },
+      { key: "nisa_growth", valuation: 100 },
+    ]);
+  });
+
+  it("保有のない区分があっても色を変えない", () => {
+    const colors = (t: FinancialAssetTransition) =>
+      getComposition(t, "assetType").find((c) => c.key === "fund")?.color;
+    expect(
+      colors({ ...target, breakdowns: target.breakdowns.slice(0, 1) }),
+    ).toBe(colors(target));
+  });
+});
+
+describe("取込の履歴", () => {
+  const snapshots = [
+    snapshot("sbi", "2025-03-05"),
+    snapshot("nomura", "2025-01-10"),
+    snapshot("sbi", "2025-01-20"),
+  ];
+
+  it("口座ごとの最新の基準日を返す", () => {
+    expect(Object.fromEntries(getLatestBaseDates(snapshots))).toEqual({
+      sbi: "2025-03-05",
+      nomura: "2025-01-10",
+    });
+  });
+
+  it("その月に取込のない口座を返す", () => {
+    expect(getCarriedAccounts("2025-01", snapshots)).toEqual([]);
+    expect(getCarriedAccounts("2025-02", snapshots)).toEqual(["sbi", "nomura"]);
+    expect(getCarriedAccounts("2025-03", snapshots)).toEqual(["nomura"]);
+  });
+
+  it("最初の取込より前の月は、引き継ぎとしない", () => {
+    expect(getCarriedAccounts("2024-12", snapshots)).toEqual([]);
+  });
+});
+
+describe("getMonthlyChange", () => {
+  it("前月との差と割合を返す", () => {
+    expect(
+      getMonthlyChange([
+        transition("2025-01", 500),
+        transition("2025-02", 1000),
+        transition("2025-03", 900),
+      ]),
+    ).toEqual({ amount: -100, rate: -0.1 });
+  });
+
+  it("前月がなければ undefined、前月が0なら割合だけ undefined を返す", () => {
+    expect(getMonthlyChange([])).toBeUndefined();
+    expect(getMonthlyChange([transition("2025-01", 500)])).toBeUndefined();
+    expect(
+      getMonthlyChange([transition("2025-01", 0), transition("2025-02", 10)]),
+    ).toEqual({ amount: 10, rate: undefined });
   });
 });

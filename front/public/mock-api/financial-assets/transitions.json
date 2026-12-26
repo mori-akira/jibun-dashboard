@@ -1,0 +1,44 @@
+[
+  {
+    "targetMonth": "2024-12",
+    "costAmount": 350000,
+    "valuationAmount": 415000,
+    "breakdowns": [
+      {
+        "assetType": "stock",
+        "account": "sbi",
+        "depositType": "specific",
+        "costAmount": 200000,
+        "valuationAmount": 240000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 150000,
+        "valuationAmount": 175000
+      }
+    ]
+  },
+  {
+    "targetMonth": "2025-01",
+    "costAmount": 350000,
+    "valuationAmount": 430000,
+    "breakdowns": [
+      {
+        "assetType": "stock",
+        "account": "sbi",
+        "depositType": "specific",
+        "costAmount": 200000,
+        "valuationAmount": 250000
+      },
+      {
+        "assetType": "fund",
+        "account": "nomura",
+        "depositType": "nisa_growth",
+        "costAmount": 150000,
+        "valuationAmount": 180000
+      }
+    ]
+  }
+]
