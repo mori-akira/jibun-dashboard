@@ -30,6 +30,7 @@
 | <a name="module_apigateway"></a> [apigateway](#module\_apigateway) | ./modules/apigateway | n/a |
 | <a name="module_application"></a> [application](#module\_application) | ./modules/application | n/a |
 | <a name="module_batch_cardbook_check"></a> [batch\_cardbook\_check](#module\_batch\_cardbook\_check) | ./modules/batch-lambda | n/a |
+| <a name="module_batch_financial_asset_price_update"></a> [batch\_financial\_asset\_price\_update](#module\_batch\_financial\_asset\_price\_update) | ./modules/batch-lambda | n/a |
 | <a name="module_batch_qualification_expiry_check"></a> [batch\_qualification\_expiry\_check](#module\_batch\_qualification\_expiry\_check) | ./modules/batch-lambda | n/a |
 | <a name="module_batch_salary_ocr"></a> [batch\_salary\_ocr](#module\_batch\_salary\_ocr) | ./modules/batch-lambda | n/a |
 | <a name="module_batch_vocabulary_check"></a> [batch\_vocabulary\_check](#module\_batch\_vocabulary\_check) | ./modules/batch-lambda | n/a |
