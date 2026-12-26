@@ -12,6 +12,7 @@ import {
   formatSignedYen,
   getCarriedAccounts,
   getComposition,
+  getLastImportedAt,
   getLatestBaseDates,
   getMonthlyChange,
   groupBySecurity,
@@ -243,6 +244,28 @@ describe("取込の履歴", () => {
     expect(Object.fromEntries(getLatestBaseDates(snapshots))).toEqual({
       sbi: "2025-03-05",
       nomura: "2025-01-10",
+    });
+  });
+
+  it("口座ごとに、最後に取り込んだ日時を返す", () => {
+    const result = getLastImportedAt([
+      // 新しい基準日より後に、古い基準日を取り込み直した場合
+      {
+        ...snapshot("sbi", "2025-03-05"),
+        updatedAt: "2025-03-05T10:00:00+09:00",
+      },
+      {
+        ...snapshot("sbi", "2025-01-20"),
+        updatedAt: "2025-03-06T10:00:00+09:00",
+      },
+      {
+        ...snapshot("nomura", "2025-01-10"),
+        updatedAt: "2025-01-10T10:00:00+09:00",
+      },
+    ]);
+    expect(Object.fromEntries(result)).toEqual({
+      sbi: "2025-03-06T10:00:00+09:00",
+      nomura: "2025-01-10T10:00:00+09:00",
     });
   });
 

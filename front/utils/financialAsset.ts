@@ -204,6 +204,19 @@ export function getComposition(
   });
 }
 
+/** 口座ごとに、最後に取り込んだ日時を返す（基準日の新しさは問わない）。 */
+export function getLastImportedAt(
+  snapshots: FinancialAssetSnapshot[],
+): Map<FinancialAssetAccount, string> {
+  const dates = new Map<FinancialAssetAccount, string>();
+  for (const { account, updatedAt } of snapshots) {
+    if (updatedAt > (dates.get(account) ?? "")) {
+      dates.set(account, updatedAt);
+    }
+  }
+  return dates;
+}
+
 /** 口座ごとの、最新の取込の基準日。 */
 export function getLatestBaseDates(
   snapshots: FinancialAssetSnapshot[],

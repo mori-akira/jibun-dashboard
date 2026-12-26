@@ -105,6 +105,25 @@
       </div>
     </Panel>
 
+    <Panel>
+      <h3>
+        <Icon name="tabler:history" class="adjust-icon-4" />
+        <span class="font-cursive font-bold ml-2">Last Import</span>
+      </h3>
+      <dl class="flex flex-wrap gap-x-16 gap-y-4 mt-4 px-4">
+        <div
+          v-for="(label, account) in accountLabels"
+          :key="account"
+          class="flex items-baseline gap-4"
+        >
+          <dt>{{ label }}</dt>
+          <dd class="font-bold">
+            {{ formatToJST(lastImportedAt.get(account)) ?? "-" }}
+          </dd>
+        </div>
+      </dl>
+    </Panel>
+
     <ModalWindow :show-modal="!!selected" @close="selectedId = undefined">
       <HoldingDetail v-if="selected" :security="selected" />
     </ModalWindow>
@@ -138,6 +157,7 @@ import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
 import { usePolling } from "~/composables/common/usePolling";
 import { useCommonStore } from "~/stores/common";
 import { useFinancialAssetStore } from "~/stores/financialAsset";
+import { formatToJST } from "~/utils/date";
 import { getErrorMessage } from "~/utils/error";
 import {
   accountLabels,
@@ -147,6 +167,7 @@ import {
   formatRate,
   formatSignedYen,
   formatYen,
+  getLastImportedAt,
   getProfitClass,
   groupBySecurity,
   sumHoldings,
@@ -160,17 +181,23 @@ const { isLoading, withLoading } = useLoadingQueue();
 const { showInfoDialog, infoDialogMessage, openInfoDialog, onInfoOk } =
   useInfoDialog();
 
-const fetchHoldings = async () => {
+const fetchWithLoading = async (fetch: () => Promise<void>) => {
   await withLoading(async () => {
     try {
-      await financialAssetStore.fetchHoldings();
+      await fetch();
     } catch (err) {
       console.error(err);
       commonStore.addErrorMessage(getErrorMessage(err));
     }
   });
 };
-onMounted(fetchHoldings);
+const fetchHoldings = () => fetchWithLoading(financialAssetStore.fetchHoldings);
+onMounted(async () => {
+  await Promise.all([
+    fetchHoldings(),
+    fetchWithLoading(financialAssetStore.fetchSnapshots),
+  ]);
+});
 
 // ── Condition ────────────────────────────────────────────────────────────────
 
@@ -200,6 +227,12 @@ const filtered = computed(() =>
 );
 const totals = computed(() => sumHoldings(filtered.value));
 const securities = computed(() => groupBySecurity(filtered.value));
+
+// ── Last import ──────────────────────────────────────────────────────────────
+
+const lastImportedAt = computed(() =>
+  getLastImportedAt(financialAssetStore.snapshots ?? []),
+);
 
 // ── Detail ───────────────────────────────────────────────────────────────────
 
