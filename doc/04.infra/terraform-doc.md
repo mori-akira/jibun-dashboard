@@ -18,6 +18,7 @@
 |------|--------|---------|
 | <a name="module_api_cardbook"></a> [api\_cardbook](#module\_api\_cardbook) | ./modules/api-lambda | n/a |
 | <a name="module_api_file"></a> [api\_file](#module\_api\_file) | ./modules/api-lambda | n/a |
+| <a name="module_api_financialasset"></a> [api\_financialasset](#module\_api\_financialasset) | ./modules/api-lambda | n/a |
 | <a name="module_api_qualification"></a> [api\_qualification](#module\_api\_qualification) | ./modules/api-lambda | n/a |
 | <a name="module_api_resource"></a> [api\_resource](#module\_api\_resource) | ./modules/api-lambda | n/a |
 | <a name="module_api_salary"></a> [api\_salary](#module\_api\_salary) | ./modules/api-lambda | n/a |
