@@ -42,7 +42,7 @@
       <tbody>
         <template v-for="s in sorted" :key="s.securityId">
           <tr
-            class="cursor-pointer hover:bg-[#efe] border-b border-[#333]"
+            class="h-12 cursor-pointer hover:bg-[#efe] border-b border-[#333]"
             @click="toggle(s.securityId)"
           >
             <td class="text-center">
@@ -98,6 +98,7 @@
                   <tr
                     v-for="d in s.details"
                     :key="`${d.account}-${d.depositType}`"
+                    class="h-12"
                   >
                     <td class="px-2">{{ accountLabels[d.account] }}</td>
                     <td class="px-2">{{ depositTypeLabels[d.depositType] }}</td>

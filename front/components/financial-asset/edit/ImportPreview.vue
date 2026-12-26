@@ -21,6 +21,7 @@
       wrapper-class="mt-4"
       table-class="min-w-[66rem]"
       header-class="font-cursive h-8 bg-gray-800 text-white"
+      body-class="h-12"
     />
     <p class="mt-2 text-sm text-gray-600">
       The unit cost and price of funds are per 10,000 units.

@@ -97,8 +97,9 @@
         :column-defs="historyColumnDefs"
         :is-loading="isLoading"
         :page-size="10"
-        wrapper-class="mt-4 max-w-3xl"
+        wrapper-class="mt-4"
         header-class="font-cursive h-8 bg-gray-800 text-white"
+        body-class="h-12"
       />
     </Panel>
 
