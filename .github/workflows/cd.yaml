@@ -336,6 +336,8 @@ jobs:
             filter: vocabulary-check
           - name: cardbook-check
             filter: cardbook-check
+          - name: financial-asset-price-update
+            filter: financial-asset-price-update
 
     env:
       ROLE_ARN: arn:aws:iam::${{ secrets.AWS_ID }}:role/${{ secrets.ROLE_NAME }}
@@ -365,6 +367,9 @@ jobs:
             cardbook-check:
               - ".github/workflows/cd.yaml"
               - "batch/cardbook-check/**"
+            financial-asset-price-update:
+              - ".github/workflows/cd.yaml"
+              - "batch/financial-asset-price-update/**"
 
       - name: No Changes Notification
         if: steps.filter_changes.outputs[matrix.batch.filter] != 'true'

@@ -17,6 +17,8 @@ flowchart LR
     CDomain["Hosted UI Domain<br>(app-env)"]
   end
 
+  MUFG["三菱UFJアセット<br>ファンド情報API (外部)"]
+
   subgraph API["API (Lambda)"]
     ARS["Lambda: api-&lt;resource&gt;<br>リソースごとに1つ"]
   end
@@ -39,6 +41,10 @@ flowchart LR
     L_EXP["Lambda: qualification-expiry-check"]
     SCH_VOCAB["EventBridge Scheduler<br>cron: 00:00 JST"]
     L_VOCAB["Lambda: vocabulary-check"]
+    SCH_PRICE["EventBridge Scheduler<br>cron: 06:00 JST"]
+    Q_PRICE_DLQ["SQS DLQ<br>financial-asset-price-update-dlq"]
+    Q_PRICE["SQS Queue<br>financial-asset-price-update-queue"]
+    L_PRICE["Lambda: financial-asset-price-update"]
     BED["Amazon Bedrock<br>(Claude)"]
   end
 
@@ -82,6 +88,14 @@ flowchart LR
   L_VOCAB --> DDBU
   L_VOCAB --> DDBV
   L_VOCAB --> BED
+
+  %% 価格更新バッチフロー
+  SCH_PRICE --> L_PRICE
+  ARS --> Q_PRICE
+  Q_PRICE --> L_PRICE
+  Q_PRICE_DLQ -. DLQ .- Q_PRICE
+  L_PRICE --> DDBFA
+  L_PRICE --> MUFG
 ```
 
 ## E2Eテスト

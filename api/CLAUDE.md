@@ -27,7 +27,7 @@ api/
     ├ repository/         — DynamoDB access, one file per table. Shared by features
     ├ storage/            — S3 access: presigned URLs and user assets. Shared by features
     ├ convert/            — Conversions from repository items to API models. Shared by features
-    ├ queue/              — SQS messages (requests to the salary OCR batch)
+    ├ queue/              — SQS messages (requests to the salary OCR and price update batches)
     ├ testutil/           — Helpers for handler tests: a server with request validation, requests, JSON comparison
     ├ auth/               — Reads JWT claims (sub, email) from the request
     ├ apperror/           — Application errors and their mapping to ErrorInfo responses
@@ -118,6 +118,7 @@ GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags lambda.norpc -o dist/share/
 | `UPLOADS_BUCKET_DEFAULT_EXPIRES_IN` / `USER_ASSETS_BUCKET_DEFAULT_EXPIRES_IN` | `3600` | Presigned URL lifetime in seconds |
 | `S3_ENDPOINT` | (empty) | LocalStack only (path-style URLs) |
 | `SALARY_OCR_QUEUE_URL` | (empty) | SQS queue of the salary OCR batch (Salary API) |
+| `FINANCIAL_ASSET_PRICE_QUEUE_URL` | (empty) | SQS queue of the price update batch (FinancialAsset API) |
 | `SQS_ENDPOINT` | (empty) | LocalStack only |
 | `PORT` | `8081` | `cmd/local` only |
 

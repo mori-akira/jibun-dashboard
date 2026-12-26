@@ -12,7 +12,7 @@ App Runner 上の `back/` (Kotlin / Spring Boot) からリソース単位で移�
 - `internal/repository/`: DynamoDB へのアクセス。テーブルごとに1ファイルで、全リソースから共有する
 - `internal/storage/`: S3 へのアクセス。署名付き URL の発行と、ユーザーアセットのコピー・削除
 - `internal/convert/`: DynamoDB のアイテムから API のモデルへの変換。複数のリソースで共有する
-- `internal/queue/`: SQS へのメッセージ送信。給与OCRバッチへの依頼に使う
+- `internal/queue/`: SQS へのメッセージ送信。給与OCRバッチと価格更新バッチへの依頼に使う
 - `internal/testutil/`: ハンドラのテスト用ヘルパー (リクエスト検証付きのサーバー、リクエストの送信、レスポンスの比較)
 - `internal/auth/`: JWT のクレームの取得
 - `internal/apperror/`: アプリケーションのエラーと HTTP レスポンスへの変換
@@ -56,6 +56,7 @@ dynamodb-admin (http://localhost:8001) でテーブルの中身を見られる�
 AWS_ACCESS_KEY_ID=dummy AWS_SECRET_ACCESS_KEY=dummy \
   DYNAMODB_ENDPOINT=http://localhost:8000 S3_ENDPOINT=http://localhost:4566 SQS_ENDPOINT=http://localhost:4566 \
   SALARY_OCR_QUEUE_URL=http://localhost:4566/000000000000/jibun-dashboard-local-salary-ocr-queue \
+  FINANCIAL_ASSET_PRICE_QUEUE_URL=http://localhost:4566/000000000000/jibun-dashboard-local-financial-asset-price-update-queue \
   UPLOADS_BUCKET_NAME=jibun-dashboard-local-uploads-bucket \
   USER_ASSETS_BUCKET_NAME=jibun-dashboard-local-user-assets-bucket \
   go run ./cmd/local

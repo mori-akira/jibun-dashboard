@@ -85,6 +85,12 @@ resource "aws_sqs_queue" "salary_ocr_queue" {
   })
 }
 
+resource "aws_sqs_queue" "financial_asset_price_update_queue" {
+  name                       = "${var.app_name}-${var.env_name}-financial-asset-price-update-queue"
+  visibility_timeout_seconds = 120
+  tags                       = local.tag
+}
+
 output "salary_ocr_queue_url" {
   value       = aws_sqs_queue.salary_ocr_queue.id
   description = "Local salary OCR SQS queue URL"

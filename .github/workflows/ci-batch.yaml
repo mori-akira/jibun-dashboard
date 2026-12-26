@@ -22,6 +22,8 @@ jobs:
             filter: vocabulary-check
           - name: cardbook-check
             filter: cardbook-check
+          - name: financial-asset-price-update
+            filter: financial-asset-price-update
 
     steps:
       - name: Checkout
@@ -40,6 +42,8 @@ jobs:
               - "batch/vocabulary-check/**"
             cardbook-check:
               - "batch/cardbook-check/**"
+            financial-asset-price-update:
+              - "batch/financial-asset-price-update/**"
 
       - name: No Changes Notification
         if: steps.filter_changes.outputs[matrix.batch.filter] != 'true'

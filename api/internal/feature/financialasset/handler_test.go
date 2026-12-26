@@ -3,6 +3,7 @@ package financialasset
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"net/http"
@@ -78,9 +79,47 @@ func (f *fakeStore) deletePrices(items []repository.FinancialAssetPriceItem) {
 	}
 }
 
+type fakeTasks struct {
+	items []repository.FinancialAssetPriceTaskItem
+}
+
+func (f *fakeTasks) GetByID(_ context.Context, id string) (*repository.FinancialAssetPriceTaskItem, error) {
+	for _, t := range f.items {
+		if t.TaskID == id {
+			return &t, nil
+		}
+	}
+	return nil, nil
+}
+func (f *fakeTasks) GetLatest(_ context.Context, u string) (*repository.FinancialAssetPriceTaskItem, error) {
+	for _, t := range slices.Backward(f.items) {
+		if t.UserID == u {
+			return &t, nil
+		}
+	}
+	return nil, nil
+}
+func (f *fakeTasks) Put(_ context.Context, item repository.FinancialAssetPriceTaskItem) error {
+	f.items = slices.DeleteFunc(f.items, func(t repository.FinancialAssetPriceTaskItem) bool { return t.TaskID == item.TaskID })
+	f.items = append(f.items, item)
+	return nil
+}
+
+type fakeQueue struct {
+	sent []any
+	err  error
+}
+
+func (f *fakeQueue) SendJSON(_ context.Context, v any) error {
+	f.sent = append(f.sent, v)
+	return f.err
+}
+
 type env struct {
 	*testing.T
 	store  *fakeStore
+	tasks  *fakeTasks
+	queue  *fakeQueue
 	server http.Handler
 	now    time.Time
 }
@@ -92,8 +131,9 @@ func newEnv(t *testing.T) *env {
 		securities: map[[2]string]repository.FinancialAssetSecurityItem{},
 		prices:     map[[2]string]repository.FinancialAssetPriceItem{},
 	}}
+	e.tasks, e.queue = &fakeTasks{}, &fakeQueue{}
 	e.server = testutil.Server(t, func(mux *http.ServeMux) {
-		Register(mux, "/api/v1", NewHandler(Deps{Store: e.store, Now: func() time.Time { return e.now }}))
+		Register(mux, "/api/v1", NewHandler(Deps{Store: e.store, PriceTasks: e.tasks, PriceQueue: e.queue, Now: func() time.Time { return e.now }}))
 	})
 	return e
 }
@@ -293,4 +333,56 @@ func TestUsersAreSeparated(t *testing.T) {
 	e.put(200, "sbi/2026-03-01", stock("1", 1, 1, 1))
 	testutil.AssertJSON(t, testutil.Do(e.server, http.MethodGet, base+"/holdings", "user-2", ""), 200, `[]`)
 	testutil.AssertStatus(t, testutil.Do(e.server, http.MethodGet, base+"/holdings", "", ""), 401)
+}
+
+func TestPriceTasks(t *testing.T) {
+	e := newEnv(t)
+	post := func(user string) string {
+		t.Helper()
+		rec := testutil.Do(e.server, http.MethodPost, base+"/price-tasks", user, "")
+		testutil.AssertStatus(t, rec, http.StatusAccepted)
+		var body struct{ TaskID string }
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		return body.TaskID
+	}
+	status := func(want int, user, id string) string {
+		t.Helper()
+		rec := testutil.Do(e.server, http.MethodGet, base+"/price-tasks/"+id, user, "")
+		testutil.AssertStatus(t, rec, want)
+		var body struct{ Status string }
+		_ = json.Unmarshal(rec.Body.Bytes(), &body)
+		return body.Status
+	}
+
+	first := post("user-1")
+	e.equal("message", e.queue.sent, "[map[taskId:"+first+" userId:user-1]]")
+	e.equal("status", status(200, "user-1", first), "PENDING")
+	status(404, "user-2", first)
+	e.equal("task while one is in progress", post("user-1"), first)
+	if post("user-2") == first {
+		t.Error("another user got the same task")
+	}
+
+	e.now = e.now.Add(priceTaskTimeout)
+	e.equal("status after the timeout", status(200, "user-1", first), "FAILED")
+	second := post("user-1")
+	if second == first {
+		t.Error("a timed out task must not block a new one")
+	}
+
+	done, _ := e.tasks.GetByID(context.Background(), second)
+	done.Status = "COMPLETED"
+	_ = e.tasks.Put(context.Background(), *done)
+	if post("user-1") == second {
+		t.Error("a completed task must not be returned again")
+	}
+}
+
+func TestPriceTaskFailsWhenTheQueueIsDown(t *testing.T) {
+	e := newEnv(t)
+	e.queue.err = errors.New("down")
+	testutil.AssertStatus(t, testutil.Do(e.server, http.MethodPost, base+"/price-tasks", "user-1", ""), 500)
+	e.equal("status", e.tasks.items[0].Status, "FAILED")
 }

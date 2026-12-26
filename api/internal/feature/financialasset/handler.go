@@ -20,6 +20,7 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/convert"
 	"github.com/mori-akira/jibun-dashboard/api/internal/openapi"
 	gen "github.com/mori-akira/jibun-dashboard/api/internal/openapi/financialasset"
+	"github.com/mori-akira/jibun-dashboard/api/internal/queue"
 	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
 )
 
@@ -36,9 +37,23 @@ type Store interface {
 	DeleteSnapshot(ctx context.Context, userID, snapshotKey string, stalePrices []repository.FinancialAssetPriceItem) error
 }
 
+type PriceTaskStore interface {
+	GetByID(ctx context.Context, taskID string) (*repository.FinancialAssetPriceTaskItem, error)
+	GetLatest(ctx context.Context, userID string) (*repository.FinancialAssetPriceTaskItem, error)
+	Put(ctx context.Context, item repository.FinancialAssetPriceTaskItem) error
+}
+
+// PriceQueue receives a message per price task for the financial-asset-price-update batch.
+type PriceQueue interface {
+	SendJSON(ctx context.Context, v any) error
+}
+
 type Deps struct {
-	Store Store
-	Now   func() time.Time
+	Store      Store
+	PriceTasks PriceTaskStore
+	PriceQueue PriceQueue
+	NewID      func() uuid.UUID
+	Now        func() time.Time
 }
 
 // Handler implements the generated StrictServerInterface.
@@ -49,6 +64,9 @@ type Handler struct {
 var _ gen.StrictServerInterface = (*Handler)(nil)
 
 func NewHandler(deps Deps) *Handler {
+	if deps.NewID == nil {
+		deps.NewID = uuid.New
+	}
 	if deps.Now == nil {
 		deps.Now = time.Now
 	}
@@ -71,7 +89,9 @@ func Register(mux *http.ServeMux, basePath string, h *Handler) {
 // Mount registers the FinancialAsset routes with the shared dependencies. It is an app.RegisterFunc.
 func Mount(mux *http.ServeMux, deps app.Deps) {
 	Register(mux, deps.Config.BasePath, NewHandler(Deps{
-		Store: repository.NewFinancialAssetRepository(deps.DynamoDB, deps.Config),
+		Store:      repository.NewFinancialAssetRepository(deps.DynamoDB, deps.Config),
+		PriceTasks: repository.NewFinancialAssetPriceTaskRepository(deps.DynamoDB, deps.Config),
+		PriceQueue: queue.New(deps.AWS, deps.Config.FinancialAssetPriceQueueURL, deps.Config.SQSEndpoint),
 	}))
 }
 
@@ -245,18 +265,6 @@ func (h *Handler) PutFinancialAssetSecuritiesById(ctx context.Context, req gen.P
 	}
 	return gen.PutFinancialAssetSecuritiesById200JSONResponse(openapi.FinancialAssetSecurityId{SecurityId: &req.SecurityId}), nil
 }
-
-// The price tasks need the financial-asset-price-update batch, so they have no API Gateway route until it is added.
-
-func (h *Handler) PostFinancialAssetPriceTasks(context.Context, gen.PostFinancialAssetPriceTasksRequestObject) (gen.PostFinancialAssetPriceTasksResponseObject, error) {
-	return nil, errNotImplemented
-}
-
-func (h *Handler) GetFinancialAssetPriceTasksById(context.Context, gen.GetFinancialAssetPriceTasksByIdRequestObject) (gen.GetFinancialAssetPriceTasksByIdResponseObject, error) {
-	return nil, errNotImplemented
-}
-
-var errNotImplemented = &apperror.Error{Status: http.StatusNotImplemented, Code: openapi.UNEXPECTEDERROR, Message: "Not implemented."}
 
 func (h *Handler) today() string { return h.Now().In(jst).Format(convert.DateLayout) }
 

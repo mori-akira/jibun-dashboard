@@ -250,6 +250,47 @@ module "batch_cardbook_check" {
   ]
 }
 
+# 三菱UFJアセットの API から基準価額を取得し、eMAXIS の価格を更新する。
+# 毎日の定期実行と、画面からの依頼 (API が SQS に送る) の両方で動く。
+# API の利用規約に、提供が深夜や早朝まで遅れる場合があるとあるので、定期実行は早朝にする
+module "batch_financial_asset_price_update" {
+  source          = "./modules/batch-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  batch_name      = "financial-asset-price-update"
+
+  lambda_timeout_seconds = 60
+  sqs_queue              = {}
+  schedule = {
+    expression  = "cron(0 6 * * ? *)"
+    description = "Update the prices of eMAXIS funds at 06:00 daily"
+  }
+
+  environment_variables = {
+    FINANCIAL_ASSET_SECURITIES_TABLE_NAME  = module.dynamodb["financial_asset_securities"].table_name
+    FINANCIAL_ASSET_PRICES_TABLE_NAME      = module.dynamodb["financial_asset_prices"].table_name
+    FINANCIAL_ASSET_PRICE_TASKS_TABLE_NAME = module.dynamodb["financial_asset_price_tasks"].table_name
+  }
+  policy_statements = [
+    {
+      sid       = "ReadLinkSecurities"
+      actions   = ["dynamodb:Scan", "dynamodb:Query", "dynamodb:UpdateItem"]
+      resources = [module.dynamodb["financial_asset_securities"].table_arn]
+    },
+    {
+      sid       = "SavePrices"
+      actions   = ["dynamodb:PutItem"]
+      resources = [module.dynamodb["financial_asset_prices"].table_arn]
+    },
+    {
+      sid       = "UpdateTasks"
+      actions   = ["dynamodb:UpdateItem"]
+      resources = [module.dynamodb["financial_asset_price_tasks"].table_arn]
+    },
+  ]
+}
+
 module "api_share" {
   source          = "./modules/api-lambda"
   application_tag = module.application.application_tag
@@ -479,7 +520,7 @@ module "api_cardbook" {
   ]
 }
 
-# 価格更新タスク (price-tasks) は、financial-asset-price-update バッチと一緒に追加する
+# 価格更新タスクを登録し、価格更新バッチの SQS キューに送る
 module "api_financialasset" {
   source          = "./modules/api-lambda"
   application_tag = module.application.application_tag
@@ -487,6 +528,9 @@ module "api_financialasset" {
   env_name        = var.env_name
   resource_name   = "financialasset"
 
+  environment_variables = {
+    FINANCIAL_ASSET_PRICE_QUEUE_URL = module.batch_financial_asset_price_update.sqs_queue_url
+  }
   dynamodb_actions = [
     "dynamodb:GetItem",
     "dynamodb:Query",
@@ -498,6 +542,14 @@ module "api_financialasset" {
     module.dynamodb["financial_asset_snapshots"].table_arn,
     module.dynamodb["financial_asset_securities"].table_arn,
     module.dynamodb["financial_asset_prices"].table_arn,
+    module.dynamodb["financial_asset_price_tasks"].table_arn,
+  ]
+  policy_statements = [
+    {
+      sid       = "SendPriceUpdateQueue"
+      actions   = ["sqs:SendMessage"]
+      resources = [module.batch_financial_asset_price_update.sqs_queue_arn]
+    },
   ]
 }
 
@@ -627,6 +679,8 @@ module "apigateway" {
         "PUT /api/v1/financial-assets/snapshots/{account}/{baseDate}",
         "DELETE /api/v1/financial-assets/snapshots/{account}/{baseDate}",
         "PUT /api/v1/financial-assets/securities/{securityId}",
+        "POST /api/v1/financial-assets/price-tasks",
+        "GET /api/v1/financial-assets/price-tasks/{taskId}",
       ]
       authorization = "JWT"
     }

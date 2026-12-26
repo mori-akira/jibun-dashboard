@@ -35,6 +35,8 @@ type Config struct {
 
 	// SalaryOcrQueueURL is the SQS queue that the salary-ocr batch reads.
 	SalaryOcrQueueURL string
+	// FinancialAssetPriceQueueURL is the SQS queue that the financial-asset-price-update batch reads.
+	FinancialAssetPriceQueueURL string
 	// SQSEndpoint overrides the SQS endpoint. Set it only for LocalStack.
 	SQSEndpoint string
 }
@@ -56,8 +58,9 @@ func Load() Config {
 		UserAssetsBucket:       os.Getenv("USER_ASSETS_BUCKET_NAME"),
 		UserAssetsURLExpiresIn: seconds("USER_ASSETS_BUCKET_DEFAULT_EXPIRES_IN", 3600),
 
-		SalaryOcrQueueURL: os.Getenv("SALARY_OCR_QUEUE_URL"),
-		SQSEndpoint:       os.Getenv("SQS_ENDPOINT"),
+		SalaryOcrQueueURL:           os.Getenv("SALARY_OCR_QUEUE_URL"),
+		FinancialAssetPriceQueueURL: os.Getenv("FINANCIAL_ASSET_PRICE_QUEUE_URL"),
+		SQSEndpoint:                 os.Getenv("SQS_ENDPOINT"),
 	}
 }
 

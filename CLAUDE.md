@@ -20,7 +20,8 @@ Monorepo containing frontend, backend, batch jobs, infrastructure, and supportin
 │   ├ salary-ocr/               — OCR processing for payslip images
 │   ├ vocabulary-check/         — Vocabulary quiz batch
 │   ├ qualification-expiry-check/ — Qualification expiry notifications
-│   └ cardbook-check/           — Cardbook check batch
+│   ├ cardbook-check/           — Cardbook check batch
+│   └ financial-asset-price-update/ — Fund price update (daily and on request)
 ├ e2e/      — Playwright end-to-end tests (TypeScript)
 └ tool/     — Go development utilities
     ├ dev-jwt/               — Generate a local JWT for api/cmd/local
