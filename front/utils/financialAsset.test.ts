@@ -11,10 +11,9 @@ import {
   formatSignedNumber,
   formatSignedYen,
   getCarriedAccounts,
+  getChange,
   getComposition,
   getLastImportedAt,
-  getLatestBaseDates,
-  getMonthlyChange,
   groupBySecurity,
   sumHoldings,
 } from "./financialAsset";
@@ -239,13 +238,6 @@ describe("取込の履歴", () => {
     snapshot("sbi", "2025-01-20"),
   ];
 
-  it("口座ごとの最新の基準日を返す", () => {
-    expect(Object.fromEntries(getLatestBaseDates(snapshots))).toEqual({
-      sbi: "2025-03-05",
-      nomura: "2025-01-10",
-    });
-  });
-
   it("口座ごとに、最後に取り込んだ日時を返す", () => {
     const result = getLastImportedAt([
       // 新しい基準日より後に、古い基準日を取り込み直した場合
@@ -279,22 +271,12 @@ describe("取込の履歴", () => {
   });
 });
 
-describe("getMonthlyChange", () => {
-  it("前月との差と割合を返す", () => {
-    expect(
-      getMonthlyChange([
-        transition("2025-01", 500),
-        transition("2025-02", 1000),
-        transition("2025-03", 900),
-      ]),
-    ).toEqual({ amount: -100, rate: -0.1 });
+describe("getChange", () => {
+  it("前の値からの差と割合を返す", () => {
+    expect(getChange(900, 1000)).toEqual({ amount: -100, rate: -0.1 });
   });
 
-  it("前月がなければ undefined、前月が0なら割合だけ undefined を返す", () => {
-    expect(getMonthlyChange([])).toBeUndefined();
-    expect(getMonthlyChange([transition("2025-01", 500)])).toBeUndefined();
-    expect(
-      getMonthlyChange([transition("2025-01", 0), transition("2025-02", 10)]),
-    ).toEqual({ amount: 10, rate: undefined });
+  it("前の値が0なら、割合は undefined を返す", () => {
+    expect(getChange(10, 0)).toEqual({ amount: 10, rate: undefined });
   });
 });

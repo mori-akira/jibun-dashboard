@@ -204,19 +204,6 @@ export function getLastImportedAt(
   return dates;
 }
 
-/** 口座ごとの、最新の取込の基準日。 */
-export function getLatestBaseDates(
-  snapshots: FinancialAssetSnapshot[],
-): Map<FinancialAssetAccount, string> {
-  const dates = new Map<FinancialAssetAccount, string>();
-  for (const { account, baseDate } of snapshots) {
-    if (baseDate > (dates.get(account) ?? "")) {
-      dates.set(account, baseDate);
-    }
-  }
-  return dates;
-}
-
 /** その月に取込がなく、前の月までの保有数量を引き継いでいる口座。 */
 export function getCarriedAccounts(
   targetMonth: string,
@@ -231,17 +218,6 @@ export function getCarriedAccounts(
       months.some((m) => m.account === account && m.month < targetMonth) &&
       !months.some((m) => m.account === account && m.month === targetMonth),
   );
-}
-
-/** 最新の月の評価額の、前月末からの増減。前月がなければ undefined。 */
-export function getMonthlyChange(
-  transitions: FinancialAssetTransition[],
-): { amount: number; rate?: number } | undefined {
-  const [previous, current] = transitions.slice(-2);
-  if (!previous || !current) {
-    return undefined;
-  }
-  return getChange(current.valuationAmount, previous.valuationAmount);
 }
 
 /** 前の値からの差と割合を返す。前の値が0なら、割合は undefined */

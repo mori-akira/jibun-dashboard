@@ -49,45 +49,11 @@
       />
     </Panel>
 
-    <Panel>
-      <h3>
-        <Icon name="tabler:coin-yen" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Summary</span>
-      </h3>
-      <dl class="flex flex-wrap gap-x-16 gap-y-4 mt-4 px-4">
-        <div>
-          <dt class="font-cursive text-sm">Valuation</dt>
-          <dd class="text-4xl font-bold">{{ formatYen(totals.valuation) }}</dd>
-        </div>
-        <div>
-          <dt class="font-cursive text-sm">Profit / Loss</dt>
-          <dd
-            :class="['text-2xl font-bold', getProfitClass(totals.profitLoss)]"
-          >
-            {{ formatSignedYen(totals.profitLoss) }}
-            <span class="text-base"
-              >({{ formatRate(totals.profitRate, true) }})</span
-            >
-          </dd>
-        </div>
-        <div>
-          <dt class="font-cursive text-sm">vs. Last Month-End</dt>
-          <dd
-            v-if="monthlyChange"
-            :class="[
-              'text-2xl font-bold',
-              getProfitClass(monthlyChange.amount),
-            ]"
-          >
-            {{ formatSignedYen(monthlyChange.amount) }}
-            <span class="text-base"
-              >({{ formatRate(monthlyChange.rate, true) }})</span
-            >
-          </dd>
-          <dd v-else class="text-2xl font-bold">-</dd>
-        </div>
-      </dl>
-    </Panel>
+    <SummaryPanel
+      :valuation="totals.valuation"
+      :cost="totals.cost"
+      :last-month-valuation="lastMonthValuation"
+    />
 
     <Panel wrapper-class="overflow-x-auto">
       <div class="flex justify-between items-start">
@@ -174,6 +140,7 @@ import ModalWindow from "~/components/common/ModalWindow.vue";
 import MultiOptionSelector from "~/components/common/MultiOptionSelector.vue";
 import Panel from "~/components/common/Panel.vue";
 import TextBox from "~/components/common/TextBox.vue";
+import SummaryPanel from "~/components/financial-asset/SummaryPanel.vue";
 import HoldingDetail from "~/components/financial-asset/holdings/HoldingDetail.vue";
 import HoldingsTable from "~/components/financial-asset/holdings/HoldingsTable.vue";
 import { useInfoDialog } from "~/composables/common/useDialog";
@@ -188,12 +155,7 @@ import {
   assetTypeLabels,
   depositTypeLabels,
   filterHoldings,
-  formatRate,
-  formatSignedYen,
-  formatYen,
-  getChange,
   getLastImportedAt,
-  getProfitClass,
   groupBySecurity,
   sumHoldings,
 } from "~/utils/financialAsset";
@@ -258,16 +220,12 @@ const filtered = computed(() =>
 );
 const totals = computed(() => sumHoldings(filtered.value));
 const securities = computed(() => groupBySecurity(filtered.value));
-const monthlyChange = computed(() => {
+const lastMonthValuation = computed(() => {
   const lastMonth = financialAssetStore.lastMonthHoldings;
   // 先月末までに取込がなければ、比べる対象がない
-  if (!lastMonth?.length) {
-    return undefined;
-  }
-  return getChange(
-    totals.value.valuation,
-    sumHoldings(filterHoldings(lastMonth, condition.value)).valuation,
-  );
+  return lastMonth?.length
+    ? sumHoldings(filterHoldings(lastMonth, condition.value)).valuation
+    : undefined;
 });
 
 // ── Last import ──────────────────────────────────────────────────────────────

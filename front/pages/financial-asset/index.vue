@@ -39,56 +39,11 @@
     </Panel>
 
     <template v-if="current">
-      <Panel>
-        <h3>
-          <Icon name="tabler:coin-yen" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Summary</span>
-        </h3>
-        <dl class="flex flex-wrap gap-x-16 gap-y-4 mt-4 px-4">
-          <div>
-            <dt class="font-cursive text-sm">Valuation</dt>
-            <dd class="text-4xl font-bold">
-              {{ formatYen(current.valuationAmount) }}
-            </dd>
-          </div>
-          <div>
-            <dt class="font-cursive text-sm">Profit / Loss</dt>
-            <dd :class="['text-2xl font-bold', getProfitClass(profitLoss)]">
-              {{ formatSignedYen(profitLoss) }}
-              <span class="text-base">({{ formatRate(profitRate, true) }})</span>
-            </dd>
-            <dd class="text-sm text-gray-600">
-              Cost {{ formatYen(current.costAmount) }}
-            </dd>
-          </div>
-          <div>
-            <dt class="font-cursive text-sm">vs. Last Month-End</dt>
-            <dd
-              v-if="monthlyChange"
-              :class="[
-                'text-2xl font-bold',
-                getProfitClass(monthlyChange.amount),
-              ]"
-            >
-              {{ formatSignedYen(monthlyChange.amount) }}
-              <span class="text-base"
-                >({{ formatRate(monthlyChange.rate, true) }})</span
-              >
-            </dd>
-            <dd v-else class="text-2xl font-bold">-</dd>
-            <dd class="text-sm text-gray-600">Including purchases and sales</dd>
-          </div>
-        </dl>
-        <p class="mt-4 px-4 text-sm text-gray-600">
-          <span
-            v-for="[account, date] in baseDates"
-            :key="account"
-            class="mr-4"
-          >
-            {{ accountLabels[account] }}: as of {{ date }}
-          </span>
-        </p>
-      </Panel>
+      <SummaryPanel
+        :valuation="current.valuationAmount"
+        :cost="current.costAmount"
+        :last-month-valuation="transitions.at(-2)?.valuationAmount"
+      />
 
       <div class="flex">
         <Panel wrapper-class="w-7/12 min-w-0">
@@ -111,7 +66,11 @@
             :tabs="compositionTabs"
             button-class="font-cursive whitespace-nowrap"
           >
-            <template v-for="tab in compositionTabs" :key="tab.slot" #[tab.slot]>
+            <template
+              v-for="tab in compositionTabs"
+              :key="tab.slot"
+              #[tab.slot]
+            >
               <CompositionBar
                 :items="getComposition(current, tab.slot)"
                 class="mt-6"
@@ -130,21 +89,13 @@ import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Button from "~/components/common/Button.vue";
 import Panel from "~/components/common/Panel.vue";
 import Tabs from "~/components/common/Tabs.vue";
+import SummaryPanel from "~/components/financial-asset/SummaryPanel.vue";
 import CompositionBar from "~/components/financial-asset/dashboard/CompositionBar.vue";
 import TransitionGraph from "~/components/financial-asset/dashboard/TransitionGraph.vue";
 import { useCommonStore } from "~/stores/common";
 import { useFinancialAssetStore } from "~/stores/financialAsset";
 import { withErrorHandling } from "~/utils/api-call";
-import {
-  accountLabels,
-  formatRate,
-  formatSignedYen,
-  formatYen,
-  getComposition,
-  getLatestBaseDates,
-  getMonthlyChange,
-  getProfitClass,
-} from "~/utils/financialAsset";
+import { getComposition } from "~/utils/financialAsset";
 import type { CompositionKey } from "~/utils/financialAsset";
 
 const commonStore = useCommonStore();
@@ -167,16 +118,6 @@ const snapshots = computed(() => financialAssetStore.snapshots ?? []);
 
 // 最後の月は当月で、現時点の値が入っている
 const current = computed(() => transitions.value.at(-1));
-const profitLoss = computed(() =>
-  current.value ? current.value.valuationAmount - current.value.costAmount : 0,
-);
-const profitRate = computed(() =>
-  current.value?.costAmount
-    ? profitLoss.value / current.value.costAmount
-    : undefined,
-);
-const monthlyChange = computed(() => getMonthlyChange(transitions.value));
-const baseDates = computed(() => getLatestBaseDates(snapshots.value));
 
 const compositionTabs: { label: string; slot: CompositionKey }[] = [
   { label: "Type", slot: "assetType" },
