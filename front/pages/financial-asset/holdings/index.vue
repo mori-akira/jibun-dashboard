@@ -42,65 +42,59 @@
       />
     </Panel>
 
+    <Panel>
+      <h3>
+        <Icon name="tabler:coin-yen" class="adjust-icon-4" />
+        <span class="font-cursive font-bold ml-2">Summary</span>
+      </h3>
+      <dl class="flex flex-wrap gap-x-16 gap-y-4 mt-4 px-4">
+        <div class="flex items-baseline gap-4">
+          <dt class="font-cursive">Valuation</dt>
+          <dd class="text-2xl font-bold">{{ formatYen(totals.valuation) }}</dd>
+        </div>
+        <div class="flex items-baseline gap-4">
+          <dt class="font-cursive">Profit / Loss</dt>
+          <dd
+            :class="['text-2xl font-bold', getProfitClass(totals.profitLoss)]"
+          >
+            {{ formatSignedYen(totals.profitLoss) }}
+            <span class="text-base"
+              >({{ formatRate(totals.profitRate, true) }})</span
+            >
+          </dd>
+        </div>
+      </dl>
+    </Panel>
+
     <Panel wrapper-class="overflow-x-auto">
       <div class="flex justify-between items-start">
         <h3>
           <Icon name="tabler:list" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Holdings</span>
         </h3>
-        <div class="flex items-center gap-4">
-          <span class="text-sm text-gray-600">
-            eMAXIS prices are updated daily at 6:00.
-          </span>
-          <Button
-            type="action"
-            size="small"
-            :disabled="isUpdatingPrices"
-            @click:button="onUpdatePrices"
-          >
-            <Icon
-              name="tabler:refresh"
-              :class="[
-                'text-base translate-y-0.5',
-                { 'animate-spin': isUpdatingPrices },
-              ]"
-            />
-            <span class="font-bold ml-2">{{
-              isUpdatingPrices ? "Updating..." : "Update Prices"
-            }}</span>
-          </Button>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-x-8 gap-y-2 mt-4">
-        <span>
-          <span class="font-cursive">Valuation</span>
-          <span class="font-bold ml-2">{{ formatYen(totals.valuation) }}</span>
-        </span>
-        <span>
-          <span class="font-cursive">Profit / Loss</span>
-          <span :class="['font-bold ml-2', getProfitClass(totals.profitLoss)]">
-            {{ formatSignedYen(totals.profitLoss) }} ({{
-              formatRate(totals.profitRate, true)
-            }})
-          </span>
-        </span>
-        <span class="text-sm text-gray-600">
-          <span
-            v-for="[account, date] in baseDates"
-            :key="account"
-            class="mr-4"
-          >
-            {{ accountLabels[account] }}: as of {{ date }}
-          </span>
-        </span>
+        <Button
+          type="action"
+          size="small"
+          :disabled="isUpdatingPrices"
+          @click:button="onUpdatePrices"
+        >
+          <Icon
+            name="tabler:refresh"
+            :class="[
+              'text-base translate-y-0.5',
+              { 'animate-spin': isUpdatingPrices },
+            ]"
+          />
+          <span class="font-bold ml-2">{{
+            isUpdatingPrices ? "Updating..." : "Update Prices"
+          }}</span>
+        </Button>
       </div>
 
       <div class="relative mt-4">
         <HoldingsTable
           :securities="securities"
-          :select-version="selectVersion"
-          @change:asset-type="onChangeAssetType"
+          @click:row="(security) => (selectedId = security.securityId)"
         />
         <LoadingOverlay
           :is-loading="isLoading"
@@ -110,6 +104,10 @@
         />
       </div>
     </Panel>
+
+    <ModalWindow :show-modal="!!selected" @close="selectedId = undefined">
+      <HoldingDetail v-if="selected" :security="selected" />
+    </ModalWindow>
 
     <Dialog
       :show-dialog="showInfoDialog"
@@ -125,23 +123,21 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 
-import type {
-  FinancialAssetPriceTaskStatus,
-  FinancialAssetType,
-} from "~/generated/api/client";
+import type { FinancialAssetPriceTaskStatus } from "~/generated/api/client";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Button from "~/components/common/Button.vue";
 import Dialog from "~/components/common/Dialog.vue";
 import LoadingOverlay from "~/components/common/LoadingOverlay.vue";
+import ModalWindow from "~/components/common/ModalWindow.vue";
 import MultiOptionSelector from "~/components/common/MultiOptionSelector.vue";
 import Panel from "~/components/common/Panel.vue";
+import HoldingDetail from "~/components/financial-asset/holdings/HoldingDetail.vue";
 import HoldingsTable from "~/components/financial-asset/holdings/HoldingsTable.vue";
 import { useInfoDialog } from "~/composables/common/useDialog";
 import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
 import { usePolling } from "~/composables/common/usePolling";
 import { useCommonStore } from "~/stores/common";
 import { useFinancialAssetStore } from "~/stores/financialAsset";
-import { withErrorHandling } from "~/utils/api-call";
 import { getErrorMessage } from "~/utils/error";
 import {
   accountLabels,
@@ -155,7 +151,7 @@ import {
   groupBySecurity,
   sumHoldings,
 } from "~/utils/financialAsset";
-import type { HoldingCondition, SecurityHolding } from "~/utils/financialAsset";
+import type { HoldingCondition } from "~/utils/financialAsset";
 
 const { t } = useI18n();
 const commonStore = useCommonStore();
@@ -204,27 +200,13 @@ const filtered = computed(() =>
 );
 const totals = computed(() => sumHoldings(filtered.value));
 const securities = computed(() => groupBySecurity(filtered.value));
-const baseDates = computed(
-  () => new Map(filtered.value.map((h) => [h.account, h.baseDate])),
+
+// ── Detail ───────────────────────────────────────────────────────────────────
+
+const selectedId = ref<string>();
+const selected = computed(() =>
+  securities.value.find((s) => s.securityId === selectedId.value),
 );
-
-// ── Asset type ───────────────────────────────────────────────────────────────
-
-const selectVersion = ref(0);
-const onChangeAssetType = async (
-  { securityId }: SecurityHolding,
-  assetType: FinancialAssetType,
-) => {
-  const result = await withErrorHandling(
-    () => financialAssetStore.putSecurity(securityId, assetType),
-    commonStore,
-  );
-  if (result) {
-    await fetchHoldings();
-  } else {
-    selectVersion.value++;
-  }
-};
 
 // ── Price update ─────────────────────────────────────────────────────────────
 

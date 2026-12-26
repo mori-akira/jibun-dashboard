@@ -2,7 +2,6 @@ import type {
   FinancialAssetAccount,
   FinancialAssetDepositType,
   FinancialAssetHolding,
-  FinancialAssetPriceSource,
   FinancialAssetSnapshot,
   FinancialAssetTransition,
   FinancialAssetType,
@@ -25,16 +24,13 @@ export const depositTypeLabels: Record<FinancialAssetDepositType, string> = {
   nisa_tsumitate: "NISA (Tsumitate)",
 };
 
-export const priceSourceLabels: Record<FinancialAssetPriceSource, string> = {
-  csv: "CSV",
-  mufg: "MUFG",
-};
-
 export const formatYen = (value: number) => `￥${value.toLocaleString()}`;
 
 const sign = (value: number) => (value > 0 ? "+" : value < 0 ? "-" : "");
 export const formatSignedYen = (value: number) =>
   `${sign(value)}${formatYen(Math.abs(value))}`;
+export const formatSignedNumber = (value: number) =>
+  `${sign(value)}${Math.abs(value).toLocaleString()}`;
 
 /** 割合を % にする。分母が0などで計算できない場合は「-」。 */
 export const formatRate = (value: number | undefined, signed = false) =>
@@ -112,8 +108,6 @@ export type SecurityHolding = HoldingTotals & {
   /** 数量で加重平均した取得単価（四捨五入） */
   unitCost: number;
   price: number;
-  priceDate: string;
-  priceSource: FinancialAssetPriceSource;
   /** 評価額の構成比。合計が0なら undefined */
   share?: number;
   details: FinancialAssetHolding[];
@@ -143,20 +137,13 @@ export function groupBySecurity(
       unitCost:
         details.length === 1 ? first.unitCost : Math.round(cost / quantity),
       price: first.price,
-      priceDate: first.priceDate,
-      priceSource: first.priceSource,
       share: total ? totals.valuation / total : undefined,
       details,
     };
   });
 }
 
-export type SecuritySortKey =
-  | "code"
-  | "name"
-  | "assetType"
-  | "valuation"
-  | "profitLoss";
+export type SecuritySortKey = "code" | "name" | "valuation" | "profitLoss";
 
 export function sortSecurities(
   securities: SecurityHolding[],

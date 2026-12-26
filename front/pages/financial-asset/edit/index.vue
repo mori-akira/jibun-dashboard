@@ -31,7 +31,7 @@
       </h3>
 
       <template v-if="!target">
-        <FileUploader wrapper-class="mt-4 h-48 flex-col" @upload="onSelectFile">
+        <FileUploader wrapper-class="mt-4 h-41 flex-col" @upload="onSelectFile">
           <div class="w-full flex justify-center">
             <Icon name="tabler:drag-drop" class="adjust-icon-2" />
             <span class="ml-2">Drag And Drop Holdings CSV Here</span>
@@ -39,9 +39,6 @@
           <div class="w-full flex justify-center mt-2">
             <Icon name="tabler:hand-click" class="adjust-icon-2" />
             <span class="ml-2">Or Click Here To Select One</span>
-          </div>
-          <div class="w-full flex justify-center mt-2 text-sm text-gray-600">
-            SBI / Nomura
           </div>
         </FileUploader>
         <MessageBox v-if="fileError" type="error" wrapper-class="mt-4 p-2">

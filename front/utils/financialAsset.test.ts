@@ -8,6 +8,7 @@ import {
   calcAmount,
   filterHoldings,
   formatRate,
+  formatSignedNumber,
   formatSignedYen,
   getCarriedAccounts,
   getComposition,
@@ -155,6 +156,10 @@ describe("format", () => {
     expect(formatSignedYen(1234)).toBe("+￥1,234");
     expect(formatSignedYen(-1234)).toBe("-￥1,234");
     expect(formatSignedYen(0)).toBe("￥0");
+    expect(formatSignedNumber(1234.5)).toBe("+1,234.5");
+    expect(formatSignedNumber(182.3 - 153.1)).toBe("+29.2");
+    expect(formatSignedNumber(-1234)).toBe("-1,234");
+    expect(formatSignedNumber(0)).toBe("0");
     expect(formatRate(-0.1234, true)).toBe("-12.3%");
     expect(formatRate(0.1234)).toBe("12.3%");
     expect(formatRate(undefined)).toBe("-");

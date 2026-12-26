@@ -2,7 +2,6 @@
   <div>
     <div class="flex flex-wrap items-center gap-x-8 gap-y-2 mt-4">
       <span class="font-bold">{{ accountLabels[account] }}</span>
-      <span>{{ rows.length }} holdings</span>
       <span>
         <span class="font-cursive">Valuation</span>
         <span class="font-bold ml-2">{{ formatYen(totals.valuation) }}</span>
@@ -23,9 +22,6 @@
       header-class="font-cursive h-8 bg-gray-800 text-white"
       body-class="h-12"
     />
-    <p class="mt-2 text-sm text-gray-600">
-      The unit cost and price of funds are per 10,000 units.
-    </p>
   </div>
 </template>
 
