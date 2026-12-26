@@ -94,7 +94,7 @@
       <div class="relative mt-4">
         <HoldingsTable
           :securities="securities"
-          @click:row="(security) => (selectedId = security.securityId)"
+          @click:row="(securityId) => (selectedId = securityId)"
         />
         <LoadingOverlay
           :is-loading="isLoading"

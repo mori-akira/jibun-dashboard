@@ -16,7 +16,6 @@ import {
   getLatestBaseDates,
   getMonthlyChange,
   groupBySecurity,
-  sortSecurities,
   sumHoldings,
 } from "./financialAsset";
 
@@ -133,22 +132,6 @@ describe("sumHoldings", () => {
       profitLoss: 0,
       profitRate: undefined,
     });
-  });
-});
-
-describe("sortSecurities", () => {
-  const groups = groupBySecurity(holdings);
-  const ids = (...args: Parameters<typeof sortSecurities>) =>
-    sortSecurities(...args).map((s) => s.securityId);
-
-  it("金額で並べ替える", () => {
-    expect(ids(groups, "valuation", "asc")).toEqual(["fund-1", "stock-1"]);
-    expect(ids(groups, "valuation", "desc")).toEqual(["stock-1", "fund-1"]);
-  });
-
-  it("コードのない銘柄は並び順によらず最後にする", () => {
-    expect(ids(groups, "code", "asc")).toEqual(["stock-1", "fund-1"]);
-    expect(ids(groups, "code", "desc")).toEqual(["stock-1", "fund-1"]);
   });
 });
 

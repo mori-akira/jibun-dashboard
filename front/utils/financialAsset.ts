@@ -143,26 +143,6 @@ export function groupBySecurity(
   });
 }
 
-export type SecuritySortKey = "code" | "name" | "valuation" | "profitLoss";
-
-export function sortSecurities(
-  securities: SecurityHolding[],
-  key: SecuritySortKey,
-  direction: "asc" | "desc",
-): SecurityHolding[] {
-  const order = direction === "asc" ? 1 : -1;
-  return [...securities].sort((a, b) => {
-    const [x, y] = [a[key], b[key]];
-    // コードのない銘柄は、並び順によらず最後にする
-    if (x === "" || y === "") {
-      return x === y ? 0 : x === "" ? 1 : -1;
-    }
-    return typeof x === "number" && typeof y === "number"
-      ? (x - y) * order
-      : String(x).localeCompare(String(y), "ja") * order;
-  });
-}
-
 export type CompositionKey = "assetType" | "account" | "depositType";
 
 const compositionLabels: Record<CompositionKey, Record<string, string>> = {

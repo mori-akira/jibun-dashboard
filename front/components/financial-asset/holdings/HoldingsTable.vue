@@ -1,120 +1,108 @@
 <template>
-  <div :class="wrapperClass">
-    <table class="w-full min-w-[56rem] table-fixed">
-      <thead>
-        <tr class="font-cursive h-10 bg-gray-800 text-white">
-          <th
-            v-for="column in columns"
-            :key="column.label"
-            :class="['px-2 border-l border-white', column.class]"
-            :aria-sort="
-              column.sortKey && column.sortKey === sortKey
-                ? sortDirection === 'asc'
-                  ? 'ascending'
-                  : 'descending'
-                : undefined
-            "
-          >
-            <button
-              v-if="column.sortKey"
-              type="button"
-              class="cursor-pointer hover:text-[#bbb]"
-              @click="onSort(column.sortKey)"
-            >
-              {{ column.label }}
-              <Icon
-                :name="
-                  sortDirection === 'asc'
-                    ? 'tabler:triangle-filled'
-                    : 'tabler:triangle-inverted-filled'
-                "
-                :class="[
-                  'text-[0.6rem]',
-                  { invisible: column.sortKey !== sortKey },
-                ]"
-              />
-            </button>
-            <template v-else>{{ column.label }}</template>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="s in sorted"
-          :key="s.securityId"
-          class="h-12 cursor-pointer hover:bg-[#efe] border-b border-[#333]"
-          @click="emit('click:row', s)"
-        >
-          <td class="px-2 text-center">{{ s.code }}</td>
-          <td class="px-2 py-1">{{ s.name }}</td>
-          <td class="px-2 text-right">{{ s.quantity.toLocaleString() }}</td>
-          <td class="px-2 text-right">{{ s.unitCost.toLocaleString() }}</td>
-          <td
-            :class="['px-2 text-right', getProfitClass(s.price - s.unitCost)]"
-          >
-            {{ s.price.toLocaleString() }}
-            <div class="text-xs">
-              {{ formatSignedNumber(s.price - s.unitCost) }}
-            </div>
-          </td>
-          <td class="px-2 text-right">{{ formatYen(s.valuation) }}</td>
-          <td :class="['px-2 text-right', getProfitClass(s.profitLoss)]">
-            {{ formatSignedYen(s.profitLoss) }}
-            <div class="text-xs">{{ formatRate(s.profitRate, true) }}</div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div v-if="securities.length === 0" class="text-center p-4 border-b">
-      No Item
-    </div>
-  </div>
+  <DataTable
+    :rows="rows"
+    :column-defs="columnDefs"
+    :init-sort-state="{ column: 'valuation', direction: 'desc' }"
+    row-clickable
+    table-class="min-w-[60rem]"
+    header-class="font-cursive h-8 bg-gray-800 text-white"
+    body-class="h-12"
+    @click:row="(row) => emit('click:row', row.securityId)"
+  >
+    <template #cell-price="{ row }">
+      {{ row.price.toLocaleString() }}
+      <div class="text-xs">
+        {{ formatSignedNumber(row.price - row.unitCost) }}
+      </div>
+    </template>
+    <template #cell-profitLoss="{ row }">
+      {{ formatSignedYen(row.profitLoss) }}
+      <div class="text-xs">{{ formatRate(row.profitRate, true) }}</div>
+    </template>
+    <template #cell-quantity="{ row }">
+      {{ row.quantity.toLocaleString() }}
+    </template>
+    <template #cell-unitCost="{ row }">
+      {{ row.unitCost.toLocaleString() }}
+    </template>
+    <template #cell-valuation="{ row }">
+      {{ formatYen(row.valuation) }}
+    </template>
+  </DataTable>
 </template>
 
 <script setup lang="ts">
+import DataTable from "~/components/common/DataTable.vue";
+import type { ColumnDef } from "~/components/common/DataTable.vue";
 import {
   formatRate,
   formatSignedNumber,
   formatSignedYen,
   formatYen,
   getProfitClass,
-  sortSecurities,
 } from "~/utils/financialAsset";
-import type { SecurityHolding, SecuritySortKey } from "~/utils/financialAsset";
+import type { SecurityHolding } from "~/utils/financialAsset";
 
 const props = defineProps<{
   securities: SecurityHolding[];
-  wrapperClass?: string;
 }>();
 
 const emit = defineEmits<{
-  (event: "click:row", security: SecurityHolding): void;
+  (event: "click:row", securityId: string): void;
 }>();
 
-const columns: { label: string; class?: string; sortKey?: SecuritySortKey }[] =
-  [
-    { label: "Code", class: "w-20", sortKey: "code" },
-    { label: "Name", sortKey: "name" },
-    { label: "Quantity", class: "w-24" },
-    { label: "Unit Cost", class: "w-24" },
-    { label: "Price", class: "w-32" },
-    { label: "Valuation", class: "w-32", sortKey: "valuation" },
-    { label: "Profit / Loss", class: "w-36", sortKey: "profitLoss" },
-  ];
+type Row = Omit<SecurityHolding, "code"> & { code?: string };
 
-const sortKey = ref<SecuritySortKey>("valuation");
-const sortDirection = ref<"asc" | "desc">("desc");
-const onSort = (key: SecuritySortKey) => {
-  if (sortKey.value === key) {
-    sortDirection.value = sortDirection.value === "asc" ? "desc" : "asc";
-    return;
-  }
-  sortKey.value = key;
-  // 金額は大きい順、それ以外は昇順から始める
-  sortDirection.value =
-    key === "valuation" || key === "profitLoss" ? "desc" : "asc";
-};
-const sorted = computed(() =>
-  sortSecurities(props.securities, sortKey.value, sortDirection.value),
+// コードのない銘柄は undefined にして、並び順によらず最後にする
+const rows = computed<Row[]>(() =>
+  props.securities.map((s) => ({ ...s, code: s.code || undefined })),
 );
+
+const columnDefs: ColumnDef<Row>[] = [
+  {
+    field: "code",
+    header: "Code",
+    sortable: true,
+    headerClass: "w-24",
+    bodyClass: "text-center",
+  },
+  { field: "name", header: "Name", sortable: true },
+  {
+    field: "quantity",
+    header: "Quantity",
+    sortable: true,
+    headerClass: "w-32",
+    bodyClass: "text-right",
+  },
+  {
+    field: "unitCost",
+    header: "Unit Cost",
+    sortable: true,
+    headerClass: "w-34",
+    bodyClass: "text-right",
+  },
+  {
+    field: "price",
+    header: "Price",
+    sortable: true,
+    headerClass: "w-28",
+    bodyClass: "text-right",
+    bodyClassFunction: (_, row) => getProfitClass(row.price - row.unitCost),
+  },
+  {
+    field: "valuation",
+    header: "Valuation",
+    sortable: true,
+    headerClass: "w-36",
+    bodyClass: "text-right",
+  },
+  {
+    field: "profitLoss",
+    header: "Profit / Loss",
+    sortable: true,
+    headerClass: "w-40",
+    bodyClass: "text-right",
+    bodyClassFunction: (_, row) => getProfitClass(row.profitLoss),
+  },
+];
 </script>
