@@ -49,12 +49,16 @@ module "dynamodb" {
 locals {
   bedrock_models = {
     sonnet = {
-      inference_profile_id = "global.anthropic.claude-sonnet-4-6"
-      foundation_model_id  = "anthropic.claude-sonnet-4-6"
+      inference_profile_id = "global.anthropic.claude-sonnet-5-6"
+      foundation_model_id  = "anthropic.claude-sonnet-5-6"
     }
     haiku = {
       inference_profile_id = "global.anthropic.claude-haiku-4-5-20251001-v1:0"
       foundation_model_id  = "anthropic.claude-haiku-4-5-20251001-v1:0"
+    }
+    haiku_5_5 = {
+      inference_profile_id = "global.anthropic.claude-haiku-5-5"
+      foundation_model_id  = "anthropic.claude-haiku-5-5"
     }
   }
 }
@@ -159,7 +163,7 @@ module "batch_vocabulary_check" {
     VOCABULARIES_TABLE_NAME             = module.dynamodb["vocabularies"].table_name
     VOCABULARY_TAGS_TABLE_NAME          = module.dynamodb["vocabulary_tags"].table_name
     VOCABULARY_CHECK_RESULTS_TABLE_NAME = module.dynamodb["vocabulary_check_results"].table_name
-    BEDROCK_MODEL_ID                    = local.bedrock_models.haiku.inference_profile_id
+    BEDROCK_MODEL_ID                    = local.bedrock_models.haiku_5_5.inference_profile_id
   }
   policy_statements = [
     {
@@ -189,8 +193,8 @@ module "batch_vocabulary_check" {
       sid     = "InvokeBedrock"
       actions = ["bedrock:InvokeModel"]
       resources = [
-        "arn:aws:bedrock:*::foundation-model/${local.bedrock_models.haiku.foundation_model_id}",
-        "arn:aws:bedrock:*:*:inference-profile/${local.bedrock_models.haiku.inference_profile_id}",
+        "arn:aws:bedrock:*::foundation-model/${local.bedrock_models.haiku_5_5.foundation_model_id}",
+        "arn:aws:bedrock:*:*:inference-profile/${local.bedrock_models.haiku_5_5.inference_profile_id}",
       ]
     },
   ]

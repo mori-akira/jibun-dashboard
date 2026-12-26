@@ -8,6 +8,7 @@ import pytest
 from index import (
     build_user_prompt,
     call_bedrock_check,
+    extract_text,
     get_all_users,
     get_check_result,
     get_env_or_raise,
@@ -351,3 +352,18 @@ class TestLambdaHandler:
             result = lambda_handler({}, None)
 
         assert result["errors"] == 1
+
+
+class TestExtractText:
+    def test_skips_reasoning_content(self):
+        response = {
+            "output": {
+                "message": {
+                    "content": [
+                        {"reasoningContent": {"reasoningText": {"text": "", "signature": "sig"}}},
+                        {"text": '{"a": 1}'},
+                    ]
+                }
+            }
+        }
+        assert extract_text(response) == '{"a": 1}'

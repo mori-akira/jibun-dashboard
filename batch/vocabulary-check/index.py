@@ -147,6 +147,12 @@ def build_user_prompt(
     )
 
 
+def extract_text(response: Dict[str, Any]) -> str:
+    """応答からテキストだけを取り出す（思考が有効なモデルは先頭に reasoningContent を返す）"""
+    content = response["output"]["message"]["content"]
+    return "".join(block["text"] for block in content if "text" in block)
+
+
 def call_bedrock_check(
     bedrock,
     model_id: str,
@@ -162,7 +168,7 @@ def call_bedrock_check(
                 system=[{"text": system_prompt}],
                 messages=[{"role": "user", "content": [{"text": user_prompt}]}],
             )
-            raw_json = response["output"]["message"]["content"][0]["text"]
+            raw_json = extract_text(response)
             logger.debug("Bedrock raw response: %s", raw_json)
             return json.loads(strip_code_fence(raw_json))
         except (BotoCoreError, ClientError) as e:

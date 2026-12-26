@@ -128,6 +128,12 @@ def load_prompts() -> Tuple[str, str]:
     return system_prompt, user_prompt
 
 
+def extract_text(response: Dict[str, Any]) -> str:
+    """応答からテキストだけを取り出す（思考が有効なモデルは先頭に reasoningContent を返す）"""
+    content = response["output"]["message"]["content"]
+    return "".join(block["text"] for block in content if "text" in block)
+
+
 def call_bedrock_ocr(
     bedrock,
     pdf_bytes: bytes,
@@ -163,7 +169,7 @@ def call_bedrock_ocr(
                     }
                 ],
             )
-            raw_json = response["output"]["message"]["content"][0]["text"]
+            raw_json = extract_text(response)
             result: Dict[str, Any] = json.loads(raw_json, parse_float=Decimal)
             return result
         except (BotoCoreError, ClientError) as e:

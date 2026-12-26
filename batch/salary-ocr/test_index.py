@@ -14,6 +14,7 @@ from index import (
     build_s3_key,
     call_bedrock_ocr,
     download_pdf_from_s3,
+    extract_text,
     get_boto3_clients,
     get_env_or_raise,
     lambda_handler,
@@ -575,3 +576,18 @@ class TestLambdaHandler:
 
         assert result == {"batchItemFailures": [{"itemIdentifier": "msg-fail"}]}
         assert mock_process_task.call_count == 2
+
+
+class TestExtractText:
+    def test_skips_reasoning_content(self):
+        response = {
+            "output": {
+                "message": {
+                    "content": [
+                        {"reasoningContent": {"reasoningText": {"text": "", "signature": "sig"}}},
+                        {"text": '{"a": 1}'},
+                    ]
+                }
+            }
+        }
+        assert extract_text(response) == '{"a": 1}'
