@@ -151,6 +151,35 @@ locals {
         }
       ]
     }
+    financial_asset_snapshots = {
+      table_name = "${var.app_name}-${var.env_name}-financial-asset-snapshots"
+      hash_key   = { name = "userId", type = "S" }
+      sort_key   = { name = "snapshotKey", type = "S" } # <account>#<baseDate>
+    }
+    financial_asset_securities = {
+      table_name = "${var.app_name}-${var.env_name}-financial-asset-securities"
+      hash_key   = { name = "userId", type = "S" }
+      sort_key   = { name = "securityId", type = "S" }
+    }
+    financial_asset_prices = {
+      table_name = "${var.app_name}-${var.env_name}-financial-asset-prices"
+      hash_key   = { name = "userId", type = "S" }
+      sort_key   = { name = "priceKey", type = "S" } # <securityId>#<priceDate>
+    }
+    financial_asset_price_tasks = {
+      table_name = "${var.app_name}-${var.env_name}-financial-asset-price-tasks"
+      hash_key   = { name = "taskId", type = "S" }
+      gsi = [
+        {
+          name            = "gsi_user_created_at"
+          hash_key_name   = "userId"
+          hash_key_type   = "S"
+          range_key_name  = "createdAt"
+          range_key_type  = "S"
+          projection_type = "ALL"
+        }
+      ]
+    }
     shared_links = {
       table_name = "${var.app_name}-${var.env_name}-shared-links"
       hash_key   = { name = "token", type = "S" }
