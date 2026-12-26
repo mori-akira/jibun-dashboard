@@ -211,20 +211,16 @@ describe("getComposition", () => {
     },
   ]);
 
-  it("区分ごとに合算し、保有のない区分を除く", () => {
-    expect(getComposition(target, "assetType")).toMatchObject([
+  it("種別ごとに合算し、保有のない種別を除く", () => {
+    expect(getComposition(target)).toMatchObject([
       { key: "stock", valuation: 600, share: 0.6 },
       { key: "fund", valuation: 400, share: 0.4 },
     ]);
-    expect(getComposition(target, "depositType")).toMatchObject([
-      { key: "specific", valuation: 900 },
-      { key: "nisa_growth", valuation: 100 },
-    ]);
   });
 
-  it("保有のない区分があっても色を変えない", () => {
+  it("保有のない種別があっても色を変えない", () => {
     const colors = (t: FinancialAssetTransition) =>
-      getComposition(t, "assetType").find((c) => c.key === "fund")?.color;
+      getComposition(t).find((c) => c.key === "fund")?.color;
     expect(
       colors({ ...target, breakdowns: target.breakdowns.slice(0, 1) }),
     ).toBe(colors(target));

@@ -150,18 +150,15 @@ export function groupBySecurity(
   });
 }
 
-export type CompositionKey = "assetType" | "account" | "depositType";
-
-const compositionLabels: Record<CompositionKey, Record<string, string>> = {
-  assetType: assetTypeLabels,
-  account: accountLabels,
-  depositType: depositTypeLabels,
+// 種別ごとに固定で割り当てる（金額の順位や、保有の有無で色を変えない）
+const COMPOSITION_COLORS: Record<FinancialAssetType, string> = {
+  stock: "#2a78d6",
+  etf: "#eb6834",
+  fund: "#1baf7a",
 };
-// 区分ごとに固定で割り当てる（金額の順位や、保有の有無で色を変えない）
-const COMPOSITION_COLORS = ["#2a78d6", "#eb6834", "#1baf7a"];
 
 export type CompositionItem = {
-  key: string;
+  key: FinancialAssetType;
   label: string;
   color: string;
   valuation: number;
@@ -169,22 +166,22 @@ export type CompositionItem = {
   share?: number;
 };
 
-/** 評価額の内訳を、指定した区分で集計する。保有のない区分は含めない。 */
-export function getComposition(
-  { breakdowns }: FinancialAssetTransition,
-  key: CompositionKey,
-): CompositionItem[] {
+/** 評価額の内訳を種別ごとに集計する。保有のない種別は含めない。 */
+export function getComposition({
+  breakdowns,
+}: FinancialAssetTransition): CompositionItem[] {
   const total = breakdowns.reduce((sum, b) => sum + b.valuationAmount, 0);
-  return Object.entries(compositionLabels[key]).flatMap(([value, label], i) => {
-    const items = breakdowns.filter((b) => b[key] === value);
+  const types = Object.keys(assetTypeLabels) as FinancialAssetType[];
+  return types.flatMap((key) => {
+    const items = breakdowns.filter((b) => b.assetType === key);
     if (items.length === 0) {
       return [];
     }
     const valuation = items.reduce((sum, b) => sum + b.valuationAmount, 0);
     return {
-      key: value,
-      label,
-      color: COMPOSITION_COLORS[i] ?? "#888",
+      key,
+      label: assetTypeLabels[key],
+      color: COMPOSITION_COLORS[key],
       valuation,
       share: total ? valuation / total : undefined,
     };

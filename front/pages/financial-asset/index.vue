@@ -46,7 +46,7 @@
       />
 
       <div class="flex">
-        <Panel wrapper-class="w-7/12 min-w-0">
+        <Panel wrapper-class="w-8/12 min-w-0">
           <h3>
             <Icon name="tabler:graph" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Transition</span>
@@ -57,26 +57,12 @@
             class="mt-4"
           />
         </Panel>
-        <Panel wrapper-class="w-5/12 min-w-0">
+        <Panel wrapper-class="w-4/12 min-w-0">
           <h3>
-            <Icon name="tabler:chart-bar" class="adjust-icon-4" />
+            <Icon name="tabler:chart-donut" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Composition</span>
           </h3>
-          <Tabs
-            :tabs="compositionTabs"
-            button-class="font-cursive whitespace-nowrap"
-          >
-            <template
-              v-for="tab in compositionTabs"
-              :key="tab.slot"
-              #[tab.slot]
-            >
-              <CompositionBar
-                :items="getComposition(current, tab.slot)"
-                class="mt-6"
-              />
-            </template>
-          </Tabs>
+          <CompositionGraph :items="getComposition(current)" class="mt-4" />
         </Panel>
       </div>
     </template>
@@ -88,15 +74,13 @@ import AnchorLink from "~/components/common/AnchorLink.vue";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Button from "~/components/common/Button.vue";
 import Panel from "~/components/common/Panel.vue";
-import Tabs from "~/components/common/Tabs.vue";
 import SummaryPanel from "~/components/financial-asset/SummaryPanel.vue";
-import CompositionBar from "~/components/financial-asset/dashboard/CompositionBar.vue";
+import CompositionGraph from "~/components/financial-asset/dashboard/CompositionGraph.vue";
 import TransitionGraph from "~/components/financial-asset/dashboard/TransitionGraph.vue";
 import { useCommonStore } from "~/stores/common";
 import { useFinancialAssetStore } from "~/stores/financialAsset";
 import { withErrorHandling } from "~/utils/api-call";
 import { getComposition } from "~/utils/financialAsset";
-import type { CompositionKey } from "~/utils/financialAsset";
 
 const commonStore = useCommonStore();
 const financialAssetStore = useFinancialAssetStore();
@@ -118,10 +102,4 @@ const snapshots = computed(() => financialAssetStore.snapshots ?? []);
 
 // 最後の月は当月で、現時点の値が入っている
 const current = computed(() => transitions.value.at(-1));
-
-const compositionTabs: { label: string; slot: CompositionKey }[] = [
-  { label: "Type", slot: "assetType" },
-  { label: "Account", slot: "account" },
-  { label: "Deposit", slot: "depositType" },
-];
 </script>

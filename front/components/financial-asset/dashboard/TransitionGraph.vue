@@ -1,43 +1,8 @@
 <template>
-  <div>
-    <div class="h-72">
-      <ClientOnly>
-        <Line :data="chartData" :options="chartOptions" />
-      </ClientOnly>
-    </div>
-    <p v-if="hasCarried" class="mt-2 text-sm text-gray-600">
-      Hollow points include holdings carried over from an earlier month.
-    </p>
-    <details class="mt-2">
-      <summary class="cursor-pointer font-cursive text-sm">Show Table</summary>
-      <table class="mt-2 w-full max-w-3xl text-sm">
-        <thead>
-          <tr class="font-cursive border-b border-[#999]">
-            <th class="px-2 text-left">Month</th>
-            <th class="px-2 text-right">Valuation</th>
-            <th class="px-2 text-right">Cost</th>
-            <th class="px-2 text-right">Profit / Loss</th>
-            <th class="px-2 text-left">Carried Over</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="m in months.toReversed()" :key="m.targetMonth">
-            <td class="px-2">{{ m.targetMonth }}</td>
-            <td class="px-2 text-right">{{ formatYen(m.valuationAmount) }}</td>
-            <td class="px-2 text-right">{{ formatYen(m.costAmount) }}</td>
-            <td
-              :class="[
-                'px-2 text-right',
-                getProfitClass(m.valuationAmount - m.costAmount),
-              ]"
-            >
-              {{ formatSignedYen(m.valuationAmount - m.costAmount) }}
-            </td>
-            <td class="px-2">{{ m.carried }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </details>
+  <div class="h-72">
+    <ClientOnly>
+      <Line :data="chartData" :options="chartOptions" />
+    </ClientOnly>
   </div>
 </template>
 
@@ -51,10 +16,8 @@ import type {
 } from "~/generated/api/client";
 import {
   accountLabels,
-  formatSignedYen,
   formatYen,
   getCarriedAccounts,
-  getProfitClass,
 } from "~/utils/financialAsset";
 
 const VALUATION_COLOR = "#2a78d6";
@@ -73,21 +36,14 @@ const months = computed(() =>
       .join(", "),
   })),
 );
-const hasCarried = computed(() => months.value.some((m) => m.carried));
 
 const chartData = computed(() => {
-  // 引き継いだ値を含む月は、点を白抜きにする
   const line = (label: string, color: string, data: number[]) => ({
     label,
     data,
     borderColor: color,
     borderWidth: 2,
     backgroundColor: color,
-    pointBackgroundColor: months.value.map((m) =>
-      m.carried ? "#ffffff" : color,
-    ),
-    pointBorderColor: color,
-    pointBorderWidth: 2,
     pointRadius: 4,
     pointHoverRadius: 6,
   });
@@ -137,11 +93,6 @@ const chartOptions = computed(() => ({
       callbacks: {
         label: (item: TooltipItem<"line">) =>
           ` ${item.dataset.label}: ${formatYen(item.parsed.y ?? 0)}`,
-        // 白抜きの点でも、系列の色を示す
-        labelColor: ({ dataset }: TooltipItem<"line">) => ({
-          borderColor: String(dataset.borderColor),
-          backgroundColor: String(dataset.borderColor),
-        }),
         footer: (items: TooltipItem<"line">[]) => {
           const month = months.value[items[0]?.dataIndex ?? -1];
           return month?.carried ? `Carried over: ${month.carried}` : "";
