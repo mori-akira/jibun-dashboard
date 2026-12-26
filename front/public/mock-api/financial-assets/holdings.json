@@ -1,0 +1,37 @@
+[
+  {
+    "securityId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "code": "0001",
+    "name": "サンプル株式",
+    "assetType": "stock",
+    "account": "sbi",
+    "baseDate": "2025-01-10",
+    "depositType": "specific",
+    "quantity": 100,
+    "unitCost": 2000,
+    "priceUnit": 1,
+    "price": 2500,
+    "priceDate": "2025-01-10",
+    "priceSource": "csv",
+    "costAmount": 200000,
+    "valuationAmount": 250000,
+    "profitLoss": 50000
+  },
+  {
+    "securityId": "31e17aea-0de3-4334-8cd3-6241ffb70082",
+    "name": "サンプル投資信託",
+    "assetType": "fund",
+    "account": "nomura",
+    "baseDate": "2025-01-08",
+    "depositType": "nisa_growth",
+    "quantity": 100000,
+    "unitCost": 15000,
+    "priceUnit": 10000,
+    "price": 18000,
+    "priceDate": "2025-01-14",
+    "priceSource": "mufg",
+    "costAmount": 150000,
+    "valuationAmount": 180000,
+    "profitLoss": 30000
+  }
+]

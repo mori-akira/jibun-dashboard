@@ -9,7 +9,7 @@
       </span>
       <span>
         <span class="font-cursive">Profit / Loss</span>
-        <span :class="['font-bold ml-2', profitClass(totals.profitLoss)]">{{
+        <span :class="['font-bold ml-2', getProfitClass(totals.profitLoss)]">{{
           formatSignedYen(totals.profitLoss)
         }}</span>
       </span>
@@ -40,6 +40,9 @@ import {
   assetTypeLabels,
   calcAmount,
   depositTypeLabels,
+  formatSignedYen,
+  formatYen,
+  getProfitClass,
 } from "~/utils/financialAsset";
 
 const props = defineProps<{
@@ -59,12 +62,6 @@ type Row = {
   profitLoss: string;
   profitLossValue: number;
 };
-
-const formatYen = (value: number) => `￥${value.toLocaleString()}`;
-const formatSignedYen = (value: number) =>
-  `${value > 0 ? "+" : value < 0 ? "-" : ""}${formatYen(Math.abs(value))}`;
-const profitClass = (value: number) =>
-  value > 0 ? "text-green-700" : value < 0 ? "text-red-700" : "";
 
 const amounts = computed(() =>
   props.holdings.map((h) => {
@@ -151,7 +148,7 @@ const columnDefs: ColumnDef<Row>[] = [
     header: "Profit / Loss",
     headerClass: "w-36",
     bodyClass: "text-right",
-    bodyClassFunction: (_, row) => profitClass(row.profitLossValue),
+    bodyClassFunction: (_, row) => getProfitClass(row.profitLossValue),
   },
 ];
 </script>

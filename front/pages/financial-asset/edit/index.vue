@@ -1,11 +1,24 @@
 <template>
   <div>
-    <Breadcrumb
-      :items="[
-        { text: 'Financial Asset', iconName: 'tabler:chart-pie' },
-        { text: 'Import', iconName: 'tabler:file-import' },
-      ]"
-    />
+    <div class="flex justify-between">
+      <Breadcrumb
+        :items="[
+          { text: 'Financial Asset', iconName: 'tabler:chart-pie' },
+          { text: 'Import', iconName: 'tabler:file-import' },
+        ]"
+      />
+      <div class="flex items-center mr-4">
+        <Button
+          type="navigation"
+          size="small"
+          button-class="w-32"
+          @click:button="() => navigateTo('/financial-asset/holdings')"
+        >
+          <Icon name="tabler:list" class="text-base translate-y-0.5" />
+          <span class="font-cursive ml-2">Holdings</span>
+        </Button>
+      </div>
+    </div>
 
     <Panel wrapper-class="overflow-x-auto">
       <h3>
