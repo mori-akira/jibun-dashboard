@@ -141,8 +141,10 @@ export default defineNuxtConfig({
         },
       ],
     },
-    workbox: {
+    generateSW: {
       navigateFallback: process.env.NUXT_PUBLIC_BASE_URL || "/",
+      // S3 は拡張子なしの /200 と /404 を返せず、事前キャッシュ全体が失敗するため除く
+      globIgnores: ["200.html", "404.html"],
     },
   },
 });
