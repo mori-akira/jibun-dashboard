@@ -1,3 +1,4 @@
 <template>
+  <NuxtPwaManifest />
   <NuxtLayout />
 </template>
