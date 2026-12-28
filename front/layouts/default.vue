@@ -66,14 +66,6 @@ const {
 } = useConfirmDialog();
 
 router.beforeEach(async (to, _, next) => {
-  // モバイルの場合はモバイル用のトップへ
-  if (import.meta.client) {
-    const isMobile = window.matchMedia("(max-width: 768px)").matches;
-    if (isMobile && !to.path.startsWith("/m")) {
-      return next("/m");
-    }
-  }
-
   // 画面遷移時の未保存変更確認
   if (commonStore.hasUnsavedChange) {
     next(false);
