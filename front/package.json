@@ -4,6 +4,7 @@
   "description": "Nuxt.js Front for Jibun Dashboard",
   "author": "mori-akira",
   "license": "MIT",
+  "type": "module",
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev --port 3333",

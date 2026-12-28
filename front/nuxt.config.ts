@@ -25,9 +25,21 @@ export default defineNuxtConfig({
           FieldArray: "VeeFieldArray",
           ErrorMessage: "VeeErrorMessage",
         },
+        // zod はフォームの検証には使わないため、連携パッケージを探させない
+        typedSchemaPackage: "none",
       },
     ],
     "nuxt-codemirror",
+    // nuxt-codemirror が自動インポートに存在しない .ts を指定しているため、拡張子を外して .js を参照させる
+    (_options, nuxt) => {
+      nuxt.hook("imports:extend", (imports) => {
+        for (const item of imports) {
+          if (item.name === "useNuxtCodeMirror") {
+            item.from = item.from.replace(/\.ts$/, "");
+          }
+        }
+      });
+    },
     "@vite-pwa/nuxt",
   ],
   i18n: {
@@ -39,7 +51,7 @@ export default defineNuxtConfig({
       cookieKey: "i18n_redirected",
       redirectOn: "root",
     },
-    vueI18n: "app/i18n.config.ts",
+    vueI18n: "i18n.config.ts",
   },
   runtimeConfig: {
     public: {

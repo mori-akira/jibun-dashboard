@@ -36,7 +36,7 @@ npm run build
 ## Architecture & Directory Structure
 
 ```
-app/            # Nuxt app config (i18n)
+i18n/           # vue-i18n config
 assets/css/     # Global CSS (Tailwind entry point)
 components/
   app/          # Desktop header / navigation
