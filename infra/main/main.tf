@@ -674,6 +674,7 @@ module "apigateway" {
       invoke_arn    = module.api_financialasset.invoke_arn
       route_keys = [
         "GET /api/v1/financial-assets/holdings",
+        "PUT /api/v1/financial-assets/holdings/{securityId}",
         "GET /api/v1/financial-assets/transitions",
         "GET /api/v1/financial-assets/snapshots",
         "PUT /api/v1/financial-assets/snapshots/{account}/{baseDate}",

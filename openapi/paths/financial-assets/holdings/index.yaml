@@ -22,8 +22,8 @@ get:
           schema:
             type: array
             items:
-              $ref: "../../openapi.yaml#/components/schemas/FinancialAssetHolding"
+              $ref: "../../../openapi.yaml#/components/schemas/FinancialAssetHolding"
           example:
-            $ref: "../../examples/financial-assets/holdings/get.json"
+            $ref: "../../../examples/financial-assets/holdings/get.json"
     "400":
-      $ref: "../../openapi.yaml#/components/responses/BadRequest"
+      $ref: "../../../openapi.yaml#/components/responses/BadRequest"

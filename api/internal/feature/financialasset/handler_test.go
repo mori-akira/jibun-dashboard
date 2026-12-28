@@ -68,6 +68,15 @@ func (f *fakeStore) SaveImport(_ context.Context, in repository.FinancialAssetIm
 	f.deletePrices(in.StalePrices)
 	return nil
 }
+func (f *fakeStore) SaveHoldings(_ context.Context, snapshots []repository.FinancialAssetSnapshotItem, price *repository.FinancialAssetPriceItem) error {
+	for _, s := range snapshots {
+		f.snapshots[[2]string{s.UserID, s.SnapshotKey}] = s
+	}
+	if price != nil {
+		f.prices[[2]string{price.UserID, price.PriceKey}] = *price
+	}
+	return nil
+}
 func (f *fakeStore) DeleteSnapshot(_ context.Context, u, key string, stale []repository.FinancialAssetPriceItem) error {
 	delete(f.snapshots, [2]string{u, key})
 	f.deletePrices(stale)
@@ -309,6 +318,85 @@ func TestTransitions(t *testing.T) {
 
 	b := get[openapi.FinancialAssetTransition](e, "/transitions?targetMonthTo=2026-01")[1].Breakdowns
 	e.equal("breakdowns", b, "[{nomura fund 500 nisa_growth 600} {sbi stock 2000 specific 2200}]")
+}
+
+func TestPutHoldings(t *testing.T) {
+	detail := func(account, deposit string, quantity, cost float64) string {
+		return fmt.Sprintf(`{"account":%q,"depositType":%q,"quantity":%v,"unitCost":%v}`, account, deposit, quantity, cost)
+	}
+	// Today is 2026-03-15. SBI and Nomura both hold "1"; Nomura holds it in two deposits, between other securities.
+	setup := func(t *testing.T) (*env, string, func(status int, user, id string, price float64, details ...string)) {
+		e := newEnv(t)
+		e.put(200, "sbi/2026-02-10", stock("1", 5, 100, 100))
+		e.put(200, "sbi/2026-03-01", stock("1", 10, 100, 110))
+		e.put(200, "nomura/2026-03-02", stock("2", 1, 1, 1), stock("1", 20, 90, 120), strings.Replace(stock("1", 30, 95, 120), "specific", "nisa_growth", 1), stock("3", 1, 1, 1))
+		id := ""
+		for _, h := range e.holdings("") {
+			if *h.Code == "1" {
+				id = h.SecurityId.String()
+			}
+		}
+		return e, id, func(status int, user, id string, price float64, details ...string) {
+			t.Helper()
+			body := fmt.Sprintf(`{"price":%v,"details":[%s]}`, price, strings.Join(details, ","))
+			testutil.AssertStatus(t, testutil.Do(e.server, http.MethodPut, base+"/holdings/"+id, user, body), status)
+		}
+	}
+	list := func(e *env, query string) string {
+		var parts []string
+		for _, h := range e.holdings(query) {
+			parts = append(parts, fmt.Sprintf("%s:%s:%s:%v@%v/%v", h.Account, *h.Code, h.DepositType, h.Quantity, h.UnitCost, h.Price))
+		}
+		return strings.Join(parts, " ")
+	}
+	all := []string{detail("sbi", "specific", 10, 100), detail("nomura", "specific", 20, 90), detail("nomura", "nisa_growth", 30, 95)}
+
+	t.Run("corrects the current snapshots and records today's price", func(t *testing.T) {
+		e, id, put := setup(t)
+		before := ofUser(e.store.snapshots, "user-1")
+		e.now = e.now.Add(time.Hour)
+		put(200, "user-1", id, 130.5, detail("nomura", "nisa_tsumitate", 21, 91), detail("sbi", "specific", 11, 101.5), detail("nomura", "nisa_growth", 30, 95))
+		e.equal("holdings", list(e, ""), "nomura:2:specific:1@1/1 nomura:1:nisa_tsumitate:21@91/130.5 nomura:1:nisa_growth:30@95/130.5 nomura:3:specific:1@1/1 sbi:1:specific:11@101.5/130.5")
+		h := e.holdings("")[1]
+		e.equal("price", []any{h.PriceDate, h.PriceSource, h.BaseDate}, "[2026-03-15 manual 2026-03-02]")
+		e.equal("the price of yesterday", e.holdings("?baseDate=2026-03-14")[1].Price, 120)
+		e.equal("the older snapshot", list(e, "?baseDate=2026-02-28"), "sbi:1:specific:5@100/100")
+		after := ofUser(e.store.snapshots, "user-1")
+		e.equal("snapshots", len(after), len(before))
+		e.equal("time of the import", after[0].UpdatedAt, before[0].UpdatedAt)
+	})
+
+	t.Run("an unchanged price is not recorded", func(t *testing.T) {
+		e, id, put := setup(t)
+		n := len(e.store.prices)
+		put(200, "user-1", id, 120, all...)
+		e.equal("prices", len(e.store.prices), n)
+	})
+
+	t.Run("the next import replaces the corrections", func(t *testing.T) {
+		e, id, put := setup(t)
+		put(200, "user-1", id, 130, detail("sbi", "specific", 11, 101), all[1], all[2])
+		e.put(200, "sbi/2026-03-15", stock("1", 12, 102, 140))
+		holdings := e.holdings("")
+		h := holdings[len(holdings)-1]
+		e.equal("sbi", []any{h.Quantity, h.UnitCost, h.Price, h.PriceSource}, "[12 102 140 csv]")
+	})
+
+	t.Run("rejects", func(t *testing.T) {
+		e, id, put := setup(t)
+		before := list(e, "")
+		put(400, "user-1", id, 130, all[0], all[1], detail("nomura", "specific", 1, 1)) // duplicated deposit
+		put(400, "user-1", id, 130, all[1], all[2])                                     // the account sbi is missing
+		put(400, "user-1", id, 130)
+		put(400, "user-1", id, 130, detail("sbi", "specific", 0, 100), all[1], all[2])
+		put(400, "user-1", id, -1, all...)
+		put(404, "user-2", id, 130, all...)
+		put(404, "user-1", "11111111-1111-1111-1111-111111111111", 130, all...)
+		put(401, "", id, 130, all...)
+		e.equal("holdings", list(e, ""), before)
+		// "2" is only in Nomura.
+		put(400, "user-1", e.holdings("")[0].SecurityId.String(), 1, detail("nomura", "specific", 1, 1), detail("sbi", "specific", 1, 1))
+	})
 }
 
 func TestPutSecurity(t *testing.T) {

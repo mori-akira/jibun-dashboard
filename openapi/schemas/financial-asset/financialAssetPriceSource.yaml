@@ -1,5 +1,6 @@
 type: string
-description: 価格の取得元（csv=証券会社のCSV、mufg=三菱UFJアセットマネジメントのAPI）
+description: 価格の取得元（csv=証券会社のCSV、mufg=三菱UFJアセットマネジメントのAPI、manual=画面からの入力）
 enum:
   - csv
   - mufg
+  - manual

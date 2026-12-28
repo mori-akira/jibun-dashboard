@@ -1,0 +1,28 @@
+type: object
+description: 銘柄の保有明細（口座・預り区分ごと）
+
+required:
+  - account
+  - depositType
+  - quantity
+  - unitCost
+
+properties:
+  account:
+    $ref: "./financialAssetAccount.yaml"
+
+  depositType:
+    $ref: "./financialAssetDepositType.yaml"
+
+  quantity:
+    description: 保有数量（株または口）
+    type: number
+    format: double
+    minimum: 0
+    exclusiveMinimum: true
+
+  unitCost:
+    description: 取得単価（株式・ETFは1株、投資信託は10000口あたり、円）
+    type: number
+    format: double
+    minimum: 0

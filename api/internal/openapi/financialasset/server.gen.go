@@ -22,6 +22,9 @@ type ServerInterface interface {
 	// GetFinancialAssetHoldings 保有銘柄取得
 	// (GET /financial-assets/holdings)
 	GetFinancialAssetHoldings(w http.ResponseWriter, r *http.Request, params GetFinancialAssetHoldingsParams)
+	// PutFinancialAssetHoldingsById 保有更新(銘柄ID)
+	// (PUT /financial-assets/holdings/{securityId})
+	PutFinancialAssetHoldingsById(w http.ResponseWriter, r *http.Request, securityId openapi_types.UUID)
 	// PostFinancialAssetPriceTasks 価格更新タスク開始
 	// (POST /financial-assets/price-tasks)
 	PostFinancialAssetPriceTasks(w http.ResponseWriter, r *http.Request)
@@ -78,6 +81,32 @@ func (siw *ServerInterfaceWrapper) GetFinancialAssetHoldings(w http.ResponseWrit
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetFinancialAssetHoldings(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutFinancialAssetHoldingsById operation middleware
+func (siw *ServerInterfaceWrapper) PutFinancialAssetHoldingsById(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "securityId" -------------
+	var securityId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "securityId", r.PathValue("securityId"), &securityId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "securityId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutFinancialAssetHoldingsById(w, r, securityId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -417,6 +446,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	}
 
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/financial-assets/holdings", wrapper.GetFinancialAssetHoldings)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/financial-assets/holdings/{securityId}", wrapper.PutFinancialAssetHoldingsById)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/financial-assets/price-tasks", wrapper.PostFinancialAssetPriceTasks)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/financial-assets/price-tasks/{taskId}", wrapper.GetFinancialAssetPriceTasksById)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/financial-assets/securities/{securityId}", wrapper.PutFinancialAssetSecuritiesById)
@@ -464,6 +494,57 @@ func (response GetFinancialAssetHoldings400JSONResponse) VisitGetFinancialAssetH
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutFinancialAssetHoldingsByIdRequestObject struct {
+	SecurityId openapi_types.UUID `json:"securityId"`
+	Body       *PutFinancialAssetHoldingsByIdJSONRequestBody
+}
+
+type PutFinancialAssetHoldingsByIdResponseObject interface {
+	VisitPutFinancialAssetHoldingsByIdResponse(w http.ResponseWriter) error
+}
+
+type PutFinancialAssetHoldingsById200JSONResponse FinancialAssetSecurityId
+
+func (response PutFinancialAssetHoldingsById200JSONResponse) VisitPutFinancialAssetHoldingsByIdResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutFinancialAssetHoldingsById400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response PutFinancialAssetHoldingsById400JSONResponse) VisitPutFinancialAssetHoldingsByIdResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutFinancialAssetHoldingsById404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response PutFinancialAssetHoldingsById404JSONResponse) VisitPutFinancialAssetHoldingsByIdResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -763,6 +844,9 @@ type StrictServerInterface interface {
 	// GetFinancialAssetHoldings 保有銘柄取得
 	// (GET /financial-assets/holdings)
 	GetFinancialAssetHoldings(ctx context.Context, request GetFinancialAssetHoldingsRequestObject) (GetFinancialAssetHoldingsResponseObject, error)
+	// PutFinancialAssetHoldingsById 保有更新(銘柄ID)
+	// (PUT /financial-assets/holdings/{securityId})
+	PutFinancialAssetHoldingsById(ctx context.Context, request PutFinancialAssetHoldingsByIdRequestObject) (PutFinancialAssetHoldingsByIdResponseObject, error)
 	// PostFinancialAssetPriceTasks 価格更新タスク開始
 	// (POST /financial-assets/price-tasks)
 	PostFinancialAssetPriceTasks(ctx context.Context, request PostFinancialAssetPriceTasksRequestObject) (PostFinancialAssetPriceTasksResponseObject, error)
@@ -847,6 +931,39 @@ func (sh *strictHandler) GetFinancialAssetHoldings(w http.ResponseWriter, r *htt
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetFinancialAssetHoldingsResponseObject); ok {
 		if err := validResponse.VisitGetFinancialAssetHoldingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PutFinancialAssetHoldingsById operation middleware
+func (sh *strictHandler) PutFinancialAssetHoldingsById(w http.ResponseWriter, r *http.Request, securityId openapi_types.UUID) {
+	var request PutFinancialAssetHoldingsByIdRequestObject
+
+	request.SecurityId = securityId
+
+	var body PutFinancialAssetHoldingsByIdJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PutFinancialAssetHoldingsById(ctx, request.(PutFinancialAssetHoldingsByIdRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PutFinancialAssetHoldingsById")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PutFinancialAssetHoldingsByIdResponseObject); ok {
+		if err := validResponse.VisitPutFinancialAssetHoldingsByIdResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -2,40 +2,30 @@ import { useI18n } from "vue-i18n";
 
 import type { FinancialAssetPriceTaskStatus } from "~/generated/api/client";
 import { useInfoDialog } from "~/composables/common/useDialog";
-import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
 import { usePolling } from "~/composables/common/usePolling";
+import { useHoldingSearch } from "~/composables/financial-asset/useHoldingSearch";
 import { useCommonStore } from "~/stores/common";
 import { useFinancialAssetStore } from "~/stores/financialAsset";
 import { getErrorMessage } from "~/utils/error";
-import {
-  accountLabels,
-  assetTypeLabels,
-  depositTypeLabels,
-  filterHoldings,
-  groupBySecurity,
-  sumHoldings,
-} from "~/utils/financialAsset";
-import type { HoldingCondition } from "~/utils/financialAsset";
+import { filterHoldings, sumHoldings } from "~/utils/financialAsset";
 
-/** 保有一覧の絞り込み・集計・価格の更新。PC とモバイルの画面で共有する。 */
+/** 保有一覧の集計と価格の更新。PC とモバイルの画面で共有する。 */
 export function useHoldings() {
   const { t } = useI18n();
   const commonStore = useCommonStore();
   const financialAssetStore = useFinancialAssetStore();
-  const { isLoading, withLoading } = useLoadingQueue();
+  const {
+    isLoading,
+    fetchWithLoading,
+    selectors,
+    condition,
+    onClickOption,
+    filtered,
+    securities,
+  } = useHoldingSearch();
   const { showInfoDialog, infoDialogMessage, openInfoDialog, onInfoOk } =
     useInfoDialog();
 
-  const fetchWithLoading = async (fetch: () => Promise<void>) => {
-    await withLoading(async () => {
-      try {
-        await fetch();
-      } catch (err) {
-        console.error(err);
-        commonStore.addErrorMessage(getErrorMessage(err));
-      }
-    });
-  };
   const fetchHoldings = () =>
     Promise.all([
       fetchWithLoading(financialAssetStore.fetchHoldings),
@@ -43,36 +33,7 @@ export function useHoldings() {
     ]);
   onMounted(fetchHoldings);
 
-  // ── Condition ────────────────────────────────────────────────────────────────
-
-  type SelectorKey = Exclude<keyof HoldingCondition, "keyword">;
-  const selectors: {
-    key: SelectorKey;
-    label: string;
-    labels: Record<string, string>;
-  }[] = [
-    { key: "accounts", label: "Account", labels: accountLabels },
-    { key: "assetTypes", label: "Type", labels: assetTypeLabels },
-    { key: "depositTypes", label: "Deposit", labels: depositTypeLabels },
-  ];
-  const condition = ref<HoldingCondition>({
-    keyword: "",
-    accounts: [],
-    assetTypes: [],
-    depositTypes: [],
-  });
-  const onClickOption = (key: SelectorKey, value: string) => {
-    const selected = condition.value[key];
-    condition.value[key] = selected.includes(value)
-      ? selected.filter((e) => e !== value)
-      : [...selected, value];
-  };
-
-  const filtered = computed(() =>
-    filterHoldings(financialAssetStore.holdings ?? [], condition.value),
-  );
   const totals = computed(() => sumHoldings(filtered.value));
-  const securities = computed(() => groupBySecurity(filtered.value));
   const lastMonthValuation = computed(() => {
     const lastMonth = financialAssetStore.lastMonthHoldings;
     // 先月末までに取込がなければ、比べる対象がない

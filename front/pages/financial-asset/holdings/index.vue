@@ -24,30 +24,12 @@
       </div>
     </div>
 
-    <Panel>
-      <h3>
-        <Icon name="tabler:search" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Condition</span>
-      </h3>
-      <TextBox
-        v-model="condition.keyword"
-        label="Keyword"
-        wrapper-class="m-4 items-center"
-        label-class="w-25 font-cursive"
-        input-wrapper-class="w-[28rem]"
-      />
-      <MultiOptionSelector
-        v-for="selector in selectors"
-        :key="selector.key"
-        :label="selector.label"
-        :options="Object.values(selector.labels)"
-        :values="Object.keys(selector.labels)"
-        :selected-options="condition[selector.key]"
-        wrapper-class="m-4 flex justify-start items-center"
-        label-class="w-25 font-cursive"
-        @click:value="(value) => onClickOption(selector.key, value)"
-      />
-    </Panel>
+    <ConditionPanel
+      v-model:keyword="condition.keyword"
+      :condition="condition"
+      :selectors="selectors"
+      @click:option="onClickOption"
+    />
 
     <SummaryPanel
       :valuation="totals.valuation"
@@ -61,23 +43,38 @@
           <Icon name="tabler:list" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Holdings</span>
         </h3>
-        <Button
-          type="action"
-          size="small"
-          :disabled="isUpdatingPrices"
-          @click:button="onUpdatePrices"
-        >
-          <Icon
-            name="tabler:refresh"
-            :class="[
-              'text-base translate-y-0.5',
-              { 'animate-spin': isUpdatingPrices },
-            ]"
-          />
-          <span class="font-bold ml-2">{{
-            isUpdatingPrices ? "Updating..." : "Update Prices"
-          }}</span>
-        </Button>
+        <div class="flex items-center">
+          <Button
+            type="action"
+            size="small"
+            :disabled="isUpdatingPrices"
+            @click:button="onUpdatePrices"
+          >
+            <Icon
+              name="tabler:refresh"
+              :class="[
+                'text-base translate-y-0.5',
+                { 'animate-spin': isUpdatingPrices },
+              ]"
+            />
+            <span class="font-bold ml-2">{{
+              isUpdatingPrices ? "Updating..." : "Update Prices"
+            }}</span>
+          </Button>
+          <Button
+            type="navigation"
+            size="small"
+            button-class="w-32"
+            wrapper-class="ml-2"
+            @click:button="() => navigateTo('/financial-asset/holdings/edit')"
+          >
+            <Icon
+              name="tabler:database-edit"
+              class="text-base translate-y-0.5"
+            />
+            <span class="font-cursive ml-2">Edit</span>
+          </Button>
+        </div>
       </div>
 
       <div class="relative mt-4">
@@ -115,10 +112,9 @@ import Button from "~/components/common/Button.vue";
 import Dialog from "~/components/common/Dialog.vue";
 import LoadingOverlay from "~/components/common/LoadingOverlay.vue";
 import ModalWindow from "~/components/common/ModalWindow.vue";
-import MultiOptionSelector from "~/components/common/MultiOptionSelector.vue";
 import Panel from "~/components/common/Panel.vue";
-import TextBox from "~/components/common/TextBox.vue";
 import SummaryPanel from "~/components/financial-asset/SummaryPanel.vue";
+import ConditionPanel from "~/components/financial-asset/holdings/ConditionPanel.vue";
 import HoldingDetail from "~/components/financial-asset/holdings/HoldingDetail.vue";
 import HoldingsTable from "~/components/financial-asset/holdings/HoldingsTable.vue";
 import { useHoldings } from "~/composables/financial-asset/useHoldings";

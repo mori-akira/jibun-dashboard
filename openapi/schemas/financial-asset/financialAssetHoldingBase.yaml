@@ -1,0 +1,21 @@
+type: object
+description: 銘柄の保有の基本情報（利用者が変更できる項目）
+
+required:
+  - price
+  - details
+
+properties:
+  price:
+    description: 現在価格（株式・ETFは1株、投資信託は10000口あたり、円）
+    type: number
+    format: double
+    minimum: 0
+
+  details:
+    description: 保有明細。その銘柄を保有するすべての口座の明細を指定する
+    type: array
+    minItems: 1
+    maxItems: 100
+    items:
+      $ref: "./financialAssetHoldingDetail.yaml"

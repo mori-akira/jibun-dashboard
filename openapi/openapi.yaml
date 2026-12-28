@@ -94,7 +94,9 @@ paths:
   /cardbook-check-results/{checkResultId}/status:
     $ref: "paths/cardbook-check-results/checkResultId/status.yaml"
   /financial-assets/holdings:
-    $ref: "paths/financial-assets/holdings.yaml"
+    $ref: "paths/financial-assets/holdings/index.yaml"
+  /financial-assets/holdings/{securityId}:
+    $ref: "paths/financial-assets/holdings/securityId.yaml"
   /financial-assets/transitions:
     $ref: "paths/financial-assets/transitions.yaml"
   /financial-assets/snapshots:
@@ -223,6 +225,10 @@ components:
       $ref: "schemas/cardbook/cardbookCheckResult/cardbookCheckResultStatus.yaml"
     FinancialAssetHolding:
       $ref: "schemas/financial-asset/financialAssetHolding.yaml"
+    FinancialAssetHoldingBase:
+      $ref: "schemas/financial-asset/financialAssetHoldingBase.yaml"
+    FinancialAssetHoldingDetail:
+      $ref: "schemas/financial-asset/financialAssetHoldingDetail.yaml"
     FinancialAssetTransition:
       $ref: "schemas/financial-asset/financialAssetTransition.yaml"
     FinancialAssetTransitionBreakdown:

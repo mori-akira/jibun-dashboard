@@ -15,8 +15,9 @@ import (
 )
 
 const (
-	sourceCSV  = string(openapi.Csv)
-	sourceMUFG = string(openapi.Mufg)
+	sourceCSV    = string(openapi.Csv)
+	sourceMUFG   = string(openapi.Mufg)
+	sourceManual = string(openapi.Manual)
 )
 
 // securityNamespace makes the securityId depend only on the user and the matchKey, so two imports that add

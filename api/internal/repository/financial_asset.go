@@ -53,7 +53,7 @@ type FinancialAssetPriceItem struct {
 	SecurityID string  `dynamodbav:"securityId"`
 	PriceDate  string  `dynamodbav:"priceDate"` // yyyy-MM-dd
 	Price      float64 `dynamodbav:"price"`
-	Source     string  `dynamodbav:"source"` // csv or mufg
+	Source     string  `dynamodbav:"source"` // csv, mufg or manual
 	UpdatedAt  string  `dynamodbav:"updatedAt"`
 }
 
@@ -139,6 +139,26 @@ func (r *FinancialAssetRepository) SaveImport(ctx context.Context, in FinancialA
 		return err
 	}
 	return transactWrite(ctx, r.db, append(writes, stale...))
+}
+
+// SaveHoldings writes corrected snapshots and, when given, a price in one transaction.
+func (r *FinancialAssetRepository) SaveHoldings(ctx context.Context, snapshots []FinancialAssetSnapshotItem, price *FinancialAssetPriceItem) error {
+	writes := make([]types.TransactWriteItem, 0, len(snapshots)+1)
+	for _, item := range snapshots {
+		w, err := transactPut(r.snapshots, item)
+		if err != nil {
+			return err
+		}
+		writes = append(writes, w)
+	}
+	if price != nil {
+		w, err := transactPut(r.prices, *price)
+		if err != nil {
+			return err
+		}
+		writes = append(writes, w)
+	}
+	return transactWrite(ctx, r.db, writes)
 }
 
 // DeleteSnapshot deletes the snapshot together with the prices that only it used.

@@ -34,6 +34,7 @@ type Store interface {
 	GetSecurity(ctx context.Context, userID, securityID string) (*repository.FinancialAssetSecurityItem, error)
 	SetSecurityAssetType(ctx context.Context, userID, securityID, assetType, updatedAt string) error
 	SaveImport(ctx context.Context, in repository.FinancialAssetImport) error
+	SaveHoldings(ctx context.Context, snapshots []repository.FinancialAssetSnapshotItem, price *repository.FinancialAssetPriceItem) error
 	DeleteSnapshot(ctx context.Context, userID, snapshotKey string, stalePrices []repository.FinancialAssetPriceItem) error
 }
 
@@ -118,6 +119,32 @@ func (h *Handler) GetFinancialAssetHoldings(ctx context.Context, req gen.GetFina
 		list = append(list, holding)
 	}
 	return gen.GetFinancialAssetHoldings200JSONResponse(list), nil
+}
+
+// PutFinancialAssetHoldingsById corrects the holdings of a security in the current snapshots, and records the
+// price as today's when it changed: the past keeps the prices it had.
+func (h *Handler) PutFinancialAssetHoldingsById(ctx context.Context, req gen.PutFinancialAssetHoldingsByIdRequestObject) (gen.PutFinancialAssetHoldingsByIdResponseObject, error) {
+	userID, err := auth.UserID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := apperror.RequireBody(req.Body); err != nil {
+		return nil, err
+	}
+	p, err := h.loadPortfolio(ctx)
+	if err != nil {
+		return nil, err
+	}
+	securityID, today := req.SecurityId.String(), h.today()
+	snapshots, err := p.correctHoldings(securityID, today, req.Body.Details)
+	if err != nil {
+		return nil, err
+	}
+	price := p.correctPrice(userID, securityID, today, convert.FormatDateTime(h.Now()), req.Body.Price)
+	if err := h.Store.SaveHoldings(ctx, snapshots, price); err != nil {
+		return nil, err
+	}
+	return gen.PutFinancialAssetHoldingsById200JSONResponse(openapi.FinancialAssetSecurityId{SecurityId: &req.SecurityId}), nil
 }
 
 func (h *Handler) GetFinancialAssetTransitions(ctx context.Context, req gen.GetFinancialAssetTransitionsRequestObject) (gen.GetFinancialAssetTransitionsResponseObject, error) {

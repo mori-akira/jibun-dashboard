@@ -1,9 +1,9 @@
 <template>
   <DataTable
     :rows="rows"
-    :column-defs="compact ? compactColumnDefs : columnDefs"
+    :column-defs="displayColumnDefs"
     :init-sort-state="{ column: 'valuation', direction: 'desc' }"
-    row-clickable
+    :row-clickable="!editable"
     :table-class="compact ? undefined : 'min-w-[60rem]'"
     :header-class="
       [
@@ -52,10 +52,12 @@ const props = defineProps<{
   securities: SecurityHolding[];
   /** 幅の狭い画面用に、銘柄名・評価額・損益だけを表示する */
   compact?: boolean;
+  /** 行のクリックの代わりに、編集ボタンを表示する */
+  editable?: boolean;
 }>();
 
 const emit = defineEmits<{
-  (event: "click:row", securityId: string): void;
+  (event: "click:row" | "click:edit", securityId: string): void;
 }>();
 
 type Row = Omit<SecurityHolding, "code"> & { code?: string };
@@ -121,4 +123,18 @@ const compactColumnDefs = columnDefs
     ...def,
     headerClass: def.field === "name" ? undefined : "w-24",
   }));
+
+const editColumnDef: ColumnDef<Row> = {
+  header: "Action",
+  actionButtons: ["edit"],
+  onClickEdit: (row) => emit("click:edit", row.securityId),
+  headerClass: "w-24",
+  iconClass: "w-5 h-5 text-indigo-700 translate-y-1",
+};
+const displayColumnDefs = computed(() => {
+  if (props.compact) {
+    return compactColumnDefs;
+  }
+  return props.editable ? [...columnDefs, editColumnDef] : columnDefs;
+});
 </script>

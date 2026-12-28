@@ -75,3 +75,27 @@ func TestSaveImport(t *testing.T) {
 		}
 	})
 }
+
+func TestSaveHoldings(t *testing.T) {
+	for name, price := range map[string]*FinancialAssetPriceItem{"with a price": {UserID: "user-1", PriceKey: "p"}, "without a price": nil} {
+		t.Run(name, func(t *testing.T) {
+			db := &transactDB{}
+			repo := NewFinancialAssetRepository(db, config.Config{AppName: "app", EnvName: "test"})
+			if err := repo.SaveHoldings(context.Background(), []FinancialAssetSnapshotItem{{SnapshotKey: "a"}, {SnapshotKey: "b"}}, price); err != nil {
+				t.Fatal(err)
+			}
+			want := []string{"app-test-financial-asset-snapshots", "app-test-financial-asset-snapshots"}
+			if price != nil {
+				want = append(want, "app-test-financial-asset-prices")
+			}
+			if len(db.transactions) != 1 || len(db.transactions[0]) != len(want) {
+				t.Fatalf("transactions = %v, want one of %d writes", db.transactions, len(want))
+			}
+			for i, w := range db.transactions[0] {
+				if *w.Put.TableName != want[i] {
+					t.Errorf("write %d goes to %s, want %s", i, *w.Put.TableName, want[i])
+				}
+			}
+		})
+	}
+}

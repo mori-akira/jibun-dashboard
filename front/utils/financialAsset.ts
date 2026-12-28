@@ -63,6 +63,15 @@ export type HoldingCondition = {
   depositTypes: string[];
 };
 
+export type HoldingSelectorKey = Exclude<keyof HoldingCondition, "keyword">;
+/** 選択肢から選ぶ条件 */
+export type HoldingSelector = {
+  key: HoldingSelectorKey;
+  label: string;
+  /** 値と表示名 */
+  labels: Record<string, string>;
+};
+
 // 全角と半角、大文字と小文字を区別しない
 const normalize = (text: string) => text.normalize("NFKC").toLowerCase();
 

@@ -4,6 +4,7 @@ import { ref } from "vue";
 import type {
   FinancialAssetAccount,
   FinancialAssetHolding,
+  FinancialAssetHoldingBase,
   FinancialAssetSnapshot,
   FinancialAssetSnapshotHolding,
   FinancialAssetTransition,
@@ -35,6 +36,17 @@ export const useFinancialAssetStore = defineStore("financialAsset", () => {
   async function fetchTransitions() {
     const res = await getFinancialAssetApi().getFinancialAssetTransitions();
     transitions.value = res.data;
+  }
+
+  /** 銘柄の保有明細と現在価格を更新する。 */
+  async function putHolding(
+    securityId: string,
+    holding: FinancialAssetHoldingBase,
+  ) {
+    await getFinancialAssetApi().putFinancialAssetHoldingsById(
+      securityId,
+      holding,
+    );
   }
 
   async function putSecurity(
@@ -91,6 +103,7 @@ export const useFinancialAssetStore = defineStore("financialAsset", () => {
     fetchHoldings,
     fetchLastMonthHoldings,
     fetchTransitions,
+    putHolding,
     putSecurity,
     postPriceTask,
     fetchPriceTaskStatus,
