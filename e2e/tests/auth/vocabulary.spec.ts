@@ -1,6 +1,9 @@
 import { test, expect } from "../_fixtures";
 import type { Page } from "@playwright/test";
+import { deleteVocabularies } from "../helpers/cleanup";
 import testData from "./vocabulary.spec.data.json";
+
+test.afterEach(({ baseURL }) => deleteVocabularies(baseURL!));
 
 test("test vocabulary function", async ({ page }) => {
   // access to vocabulary

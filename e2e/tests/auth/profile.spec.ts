@@ -1,6 +1,9 @@
 import { test, expect } from "../_fixtures";
 
+import { resetUser } from "../helpers/cleanup";
 import { openSubMenu } from "../helpers/ui";
+
+test.afterEach(({ baseURL }) => resetUser(baseURL!));
 
 test("test profile function", async ({ page }) => {
   const userName = process.env.E2E_USERNAME;

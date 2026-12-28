@@ -1,10 +1,13 @@
 import { test, expect } from "../_fixtures";
 import type { Page } from "@playwright/test";
+import { deleteSalaries } from "../helpers/cleanup";
 import testData from "./salary.spec.data.json";
 
 const jstDateStr = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
 const currentYear = parseInt(jstDateStr.split("-")[0]);
 const currentMonth = parseInt(jstDateStr.split("-")[1]);
+
+test.afterEach(({ baseURL }) => deleteSalaries(baseURL!));
 
 test("test salary function", async ({ page }) => {
   // access to salary

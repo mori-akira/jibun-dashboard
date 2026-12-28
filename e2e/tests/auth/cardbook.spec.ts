@@ -1,6 +1,9 @@
 import { test, expect } from "../_fixtures";
 import type { Page } from "@playwright/test";
+import { deleteCardbooks } from "../helpers/cleanup";
 import testData from "./cardbook.spec.data.json";
+
+test.afterEach(({ baseURL }) => deleteCardbooks(baseURL!));
 
 test("test cardbook function", async ({ page }) => {
   // === PC: cardbook list is empty ===

@@ -20,7 +20,7 @@ npm run test
 # Run specific projects
 npm run test:no-auth
 npm run test:setup     # creates auth session (.playwright/auth/user.json)
-npm run test:seed      # seeds test data (depends on setup)
+npm run test:seed      # resets the data of the test account (depends on setup)
 npm run test:auth      # main authenticated test suite
 npm run test:teardown  # cleanup after auth tests
 
@@ -42,10 +42,10 @@ npm run codegen
 tests/
   no-auth/    # Tests that don't require login
   setup/      # Creates auth session (storageState)
-  seed/       # Seeds DynamoDB test data
+  seed/       # Resets the data of the test account through the API
   auth/       # Authenticated feature tests
   teardown/   # Cleanup after auth tests
-helpers/      # Shared test utilities
+  helpers/    # Shared test utilities (login token, UI, cleanup)
 generated/    # Auto-generated API client (do NOT edit manually)
 scripts/      # generate-api-client.mjs
 ```
@@ -61,3 +61,10 @@ teardown → depends on auth
 ```
 
 Auth state is stored in `.playwright/auth/user.json` and reused across authenticated projects.
+
+## Test Data
+
+- Tests create their data through the UI. All tests share one account, whose tables also hold the data of other users.
+- `tests/helpers/cleanup.ts` has one cleanup function per feature, which deletes the data through the REST API.
+  The seed runs all of them, and each test that writes data runs its own in `afterEach`.
+- When a test writes data of a new feature, add a cleanup function and call it from both.

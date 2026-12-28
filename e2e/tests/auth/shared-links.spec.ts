@@ -1,5 +1,8 @@
 import { test, expect } from "../_fixtures";
+import { deleteSharedLinks } from "../helpers/cleanup";
 import { openSubMenu } from "../helpers/ui";
+
+test.afterEach(({ baseURL }) => deleteSharedLinks(baseURL!));
 
 test("test shared-links function", async ({ page, browser, baseURL }) => {
   const userName = process.env.E2E_USERNAME;

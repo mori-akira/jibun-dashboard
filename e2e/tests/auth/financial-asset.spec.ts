@@ -1,17 +1,14 @@
 import type { Page } from "@playwright/test";
 
 import { test, expect } from "../_fixtures";
-import { deleteFinancialAssets } from "../helpers/financial-asset";
+import { deleteFinancialAssets } from "../helpers/cleanup";
 import { createNomuraCsv, sbiCsv } from "./financial-asset.spec.data";
 
 const today = new Date().toLocaleDateString("sv-SE", {
   timeZone: "Asia/Tokyo",
 });
 
-// clean up even when the test failed, so that a retry starts without holdings
-test.afterEach(async ({ baseURL }) => {
-  await deleteFinancialAssets(baseURL!);
-});
+test.afterEach(({ baseURL }) => deleteFinancialAssets(baseURL!));
 
 test("test financial asset function", async ({ page }) => {
   test.slow();

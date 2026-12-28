@@ -1,6 +1,9 @@
 import { test, expect } from "../_fixtures";
 import type { Page } from "@playwright/test";
+import { deleteQualifications } from "../helpers/cleanup";
 import testData from "./qualification.spec.data.json";
+
+test.afterEach(({ baseURL }) => deleteQualifications(baseURL!));
 
 test("test qualification function", async ({ page }) => {
   // access to qualification
