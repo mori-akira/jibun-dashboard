@@ -252,6 +252,10 @@ const addVocabularyTag = async (page: Page, tag: VocabularyTag) => {
   await page.getByRole("button", { name: "Execute" }).click();
   await expect(page.getByText("Process completed successfully")).toBeVisible();
   await page.getByRole("button", { name: "OK" }).click();
+  // wait for the list to be re-fetched: the next tag derives its `order` from the current list
+  await expect(
+    page.locator("td").getByText(tag.vocabularyTag, { exact: true })
+  ).toBeVisible();
 };
 
 const addVocabulary = async (page: Page, vocabulary: Vocabulary) => {
@@ -279,6 +283,10 @@ const addVocabulary = async (page: Page, vocabulary: Vocabulary) => {
   await page.getByRole("button", { name: "Execute" }).click();
   await expect(page.getByText("Process completed successfully")).toBeVisible();
   await page.getByRole("button", { name: "OK" }).click();
+  // wait for the list to be re-fetched: a response that arrives late would replace a newer list
+  await expect(
+    page.locator("td").getByText(vocabulary.name, { exact: true })
+  ).toBeVisible();
 };
 
 const checkVocabularyTagDisplay = async (

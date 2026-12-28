@@ -21,7 +21,7 @@ npm run test
 npm run test:no-auth
 npm run test:setup     # creates auth session (.playwright/auth/user.json)
 npm run test:seed      # resets the data of the test account (depends on setup)
-npm run test:auth      # main authenticated test suite
+npm run test:auth      # main authenticated test suite (auth and profile)
 npm run test:teardown  # cleanup after auth tests
 
 # View last test report
@@ -56,8 +56,9 @@ scripts/      # generate-api-client.mjs
 no-auth  (independent)
 setup    (independent)
 seed     → depends on setup
-auth     → depends on setup
-teardown → depends on auth
+auth     → depends on seed (2 tests in parallel in CI)
+profile  → depends on auth (changes the user name, so it runs alone)
+teardown → depends on setup
 ```
 
 Auth state is stored in `.playwright/auth/user.json` and reused across authenticated projects.

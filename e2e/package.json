@@ -5,11 +5,11 @@
   "author": "mori-akira",
   "license": "MIT",
   "scripts": {
-    "test": "playwright test --project=no-auth && playwright test --project=auth && playwright test --project=teardown",
+    "test": "playwright test --project=no-auth && playwright test --project=profile && playwright test --project=teardown",
     "test:no-auth": "playwright test --project=no-auth",
     "test:setup": "playwright test --project=setup",
     "test:seed": "playwright test --project=seed",
-    "test:auth": "playwright test --project=auth",
+    "test:auth": "playwright test --project=profile",
     "test:teardown": "playwright test --project=teardown",
     "report": "playwright show-report",
     "codegen": "playwright codegen",

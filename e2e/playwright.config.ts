@@ -12,7 +12,8 @@ export default defineConfig({
   outputDir: path.resolve(__dirname, ".playwright/test-results"),
   timeout: 30000,
   expect: { timeout: 10000 },
-  workers: headless ? undefined : 1,
+  // the AWS account runs at most 10 Lambda functions at a time, and a page calls up to 7 of them at once
+  workers: headless ? 2 : 1,
   fullyParallel: headless ? true : false,
   retries: headless ? 2 : 0,
   use: {
@@ -41,6 +42,14 @@ export default defineConfig({
       name: "auth",
       dependencies: ["seed"],
       testMatch: /\/auth\/.+\.spec\.ts$/,
+      testIgnore: /\/auth\/profile\.spec\.ts$/,
+      use: { ...devices["Desktop Chrome"], storageState: STORAGE_STATE },
+    },
+    {
+      // changes the user name, which other tests look for: runs alone after them
+      name: "profile",
+      dependencies: ["auth"],
+      testMatch: /\/auth\/profile\.spec\.ts$/,
       use: { ...devices["Desktop Chrome"], storageState: STORAGE_STATE },
     },
     {
