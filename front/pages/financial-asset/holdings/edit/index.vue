@@ -1,23 +1,20 @@
 <template>
   <div>
-    <!-- 右上にボタンのある他の画面と、パネルの位置を揃える -->
-    <div class="min-h-[34px]">
-      <Breadcrumb
-        :items="[
-          {
-            text: 'Financial Asset',
-            iconName: 'tabler:chart-pie',
-            link: '/financial-asset',
-          },
-          {
-            text: 'Holdings',
-            iconName: 'tabler:list',
-            link: '/financial-asset/holdings',
-          },
-          { text: 'Edit', iconName: 'tabler:database-edit' },
-        ]"
-      />
-    </div>
+    <Breadcrumb
+      :items="[
+        {
+          text: 'Financial Asset',
+          iconName: 'tabler:chart-pie',
+          link: '/financial-asset',
+        },
+        {
+          text: 'Holdings',
+          iconName: 'tabler:list',
+          link: '/financial-asset/holdings',
+        },
+        { text: 'Edit', iconName: 'tabler:database-edit' },
+      ]"
+    />
 
     <ConditionPanel
       v-model:keyword="condition.keyword"

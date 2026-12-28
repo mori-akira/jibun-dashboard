@@ -1,5 +1,6 @@
 <template>
-  <nav>
+  <!-- 右側のボタンの有無で下の余白が変わらないよう、ボタン(small)と同じ高さを確保する -->
+  <nav class="min-h-[34px]">
     <ul class="flex">
       <li v-for="(item, index) in items" :key="index" class="flex flex-start">
         <Icon

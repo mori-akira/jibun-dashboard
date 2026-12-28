@@ -8,7 +8,7 @@
         ]"
       />
     </div>
-    <div class="flex justify-end items-center gap-2 mt-2 mr-2">
+    <div class="flex justify-end items-center gap-2 mr-2">
       <Button
         type="navigation"
         size="small"

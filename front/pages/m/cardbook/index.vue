@@ -3,7 +3,7 @@
     <div class="flex items-center justify-between mr-2">
       <Breadcrumb :items="[{ text: 'Cardbook', iconName: 'tabler:books' }]" />
     </div>
-    <div class="flex justify-end items-center gap-2 mt-2 mr-2">
+    <div class="flex justify-end items-center gap-2 mr-2">
       <Button
         type="add"
         size="small"

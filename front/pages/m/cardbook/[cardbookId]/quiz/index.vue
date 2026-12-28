@@ -13,7 +13,7 @@
         ]"
       />
     </div>
-    <div class="flex justify-end items-center mt-2 mr-2">
+    <div class="flex justify-end items-center mr-2">
       <Button
         v-if="phase === 'settings'"
         type="navigation"
