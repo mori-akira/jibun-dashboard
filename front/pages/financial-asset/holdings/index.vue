@@ -16,6 +16,16 @@
           type="navigation"
           size="small"
           button-class="w-32"
+          @click:button="() => navigateTo('/financial-asset/holdings/edit')"
+        >
+          <Icon name="tabler:database-edit" class="text-base translate-y-0.5" />
+          <span class="font-cursive ml-2">Edit</span>
+        </Button>
+        <Button
+          type="navigation"
+          size="small"
+          button-class="w-32"
+          wrapper-class="ml-2"
           @click:button="() => navigateTo('/financial-asset/import')"
         >
           <Icon name="tabler:file-import" class="text-base translate-y-0.5" />
@@ -43,38 +53,23 @@
           <Icon name="tabler:list" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Holdings</span>
         </h3>
-        <div class="flex items-center">
-          <Button
-            type="action"
-            size="small"
-            :disabled="isUpdatingPrices"
-            @click:button="onUpdatePrices"
-          >
-            <Icon
-              name="tabler:refresh"
-              :class="[
-                'text-base translate-y-0.5',
-                { 'animate-spin': isUpdatingPrices },
-              ]"
-            />
-            <span class="font-bold ml-2">{{
-              isUpdatingPrices ? "Updating..." : "Update Prices"
-            }}</span>
-          </Button>
-          <Button
-            type="navigation"
-            size="small"
-            button-class="w-32"
-            wrapper-class="ml-2"
-            @click:button="() => navigateTo('/financial-asset/holdings/edit')"
-          >
-            <Icon
-              name="tabler:database-edit"
-              class="text-base translate-y-0.5"
-            />
-            <span class="font-cursive ml-2">Edit</span>
-          </Button>
-        </div>
+        <Button
+          type="action"
+          size="small"
+          :disabled="isUpdatingPrices"
+          @click:button="onUpdatePrices"
+        >
+          <Icon
+            name="tabler:refresh"
+            :class="[
+              'text-base translate-y-0.5',
+              { 'animate-spin': isUpdatingPrices },
+            ]"
+          />
+          <span class="font-bold ml-2">{{
+            isUpdatingPrices ? "Updating..." : "Update Prices"
+          }}</span>
+        </Button>
       </div>
 
       <div class="relative mt-4">
