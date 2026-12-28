@@ -21,7 +21,7 @@ rmSync(outputDir, { recursive: true, force: true });
 // OpenAPI GeneratorでTSクライアント生成
 run(
   [
-    "npx --yes @openapitools/openapi-generator-cli@2.21.0 generate",
+    "npx --yes @openapitools/openapi-generator-cli@2.45.0 generate",
     "-g typescript-axios",
     "-i openapi.yaml",
     `-o "${outputDir}"`,

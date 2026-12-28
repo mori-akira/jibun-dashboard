@@ -5,7 +5,7 @@ import urlJoin from "url-join";
 export default defineNuxtConfig({
   compatibilityDate: "2025-01-01",
   srcDir: ".",
-  devtools: { enabled: true },
+  devtools: { enabled: false },
   ssr: false,
   css: ["~/assets/css/main.css"],
   modules: [

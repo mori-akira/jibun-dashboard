@@ -28,6 +28,7 @@ import {
   serializeDataIfNeeded,
   toPathString,
   createRequestFunction,
+  replaceWithSerializableTypeIfNeeded,
 } from "./common";
 import type { RequestArgs } from "./base";
 // @ts-ignore
@@ -41,181 +42,120 @@ import {
 
 /**
  * カード帳情報
- * @export
- * @interface Cardbook
  */
 export interface Cardbook {
   /**
    * カード帳ID
-   * @type {string}
-   * @memberof Cardbook
    */
   cardbookId?: string;
   /**
    * カード帳名
-   * @type {string}
-   * @memberof Cardbook
    */
   name: string;
   /**
    * 作成日時
-   * @type {string}
-   * @memberof Cardbook
    */
   createdDateTime?: string;
   /**
    * 更新日時
-   * @type {string}
-   * @memberof Cardbook
    */
   updatedDateTime?: string;
 }
 /**
  * カード帳基本情報
- * @export
- * @interface CardbookBase
  */
 export interface CardbookBase {
   /**
    * カード帳名
-   * @type {string}
-   * @memberof CardbookBase
    */
   name: string;
 }
 /**
  * カード情報
- * @export
- * @interface CardbookCard
  */
 export interface CardbookCard {
   /**
    * カードID
-   * @type {string}
-   * @memberof CardbookCard
    */
   cardId?: string;
   /**
    * 表（単語）
-   * @type {string}
-   * @memberof CardbookCard
    */
   front: string;
   /**
    * 裏（説明）
-   * @type {string}
-   * @memberof CardbookCard
    */
   back?: string;
   /**
    * カード帳ID
-   * @type {string}
-   * @memberof CardbookCard
    */
   cardbookId?: string;
   /**
    * 作成日時
-   * @type {string}
-   * @memberof CardbookCard
    */
   createdDateTime?: string;
   /**
    * 更新日時
-   * @type {string}
-   * @memberof CardbookCard
    */
   updatedDateTime?: string;
 }
 /**
  * カード基本情報
- * @export
- * @interface CardbookCardBase
  */
 export interface CardbookCardBase {
   /**
    * 表（単語）
-   * @type {string}
-   * @memberof CardbookCardBase
    */
   front: string;
   /**
    * 裏（説明）
-   * @type {string}
-   * @memberof CardbookCardBase
    */
   back?: string;
 }
 /**
  * カードID
- * @export
- * @interface CardbookCardId
  */
 export interface CardbookCardId {
   /**
    * カードID
-   * @type {string}
-   * @memberof CardbookCardId
    */
   cardId?: string;
 }
 /**
  * カードチェック結果
- * @export
- * @interface CardbookCheckResult
  */
 export interface CardbookCheckResult {
   /**
    * カードチェック結果ID
-   * @type {string}
-   * @memberof CardbookCheckResult
    */
   cardbookCheckResultId?: string;
   /**
    * カード帳ID
-   * @type {string}
-   * @memberof CardbookCheckResult
    */
   cardbookId: string;
   /**
    * カードID
-   * @type {string}
-   * @memberof CardbookCheckResult
    */
   cardId: string;
   /**
    * カード表（単語）
-   * @type {string}
-   * @memberof CardbookCheckResult
    */
   front: string;
   /**
    * 重要度
-   * @type {string}
-   * @memberof CardbookCheckResult
    */
   severity: CardbookCheckResultSeverityEnum;
   /**
    * チェック結果レポート (Markdown)
-   * @type {string}
-   * @memberof CardbookCheckResult
    */
   report: string;
   /**
    * チェック時点のカード更新日時
-   * @type {string}
-   * @memberof CardbookCheckResult
    */
   cardUpdatedAt: string;
-  /**
-   *
-   * @type {CheckResultStatusValue}
-   * @memberof CardbookCheckResult
-   */
   status: CheckResultStatusValue;
   /**
    * チェック日時
-   * @type {string}
-   * @memberof CardbookCheckResult
    */
   checkedAt?: string;
 }
@@ -231,44 +171,30 @@ export type CardbookCheckResultSeverityEnum =
 
 /**
  * カードチェック結果基本情報
- * @export
- * @interface CardbookCheckResultBase
  */
 export interface CardbookCheckResultBase {
   /**
    * カード帳ID
-   * @type {string}
-   * @memberof CardbookCheckResultBase
    */
   cardbookId: string;
   /**
    * カードID
-   * @type {string}
-   * @memberof CardbookCheckResultBase
    */
   cardId: string;
   /**
    * カード表（単語）
-   * @type {string}
-   * @memberof CardbookCheckResultBase
    */
   front: string;
   /**
    * 重要度
-   * @type {string}
-   * @memberof CardbookCheckResultBase
    */
   severity: CardbookCheckResultBaseSeverityEnum;
   /**
    * チェック結果レポート (Markdown)
-   * @type {string}
-   * @memberof CardbookCheckResultBase
    */
   report: string;
   /**
    * チェック時点のカード更新日時
-   * @type {string}
-   * @memberof CardbookCheckResultBase
    */
   cardUpdatedAt: string;
 }
@@ -284,96 +210,63 @@ export type CardbookCheckResultBaseSeverityEnum =
 
 /**
  * カードチェック結果ID
- * @export
- * @interface CardbookCheckResultId
  */
 export interface CardbookCheckResultId {
   /**
    * カードチェック結果ID
-   * @type {string}
-   * @memberof CardbookCheckResultId
    */
   cardbookCheckResultId?: string;
 }
 /**
  * カードチェック結果確認ステータス
- * @export
- * @interface CardbookCheckResultStatus
  */
 export interface CardbookCheckResultStatus {
-  /**
-   *
-   * @type {CheckResultStatusValue}
-   * @memberof CardbookCheckResultStatus
-   */
   status: CheckResultStatusValue;
 }
 
 /**
  * カード帳ID
- * @export
- * @interface CardbookId
  */
 export interface CardbookId {
   /**
    * カード帳ID
-   * @type {string}
-   * @memberof CardbookId
    */
   cardbookId?: string;
 }
 /**
  * カード帳クイズ履歴
- * @export
- * @interface CardbookQuizHistory
  */
 export interface CardbookQuizHistory {
   /**
    * クイズ履歴ID
-   * @type {string}
-   * @memberof CardbookQuizHistory
    */
   quizHistoryId?: string;
   /**
    * カード帳ID
-   * @type {string}
-   * @memberof CardbookQuizHistory
    */
   cardbookId: string;
   /**
    * 出題数
-   * @type {number}
-   * @memberof CardbookQuizHistory
    */
   questionCount: number;
   /**
    * 出題方向
-   * @type {string}
-   * @memberof CardbookQuizHistory
    */
   direction: CardbookQuizHistoryDirectionEnum;
   /**
    * 回答リスト
-   * @type {Array<CardbookQuizHistoryAnswer>}
-   * @memberof CardbookQuizHistory
    */
   answers: Array<CardbookQuizHistoryAnswer>;
   /**
    * 回答送信日時
-   * @type {string}
-   * @memberof CardbookQuizHistory
    */
   answeredAt: string;
   /**
    * 正答数
-   * @type {number}
-   * @memberof CardbookQuizHistory
    */
   correctCount: number;
   /**
    * 誤答数
-   * @type {number}
-   * @memberof CardbookQuizHistory
    */
   incorrectCount: number;
 }
@@ -388,20 +281,14 @@ export type CardbookQuizHistoryDirectionEnum =
 
 /**
  * カード帳クイズ回答
- * @export
- * @interface CardbookQuizHistoryAnswer
  */
 export interface CardbookQuizHistoryAnswer {
   /**
    * カードID
-   * @type {string}
-   * @memberof CardbookQuizHistoryAnswer
    */
   cardId: string;
   /**
    * 回答結果 (正答 / 誤答)
-   * @type {string}
-   * @memberof CardbookQuizHistoryAnswer
    */
   result: CardbookQuizHistoryAnswerResultEnum;
 }
@@ -416,32 +303,22 @@ export type CardbookQuizHistoryAnswerResultEnum =
 
 /**
  * カード帳クイズ履歴基本情報
- * @export
- * @interface CardbookQuizHistoryBase
  */
 export interface CardbookQuizHistoryBase {
   /**
    * カード帳ID
-   * @type {string}
-   * @memberof CardbookQuizHistoryBase
    */
   cardbookId: string;
   /**
    * 出題数
-   * @type {number}
-   * @memberof CardbookQuizHistoryBase
    */
   questionCount: number;
   /**
    * 出題方向
-   * @type {string}
-   * @memberof CardbookQuizHistoryBase
    */
   direction: CardbookQuizHistoryBaseDirectionEnum;
   /**
    * 回答リスト
-   * @type {Array<CardbookQuizHistoryAnswer>}
-   * @memberof CardbookQuizHistoryBase
    */
   answers: Array<CardbookQuizHistoryAnswer>;
 }
@@ -456,21 +333,15 @@ export type CardbookQuizHistoryBaseDirectionEnum =
 
 /**
  * カード帳クイズ履歴ID
- * @export
- * @interface CardbookQuizHistoryId
  */
 export interface CardbookQuizHistoryId {
   /**
    * クイズ履歴ID
-   * @type {string}
-   * @memberof CardbookQuizHistoryId
    */
   quizHistoryId?: string;
 }
 /**
  * 確認ステータス
- * @export
- * @enum {string}
  */
 
 export const CheckResultStatusValue = {
@@ -483,51 +354,35 @@ export type CheckResultStatusValue =
 
 /**
  * ダウンロードURL情報
- * @export
- * @interface DownloadUrl
  */
 export interface DownloadUrl {
   /**
    * ダウンロードURL
-   * @type {string}
-   * @memberof DownloadUrl
    */
   downloadUrl: string;
   /**
    * 期限切れ日時
-   * @type {string}
-   * @memberof DownloadUrl
    */
   expireDateTime?: string;
 }
 /**
  * エラー詳細
- * @export
- * @interface ErrorDetail
  */
 export interface ErrorDetail {
   /**
    * エラーコード
-   * @type {string}
-   * @memberof ErrorDetail
    */
   errorCode: ErrorDetailErrorCodeEnum;
   /**
    * エラーレベル
-   * @type {string}
-   * @memberof ErrorDetail
    */
   errorLevel: ErrorDetailErrorLevelEnum;
   /**
    * エラーメッセージ
-   * @type {string}
-   * @memberof ErrorDetail
    */
   errorMessage: string;
   /**
    * エラーアイテム
-   * @type {Array<string>}
-   * @memberof ErrorDetail
    */
   errorItem?: Array<string>;
 }
@@ -556,21 +411,12 @@ export type ErrorDetailErrorLevelEnum =
 
 /**
  * エラー情報
- * @export
- * @interface ErrorInfo
  */
 export interface ErrorInfo {
-  /**
-   *
-   * @type {Array<ErrorDetail>}
-   * @memberof ErrorInfo
-   */
   errors?: Array<ErrorDetail>;
 }
 /**
  * 証券口座（sbi=SBI証券、nomura=野村證券）
- * @export
- * @enum {string}
  */
 
 export const FinancialAssetAccount = {
@@ -583,8 +429,6 @@ export type FinancialAssetAccount =
 
 /**
  * 預り区分（specific=特定、nisa_growth=NISA成長投資枠、nisa_tsumitate=NISAつみたて投資枠）
- * @export
- * @enum {string}
  */
 
 export const FinancialAssetDepositType = {
@@ -598,163 +442,93 @@ export type FinancialAssetDepositType =
 
 /**
  * 保有銘柄（銘柄・口座・預り区分ごと）
- * @export
- * @interface FinancialAssetHolding
  */
 export interface FinancialAssetHolding {
   /**
    * 銘柄ID
-   * @type {string}
-   * @memberof FinancialAssetHolding
    */
   securityId: string;
   /**
    * 銘柄コード（投資信託などコードがない場合は省略）
-   * @type {string}
-   * @memberof FinancialAssetHolding
    */
   code?: string;
   /**
    * 銘柄名
-   * @type {string}
-   * @memberof FinancialAssetHolding
    */
   name: string;
-  /**
-   *
-   * @type {FinancialAssetType}
-   * @memberof FinancialAssetHolding
-   */
   assetType: FinancialAssetType;
-  /**
-   *
-   * @type {FinancialAssetAccount}
-   * @memberof FinancialAssetHolding
-   */
   account: FinancialAssetAccount;
   /**
    * 保有数量の基準日（取込の基準日）
-   * @type {string}
-   * @memberof FinancialAssetHolding
    */
   baseDate: string;
-  /**
-   *
-   * @type {FinancialAssetDepositType}
-   * @memberof FinancialAssetHolding
-   */
   depositType: FinancialAssetDepositType;
   /**
    * 保有数量（株または口）
-   * @type {number}
-   * @memberof FinancialAssetHolding
    */
   quantity: number;
   /**
    * 取得単価（priceUnitあたり、円）
-   * @type {number}
-   * @memberof FinancialAssetHolding
    */
   unitCost: number;
   /**
    * 単価の基準となる数量（株式・ETFは1、投資信託は10000）
-   * @type {number}
-   * @memberof FinancialAssetHolding
    */
   priceUnit: number;
   /**
    * 最新価格（priceUnitあたり、円）
-   * @type {number}
-   * @memberof FinancialAssetHolding
    */
   price: number;
   /**
    * 最新価格の日付
-   * @type {string}
-   * @memberof FinancialAssetHolding
    */
   priceDate: string;
-  /**
-   *
-   * @type {FinancialAssetPriceSource}
-   * @memberof FinancialAssetHolding
-   */
   priceSource: FinancialAssetPriceSource;
   /**
    * 取得額（円、小数点以下切り捨て）
-   * @type {number}
-   * @memberof FinancialAssetHolding
    */
   costAmount: number;
   /**
    * 評価額（円、小数点以下切り捨て）
-   * @type {number}
-   * @memberof FinancialAssetHolding
    */
   valuationAmount: number;
   /**
    * 評価損益（評価額 - 取得額、円）
-   * @type {number}
-   * @memberof FinancialAssetHolding
    */
   profitLoss: number;
 }
 
 /**
  * 銘柄の保有の基本情報（利用者が変更できる項目）
- * @export
- * @interface FinancialAssetHoldingBase
  */
 export interface FinancialAssetHoldingBase {
   /**
    * 現在価格（株式・ETFは1株、投資信託は10000口あたり、円）
-   * @type {number}
-   * @memberof FinancialAssetHoldingBase
    */
   price: number;
   /**
    * 保有明細。その銘柄を保有するすべての口座の明細を指定する
-   * @type {Array<FinancialAssetHoldingDetail>}
-   * @memberof FinancialAssetHoldingBase
    */
   details: Array<FinancialAssetHoldingDetail>;
 }
 /**
  * 銘柄の保有明細（口座・預り区分ごと）
- * @export
- * @interface FinancialAssetHoldingDetail
  */
 export interface FinancialAssetHoldingDetail {
-  /**
-   *
-   * @type {FinancialAssetAccount}
-   * @memberof FinancialAssetHoldingDetail
-   */
   account: FinancialAssetAccount;
-  /**
-   *
-   * @type {FinancialAssetDepositType}
-   * @memberof FinancialAssetHoldingDetail
-   */
   depositType: FinancialAssetDepositType;
   /**
    * 保有数量（株または口）
-   * @type {number}
-   * @memberof FinancialAssetHoldingDetail
    */
   quantity: number;
   /**
    * 取得単価（株式・ETFは1株、投資信託は10000口あたり、円）
-   * @type {number}
-   * @memberof FinancialAssetHoldingDetail
    */
   unitCost: number;
 }
 
 /**
  * 価格の取得元（csv=証券会社のCSV、mufg=三菱UFJアセットマネジメントのAPI、manual=画面からの入力）
- * @export
- * @enum {string}
  */
 
 export const FinancialAssetPriceSource = {
@@ -768,79 +542,49 @@ export type FinancialAssetPriceSource =
 
 /**
  * 価格更新タスク
- * @export
- * @interface FinancialAssetPriceTask
  */
 export interface FinancialAssetPriceTask {
   /**
    * 価格更新タスクID
-   * @type {string}
-   * @memberof FinancialAssetPriceTask
    */
   taskId?: string;
-  /**
-   *
-   * @type {FinancialAssetPriceTaskStatus}
-   * @memberof FinancialAssetPriceTask
-   */
   status: FinancialAssetPriceTaskStatus;
   /**
    * 作成日時
-   * @type {string}
-   * @memberof FinancialAssetPriceTask
    */
   createdAt: string;
   /**
    * 更新日時
-   * @type {string}
-   * @memberof FinancialAssetPriceTask
    */
   updatedAt: string;
 }
 
 /**
  * 価格更新タスク基本情報
- * @export
- * @interface FinancialAssetPriceTaskBase
  */
 export interface FinancialAssetPriceTaskBase {
-  /**
-   *
-   * @type {FinancialAssetPriceTaskStatus}
-   * @memberof FinancialAssetPriceTaskBase
-   */
   status: FinancialAssetPriceTaskStatus;
   /**
    * 作成日時
-   * @type {string}
-   * @memberof FinancialAssetPriceTaskBase
    */
   createdAt: string;
   /**
    * 更新日時
-   * @type {string}
-   * @memberof FinancialAssetPriceTaskBase
    */
   updatedAt: string;
 }
 
 /**
  * 価格更新タスクID
- * @export
- * @interface FinancialAssetPriceTaskId
  */
 export interface FinancialAssetPriceTaskId {
   /**
    * 価格更新タスクID
-   * @type {string}
-   * @memberof FinancialAssetPriceTaskId
    */
   taskId?: string;
 }
 /**
  * 価格更新タスクステータス
- * @export
- * @enum {string}
  */
 
 export const FinancialAssetPriceTaskStatus = {
@@ -855,231 +599,135 @@ export type FinancialAssetPriceTaskStatus =
 
 /**
  * 銘柄基本情報（利用者が変更できる項目）
- * @export
- * @interface FinancialAssetSecurityBase
  */
 export interface FinancialAssetSecurityBase {
-  /**
-   *
-   * @type {FinancialAssetType}
-   * @memberof FinancialAssetSecurityBase
-   */
   assetType: FinancialAssetType;
 }
 
 /**
  * 銘柄ID
- * @export
- * @interface FinancialAssetSecurityId
  */
 export interface FinancialAssetSecurityId {
   /**
    * 銘柄ID
-   * @type {string}
-   * @memberof FinancialAssetSecurityId
    */
   securityId?: string;
 }
 /**
  * 取込履歴
- * @export
- * @interface FinancialAssetSnapshot
  */
 export interface FinancialAssetSnapshot {
-  /**
-   *
-   * @type {FinancialAssetAccount}
-   * @memberof FinancialAssetSnapshot
-   */
   account: FinancialAssetAccount;
   /**
    * 基準日
-   * @type {string}
-   * @memberof FinancialAssetSnapshot
    */
   baseDate: string;
   /**
    * 保有明細の件数
-   * @type {number}
-   * @memberof FinancialAssetSnapshot
    */
   holdingCount: number;
   /**
    * 作成日時
-   * @type {string}
-   * @memberof FinancialAssetSnapshot
    */
   createdAt: string;
   /**
    * 更新日時
-   * @type {string}
-   * @memberof FinancialAssetSnapshot
    */
   updatedAt: string;
 }
 
 /**
  * 取込基本情報
- * @export
- * @interface FinancialAssetSnapshotBase
  */
 export interface FinancialAssetSnapshotBase {
   /**
    * 保有明細（空の場合は保有なし）
-   * @type {Array<FinancialAssetSnapshotHolding>}
-   * @memberof FinancialAssetSnapshotBase
    */
   holdings: Array<FinancialAssetSnapshotHolding>;
 }
 /**
  * 取込の保有明細
- * @export
- * @interface FinancialAssetSnapshotHolding
  */
 export interface FinancialAssetSnapshotHolding {
   /**
    * 銘柄コード（投資信託などコードがない場合は省略）
-   * @type {string}
-   * @memberof FinancialAssetSnapshotHolding
    */
   code?: string;
   /**
    * 銘柄名
-   * @type {string}
-   * @memberof FinancialAssetSnapshotHolding
    */
   name: string;
-  /**
-   *
-   * @type {FinancialAssetType}
-   * @memberof FinancialAssetSnapshotHolding
-   */
   assetType: FinancialAssetType;
-  /**
-   *
-   * @type {FinancialAssetDepositType}
-   * @memberof FinancialAssetSnapshotHolding
-   */
   depositType: FinancialAssetDepositType;
   /**
    * 保有数量（株または口）
-   * @type {number}
-   * @memberof FinancialAssetSnapshotHolding
    */
   quantity: number;
   /**
    * 取得単価（株式・ETFは1株、投資信託は10000口あたり、円）
-   * @type {number}
-   * @memberof FinancialAssetSnapshotHolding
    */
   unitCost: number;
   /**
    * CSVの現在値または基準価額（単位は取得単価と同じ、円）
-   * @type {number}
-   * @memberof FinancialAssetSnapshotHolding
    */
   price: number;
   /**
    * 価格の日付（省略時は取込の基準日）
-   * @type {string}
-   * @memberof FinancialAssetSnapshotHolding
    */
   priceDate?: string;
 }
 
 /**
  * 取込の識別情報（口座と基準日で一意）
- * @export
- * @interface FinancialAssetSnapshotId
  */
 export interface FinancialAssetSnapshotId {
-  /**
-   *
-   * @type {FinancialAssetAccount}
-   * @memberof FinancialAssetSnapshotId
-   */
   account: FinancialAssetAccount;
   /**
    * 基準日
-   * @type {string}
-   * @memberof FinancialAssetSnapshotId
    */
   baseDate: string;
 }
 
 /**
  * 月ごとの資産推移（当月は現時点の値）
- * @export
- * @interface FinancialAssetTransition
  */
 export interface FinancialAssetTransition {
   /**
    * 対象年月（yyyy-MM）
-   * @type {string}
-   * @memberof FinancialAssetTransition
    */
   targetMonth: string;
   /**
    * 取得額（円）
-   * @type {number}
-   * @memberof FinancialAssetTransition
    */
   costAmount: number;
   /**
    * 評価額（円）
-   * @type {number}
-   * @memberof FinancialAssetTransition
    */
   valuationAmount: number;
   /**
    * 種別・口座・預り区分の組み合わせごとの内訳
-   * @type {Array<FinancialAssetTransitionBreakdown>}
-   * @memberof FinancialAssetTransition
    */
   breakdowns: Array<FinancialAssetTransitionBreakdown>;
 }
 /**
  * 資産推移の内訳
- * @export
- * @interface FinancialAssetTransitionBreakdown
  */
 export interface FinancialAssetTransitionBreakdown {
-  /**
-   *
-   * @type {FinancialAssetType}
-   * @memberof FinancialAssetTransitionBreakdown
-   */
   assetType: FinancialAssetType;
-  /**
-   *
-   * @type {FinancialAssetAccount}
-   * @memberof FinancialAssetTransitionBreakdown
-   */
   account: FinancialAssetAccount;
-  /**
-   *
-   * @type {FinancialAssetDepositType}
-   * @memberof FinancialAssetTransitionBreakdown
-   */
   depositType: FinancialAssetDepositType;
   /**
    * 取得額（円）
-   * @type {number}
-   * @memberof FinancialAssetTransitionBreakdown
    */
   costAmount: number;
   /**
    * 評価額（円）
-   * @type {number}
-   * @memberof FinancialAssetTransitionBreakdown
    */
   valuationAmount: number;
 }
 
 /**
  * 証券種別（stock=個別株、etf=ETF、fund=投資信託）
- * @export
- * @enum {string}
  */
 
 export const FinancialAssetType = {
@@ -1093,274 +741,174 @@ export type FinancialAssetType =
 
 /**
  * 国際化リソース
- * @export
- * @interface I18n
  */
 export interface I18n {
   /**
    * ロケールコード
-   * @type {string}
-   * @memberof I18n
    */
   localeCode?: string;
   /**
    * メッセージ
-   * @type {{ [key: string]: string; }}
-   * @memberof I18n
    */
   messages?: { [key: string]: string };
 }
 /**
  * 給与概要
- * @export
- * @interface Overview
  */
 export interface Overview {
   /**
    * 額面
-   * @type {number}
-   * @memberof Overview
    */
   grossIncome: number;
   /**
    * 手取り
-   * @type {number}
-   * @memberof Overview
    */
   netIncome: number;
   /**
    * 稼働時間
-   * @type {number}
-   * @memberof Overview
    */
   operatingTime: number;
   /**
    * 残業時間
-   * @type {number}
-   * @memberof Overview
    */
   overtime: number;
   /**
    * ボーナス
-   * @type {number}
-   * @memberof Overview
    */
   bonus: number;
   /**
    * ボーナス(手取り)
-   * @type {number}
-   * @memberof Overview
    */
   bonusTakeHome: number;
 }
 /**
  * パスワード情報
- * @export
- * @interface Password
  */
 export interface Password {
   /**
    * 旧パスワード
-   * @type {string}
-   * @memberof Password
    */
   oldPassword: string;
   /**
    * 新パスワード
-   * @type {string}
-   * @memberof Password
    */
   newPassword: string;
 }
 /**
  * 給与明細
- * @export
- * @interface PayslipData
  */
 export interface PayslipData {
   /**
    * 明細カテゴリキー
-   * @type {string}
-   * @memberof PayslipData
    */
   key: string;
   /**
    * 明細カテゴリ
-   * @type {Array<PayslipDataDataInner>}
-   * @memberof PayslipData
    */
   data: Array<PayslipDataDataInner>;
 }
-/**
- *
- * @export
- * @interface PayslipDataDataInner
- */
 export interface PayslipDataDataInner {
   /**
    * 明細キー
-   * @type {string}
-   * @memberof PayslipDataDataInner
    */
   key: string;
   /**
    * 明細情報
-   * @type {number}
-   * @memberof PayslipDataDataInner
    */
   data: number;
 }
-/**
- *
- * @export
- * @interface PostSalaryOcrTasksRequest
- */
 export interface PostSalaryOcrTasksRequest {
   /**
    * 対象年月日
-   * @type {string}
-   * @memberof PostSalaryOcrTasksRequest
    */
   targetDate: string;
   /**
    * ファイルID
-   * @type {string}
-   * @memberof PostSalaryOcrTasksRequest
    */
   fileId: string;
 }
-/**
- *
- * @export
- * @interface PostUploadUrlRequest
- */
 export interface PostUploadUrlRequest {
   /**
    * ファイルID
-   * @type {string}
-   * @memberof PostUploadUrlRequest
    */
   fileId?: string;
   /**
    * URLの有効期限（秒）
-   * @type {number}
-   * @memberof PostUploadUrlRequest
    */
   expiresIn?: number;
 }
-/**
- *
- * @export
- * @interface PostVocabulariesRequest
- */
 export interface PostVocabulariesRequest {
   /**
    * 名前
-   * @type {string}
-   * @memberof PostVocabulariesRequest
    */
   name: string;
   /**
    * 説明
-   * @type {string}
-   * @memberof PostVocabulariesRequest
    */
   description?: string;
   /**
    * タグIDリスト
-   * @type {Set<string>}
-   * @memberof PostVocabulariesRequest
    */
   tagIds?: Set<string>;
 }
 /**
  * 資格情報
- * @export
- * @interface Qualification
  */
 export interface Qualification {
   /**
    * 資格ID
-   * @type {string}
-   * @memberof Qualification
    */
   qualificationId?: string;
   /**
    * 並び順
-   * @type {number}
-   * @memberof Qualification
    */
   order: number;
   /**
    * 資格名
-   * @type {string}
-   * @memberof Qualification
    */
   qualificationName: string;
   /**
    * 略称
-   * @type {string}
-   * @memberof Qualification
    */
   abbreviation?: string;
   /**
    * バージョン
-   * @type {string}
-   * @memberof Qualification
    */
   version?: string;
   /**
    * ステータス
-   * @type {string}
-   * @memberof Qualification
    */
   status: QualificationStatusEnum;
   /**
    * ランク
-   * @type {string}
-   * @memberof Qualification
    */
   rank: QualificationRankEnum;
   /**
    * 発行組織
-   * @type {string}
-   * @memberof Qualification
    */
   organization: string;
   /**
    * 取得年月日
-   * @type {string}
-   * @memberof Qualification
    */
   acquiredDate?: string;
   /**
    * 有効期限
-   * @type {string}
-   * @memberof Qualification
    */
   expirationDate?: string;
   /**
    * 公式URL
-   * @type {string}
-   * @memberof Qualification
    */
   officialUrl: string;
   /**
    * 証明書URL
-   * @type {string}
-   * @memberof Qualification
    */
   certificationUrl?: string;
   /**
    * バッジURL
-   * @type {string}
-   * @memberof Qualification
    */
   badgeUrl?: string;
   /**
    * 証明書アセットID
-   * @type {string}
-   * @memberof Qualification
    */
   certificationAssetId?: string;
 }
@@ -1386,86 +934,58 @@ export type QualificationRankEnum =
 
 /**
  * 資格基本情報
- * @export
- * @interface QualificationBase
  */
 export interface QualificationBase {
   /**
    * 並び順
-   * @type {number}
-   * @memberof QualificationBase
    */
   order: number;
   /**
    * 資格名
-   * @type {string}
-   * @memberof QualificationBase
    */
   qualificationName: string;
   /**
    * 略称
-   * @type {string}
-   * @memberof QualificationBase
    */
   abbreviation?: string;
   /**
    * バージョン
-   * @type {string}
-   * @memberof QualificationBase
    */
   version?: string;
   /**
    * ステータス
-   * @type {string}
-   * @memberof QualificationBase
    */
   status: QualificationBaseStatusEnum;
   /**
    * ランク
-   * @type {string}
-   * @memberof QualificationBase
    */
   rank: QualificationBaseRankEnum;
   /**
    * 発行組織
-   * @type {string}
-   * @memberof QualificationBase
    */
   organization: string;
   /**
    * 取得年月日
-   * @type {string}
-   * @memberof QualificationBase
    */
   acquiredDate?: string;
   /**
    * 有効期限
-   * @type {string}
-   * @memberof QualificationBase
    */
   expirationDate?: string;
   /**
    * 公式URL
-   * @type {string}
-   * @memberof QualificationBase
    */
   officialUrl: string;
   /**
    * 証明書URL
-   * @type {string}
-   * @memberof QualificationBase
    */
   certificationUrl?: string;
   /**
    * バッジURL
-   * @type {string}
-   * @memberof QualificationBase
    */
   badgeUrl?: string;
   /**
    * 証明書アセットID
-   * @type {string}
-   * @memberof QualificationBase
    */
   certificationAssetId?: string;
 }
@@ -1491,132 +1011,72 @@ export type QualificationBaseRankEnum =
 
 /**
  * 資格ID
- * @export
- * @interface QualificationId
  */
 export interface QualificationId {
   /**
    * 資格ID
-   * @type {string}
-   * @memberof QualificationId
    */
   qualificationId?: string;
 }
 /**
  * 給与情報
- * @export
- * @interface Salary
  */
 export interface Salary {
   /**
    * 給与ID
-   * @type {string}
-   * @memberof Salary
    */
   salaryId?: string;
   /**
    * 対象年月日
-   * @type {string}
-   * @memberof Salary
    */
   targetDate: string;
-  /**
-   *
-   * @type {Overview}
-   * @memberof Salary
-   */
   overview: Overview;
-  /**
-   *
-   * @type {Structure}
-   * @memberof Salary
-   */
   structure: Structure;
-  /**
-   *
-   * @type {Array<PayslipData>}
-   * @memberof Salary
-   */
   payslipData: Array<PayslipData>;
 }
 /**
  * 給与基本情報
- * @export
- * @interface SalaryBase
  */
 export interface SalaryBase {
   /**
    * 対象年月日
-   * @type {string}
-   * @memberof SalaryBase
    */
   targetDate: string;
-  /**
-   *
-   * @type {Overview}
-   * @memberof SalaryBase
-   */
   overview: Overview;
-  /**
-   *
-   * @type {Structure}
-   * @memberof SalaryBase
-   */
   structure: Structure;
-  /**
-   *
-   * @type {Array<PayslipData>}
-   * @memberof SalaryBase
-   */
   payslipData: Array<PayslipData>;
 }
 /**
  * 給与ID
- * @export
- * @interface SalaryId
  */
 export interface SalaryId {
   /**
    * 給与ID
-   * @type {string}
-   * @memberof SalaryId
    */
   salaryId?: string;
 }
 /**
  * 給与OCRタスク
- * @export
- * @interface SalaryOcrTask
  */
 export interface SalaryOcrTask {
   /**
    * 給与OCRタスクID
-   * @type {string}
-   * @memberof SalaryOcrTask
    */
   ocrTaskId?: string;
   /**
    * タスクステータス
-   * @type {string}
-   * @memberof SalaryOcrTask
    */
   status: SalaryOcrTaskStatusEnum;
   /**
    * 対象年月日
-   * @type {string}
-   * @memberof SalaryOcrTask
    */
   targetDate: string;
   /**
    * 作成日時
-   * @type {string}
-   * @memberof SalaryOcrTask
    */
   createdAt: string;
   /**
    * 更新日時
-   * @type {string}
-   * @memberof SalaryOcrTask
    */
   updatedAt: string;
 }
@@ -1633,32 +1093,22 @@ export type SalaryOcrTaskStatusEnum =
 
 /**
  * 給与OCRタスク基本情報
- * @export
- * @interface SalaryOcrTaskBase
  */
 export interface SalaryOcrTaskBase {
   /**
    * タスクステータス
-   * @type {string}
-   * @memberof SalaryOcrTaskBase
    */
   status: SalaryOcrTaskBaseStatusEnum;
   /**
    * 対象年月日
-   * @type {string}
-   * @memberof SalaryOcrTaskBase
    */
   targetDate: string;
   /**
    * 作成日時
-   * @type {string}
-   * @memberof SalaryOcrTaskBase
    */
   createdAt: string;
   /**
    * 更新日時
-   * @type {string}
-   * @memberof SalaryOcrTaskBase
    */
   updatedAt: string;
 }
@@ -1675,157 +1125,68 @@ export type SalaryOcrTaskBaseStatusEnum =
 
 /**
  * 給与OCRタスクID
- * @export
- * @interface SalaryOcrTaskId
  */
 export interface SalaryOcrTaskId {
   /**
    * 給与OCRタスクID
-   * @type {string}
-   * @memberof SalaryOcrTaskId
    */
   ocrTaskId?: string;
 }
 /**
  * 設定情報
- * @export
- * @interface Setting
  */
 export interface Setting {
   /**
    * ユーザID
-   * @type {string}
-   * @memberof Setting
    */
   userId?: string;
-  /**
-   *
-   * @type {SettingSalary}
-   * @memberof Setting
-   */
   salary: SettingSalary;
-  /**
-   *
-   * @type {SettingFinancialAsset}
-   * @memberof Setting
-   */
   financialAsset: SettingFinancialAsset;
-  /**
-   *
-   * @type {SettingQualification}
-   * @memberof Setting
-   */
   qualification: SettingQualification;
 }
 /**
  * 金融資産設定
- * @export
- * @interface SettingFinancialAsset
  */
 export interface SettingFinancialAsset {
-  /**
-   *
-   * @type {string}
-   * @memberof SettingFinancialAsset
-   */
   stockColor: string;
-  /**
-   *
-   * @type {string}
-   * @memberof SettingFinancialAsset
-   */
   etfColor: string;
-  /**
-   *
-   * @type {string}
-   * @memberof SettingFinancialAsset
-   */
   fundColor: string;
 }
 /**
  * 資格設定
- * @export
- * @interface SettingQualification
  */
 export interface SettingQualification {
-  /**
-   *
-   * @type {string}
-   * @memberof SettingQualification
-   */
   rankAColor: string;
-  /**
-   *
-   * @type {string}
-   * @memberof SettingQualification
-   */
   rankBColor: string;
-  /**
-   *
-   * @type {string}
-   * @memberof SettingQualification
-   */
   rankCColor: string;
-  /**
-   *
-   * @type {string}
-   * @memberof SettingQualification
-   */
   rankDColor: string;
 }
 /**
  * 給与設定
- * @export
- * @interface SettingSalary
  */
 export interface SettingSalary {
-  /**
-   *
-   * @type {number}
-   * @memberof SettingSalary
-   */
   financialYearStartMonth: number;
-  /**
-   *
-   * @type {number}
-   * @memberof SettingSalary
-   */
   transitionItemCount: number;
-  /**
-   *
-   * @type {Array<string>}
-   * @memberof SettingSalary
-   */
   compareDataColors: Array<string>;
 }
 /**
  * 共有リンク情報
- * @export
- * @interface SharedLink
  */
 export interface SharedLink {
   /**
    * トークン
-   * @type {string}
-   * @memberof SharedLink
    */
   token?: string;
   /**
    * 共有対象種別
-   * @type {Set<string>}
-   * @memberof SharedLink
    */
   dataTypes: Set<SharedLinkDataTypesEnum>;
   /**
    * 有効期限
-   * @type {string}
-   * @memberof SharedLink
    */
   expiresAt: string;
   /**
    * 共有URL
-   * @type {string}
-   * @memberof SharedLink
    */
   shareUrl?: string;
 }
@@ -1841,20 +1202,14 @@ export type SharedLinkDataTypesEnum =
 
 /**
  * 共有リンク基本情報
- * @export
- * @interface SharedLinkBase
  */
 export interface SharedLinkBase {
   /**
    * 共有対象種別
-   * @type {Set<string>}
-   * @memberof SharedLinkBase
    */
   dataTypes: Set<SharedLinkBaseDataTypesEnum>;
   /**
    * 有効期限
-   * @type {string}
-   * @memberof SharedLinkBase
    */
   expiresAt: string;
 }
@@ -1870,250 +1225,167 @@ export type SharedLinkBaseDataTypesEnum =
 
 /**
  * 共有リンクトークン
- * @export
- * @interface SharedLinkToken
  */
 export interface SharedLinkToken {
   /**
    * トークン
-   * @type {string}
-   * @memberof SharedLinkToken
    */
   token?: string;
 }
 /**
  * 給与構成
- * @export
- * @interface Structure
  */
 export interface Structure {
   /**
    * 基本給
-   * @type {number}
-   * @memberof Structure
    */
   basicSalary: number;
   /**
    * 残業代
-   * @type {number}
-   * @memberof Structure
    */
   overtimePay: number;
   /**
    * 家賃手当
-   * @type {number}
-   * @memberof Structure
    */
   housingAllowance: number;
   /**
    * 役職手当
-   * @type {number}
-   * @memberof Structure
    */
   positionAllowance: number;
   /**
    * その他
-   * @type {number}
-   * @memberof Structure
    */
   other: number;
 }
 /**
  * アップロードURL情報
- * @export
- * @interface UploadUrl
  */
 export interface UploadUrl {
   /**
    * ファイルID
-   * @type {string}
-   * @memberof UploadUrl
    */
   fileId: string;
   /**
    * アップロードURL
-   * @type {string}
-   * @memberof UploadUrl
    */
   uploadUrl: string;
   /**
    * 期限切れ日時
-   * @type {string}
-   * @memberof UploadUrl
    */
   expireDateTime?: string;
 }
 /**
  * ユーザ情報
- * @export
- * @interface User
  */
 export interface User {
   /**
    * ユーザID
-   * @type {string}
-   * @memberof User
    */
   userId?: string;
   /**
    * ユーザ名
-   * @type {string}
-   * @memberof User
    */
   userName: string;
   /**
    * eメールアドレス
-   * @type {string}
-   * @memberof User
    */
   emailAddress: string;
 }
 /**
  * ユーザ基本情報
- * @export
- * @interface UserBase
  */
 export interface UserBase {
   /**
    * ユーザ名
-   * @type {string}
-   * @memberof UserBase
    */
   userName: string;
   /**
    * eメールアドレス
-   * @type {string}
-   * @memberof UserBase
    */
   emailAddress: string;
 }
 /**
  * ユーザID
- * @export
- * @interface UserId
  */
 export interface UserId {
   /**
    * ユーザID
-   * @type {string}
-   * @memberof UserId
    */
   userId?: string;
 }
 /**
  * ボキャブラリー情報
- * @export
- * @interface Vocabulary
  */
 export interface Vocabulary {
   /**
    * ボキャブラリーID
-   * @type {string}
-   * @memberof Vocabulary
    */
   vocabularyId?: string;
   /**
    * 名前
-   * @type {string}
-   * @memberof Vocabulary
    */
   name: string;
   /**
    * 説明
-   * @type {string}
-   * @memberof Vocabulary
    */
   description?: string;
   /**
    * タグ
-   * @type {Set<VocabularyTag>}
-   * @memberof Vocabulary
    */
   tags?: Set<VocabularyTag>;
   /**
    * 作成日時
-   * @type {string}
-   * @memberof Vocabulary
    */
   createdDateTime?: string;
   /**
    * 更新日時
-   * @type {string}
-   * @memberof Vocabulary
    */
   updatedDateTime?: string;
 }
 /**
  * ボキャブラリー基本情報
- * @export
- * @interface VocabularyBase
  */
 export interface VocabularyBase {
   /**
    * 名前
-   * @type {string}
-   * @memberof VocabularyBase
    */
   name: string;
   /**
    * 説明
-   * @type {string}
-   * @memberof VocabularyBase
    */
   description?: string;
 }
 /**
  * ボキャブラリーチェック結果
- * @export
- * @interface VocabularyCheckResult
  */
 export interface VocabularyCheckResult {
   /**
    * ボキャブラリーチェック結果ID
-   * @type {string}
-   * @memberof VocabularyCheckResult
    */
   vocabularyCheckResultId?: string;
   /**
    * ボキャブラリーID
-   * @type {string}
-   * @memberof VocabularyCheckResult
    */
   vocabularyId: string;
   /**
    * ボキャブラリー名
-   * @type {string}
-   * @memberof VocabularyCheckResult
    */
   vocabularyName: string;
   /**
    * 重要度
-   * @type {string}
-   * @memberof VocabularyCheckResult
    */
   severity: VocabularyCheckResultSeverityEnum;
   /**
    * チェック結果レポート (Markdown)
-   * @type {string}
-   * @memberof VocabularyCheckResult
    */
   report: string;
   /**
    * チェック時点のボキャブラリー更新日時
-   * @type {string}
-   * @memberof VocabularyCheckResult
    */
   vocabularyUpdatedAt: string;
-  /**
-   *
-   * @type {CheckResultStatusValue}
-   * @memberof VocabularyCheckResult
-   */
   status: CheckResultStatusValue;
   /**
    * チェック日時
-   * @type {string}
-   * @memberof VocabularyCheckResult
    */
   checkedAt?: string;
 }
@@ -2129,38 +1401,26 @@ export type VocabularyCheckResultSeverityEnum =
 
 /**
  * ボキャブラリーチェック結果基本情報
- * @export
- * @interface VocabularyCheckResultBase
  */
 export interface VocabularyCheckResultBase {
   /**
    * ボキャブラリーID
-   * @type {string}
-   * @memberof VocabularyCheckResultBase
    */
   vocabularyId: string;
   /**
    * ボキャブラリー名
-   * @type {string}
-   * @memberof VocabularyCheckResultBase
    */
   vocabularyName: string;
   /**
    * 重要度
-   * @type {string}
-   * @memberof VocabularyCheckResultBase
    */
   severity: VocabularyCheckResultBaseSeverityEnum;
   /**
    * チェック結果レポート (Markdown)
-   * @type {string}
-   * @memberof VocabularyCheckResultBase
    */
   report: string;
   /**
    * チェック時点のボキャブラリー更新日時
-   * @type {string}
-   * @memberof VocabularyCheckResultBase
    */
   vocabularyUpdatedAt: string;
 }
@@ -2176,96 +1436,63 @@ export type VocabularyCheckResultBaseSeverityEnum =
 
 /**
  * ボキャブラリーチェック結果ID
- * @export
- * @interface VocabularyCheckResultId
  */
 export interface VocabularyCheckResultId {
   /**
    * ボキャブラリーチェック結果ID
-   * @type {string}
-   * @memberof VocabularyCheckResultId
    */
   vocabularyCheckResultId?: string;
 }
 /**
  * ボキャブラリーチェック結果確認ステータス
- * @export
- * @interface VocabularyCheckResultStatus
  */
 export interface VocabularyCheckResultStatus {
-  /**
-   *
-   * @type {CheckResultStatusValue}
-   * @memberof VocabularyCheckResultStatus
-   */
   status: CheckResultStatusValue;
 }
 
 /**
  * ボキャブラリーID
- * @export
- * @interface VocabularyId
  */
 export interface VocabularyId {
   /**
    * ボキャブラリーID
-   * @type {string}
-   * @memberof VocabularyId
    */
   vocabularyId?: string;
 }
 /**
  * ボキャブラリークイズ履歴
- * @export
- * @interface VocabularyQuizHistory
  */
 export interface VocabularyQuizHistory {
   /**
    * クイズ履歴ID
-   * @type {string}
-   * @memberof VocabularyQuizHistory
    */
   quizHistoryId?: string;
   /**
    * タグ
-   * @type {Array<string>}
-   * @memberof VocabularyQuizHistory
    */
   tagIds?: Array<string>;
   /**
    * 出題数
-   * @type {number}
-   * @memberof VocabularyQuizHistory
    */
   questionCount: number;
   /**
    * 出題方向
-   * @type {string}
-   * @memberof VocabularyQuizHistory
    */
   direction: VocabularyQuizHistoryDirectionEnum;
   /**
    * 回答リスト
-   * @type {Array<VocabularyQuizHistoryAnswer>}
-   * @memberof VocabularyQuizHistory
    */
   answers: Array<VocabularyQuizHistoryAnswer>;
   /**
    * 回答送信日時
-   * @type {string}
-   * @memberof VocabularyQuizHistory
    */
   answeredAt: string;
   /**
    * 正答数
-   * @type {number}
-   * @memberof VocabularyQuizHistory
    */
   correctCount: number;
   /**
    * 誤答数
-   * @type {number}
-   * @memberof VocabularyQuizHistory
    */
   incorrectCount: number;
 }
@@ -2280,20 +1507,14 @@ export type VocabularyQuizHistoryDirectionEnum =
 
 /**
  * ボキャブラリークイズ回答
- * @export
- * @interface VocabularyQuizHistoryAnswer
  */
 export interface VocabularyQuizHistoryAnswer {
   /**
    * ボキャブラリーID
-   * @type {string}
-   * @memberof VocabularyQuizHistoryAnswer
    */
   vocabularyId: string;
   /**
    * 回答結果 (正答 / 誤答)
-   * @type {string}
-   * @memberof VocabularyQuizHistoryAnswer
    */
   result: VocabularyQuizHistoryAnswerResultEnum;
 }
@@ -2308,32 +1529,22 @@ export type VocabularyQuizHistoryAnswerResultEnum =
 
 /**
  * ボキャブラリークイズ履歴基本情報
- * @export
- * @interface VocabularyQuizHistoryBase
  */
 export interface VocabularyQuizHistoryBase {
   /**
    * タグ
-   * @type {Array<string>}
-   * @memberof VocabularyQuizHistoryBase
    */
   tagIds?: Array<string>;
   /**
    * 出題数
-   * @type {number}
-   * @memberof VocabularyQuizHistoryBase
    */
   questionCount: number;
   /**
    * 出題方向
-   * @type {string}
-   * @memberof VocabularyQuizHistoryBase
    */
   direction: VocabularyQuizHistoryBaseDirectionEnum;
   /**
    * 回答リスト
-   * @type {Array<VocabularyQuizHistoryAnswer>}
-   * @memberof VocabularyQuizHistoryBase
    */
   answers: Array<VocabularyQuizHistoryAnswer>;
 }
@@ -2348,78 +1559,55 @@ export type VocabularyQuizHistoryBaseDirectionEnum =
 
 /**
  * ボキャブラリークイズ履歴ID
- * @export
- * @interface VocabularyQuizHistoryId
  */
 export interface VocabularyQuizHistoryId {
   /**
    * クイズ履歴ID
-   * @type {string}
-   * @memberof VocabularyQuizHistoryId
    */
   quizHistoryId?: string;
 }
 /**
  * ボキャブラリータグ
- * @export
- * @interface VocabularyTag
  */
 export interface VocabularyTag {
   /**
    * ボキャブラリータグID
-   * @type {string}
-   * @memberof VocabularyTag
    */
   vocabularyTagId?: string;
   /**
    * 並び順
-   * @type {number}
-   * @memberof VocabularyTag
    */
   order: number;
   /**
    * ボキャブラリータグ
-   * @type {string}
-   * @memberof VocabularyTag
    */
   vocabularyTag: string;
 }
 /**
  * ボキャブラリータグ基本情報
- * @export
- * @interface VocabularyTagBase
  */
 export interface VocabularyTagBase {
   /**
    * 並び順
-   * @type {number}
-   * @memberof VocabularyTagBase
    */
   order: number;
   /**
    * ボキャブラリータグ
-   * @type {string}
-   * @memberof VocabularyTagBase
    */
   vocabularyTag: string;
 }
 /**
  * ボキャブラリータグID
- * @export
- * @interface VocabularyTagId
  */
 export interface VocabularyTagId {
   /**
    * ボキャブラリータグID
-   * @type {string}
-   * @memberof VocabularyTagId
    */
   vocabularyTagId?: string;
 }
 
 /**
  * CardbookApi - axios parameter creator
- * @export
  */
 export const CardbookApiAxiosParamCreator = function (
   configuration?: Configuration,
@@ -2443,8 +1631,8 @@ export const CardbookApiAxiosParamCreator = function (
       // verify required parameter 'cardId' is not null or undefined
       assertParamExists("deleteCardbookCardsById", "cardId", cardId);
       const localVarPath = `/cardbooks/{cardbookId}/cards/{cardId}`
-        .replace(`{${"cardbookId"}}`, encodeURIComponent(String(cardbookId)))
-        .replace(`{${"cardId"}}`, encodeURIComponent(String(cardId)));
+        .replace("{cardbookId}", encodeURIComponent(String(cardbookId)))
+        .replace("{cardId}", encodeURIComponent(String(cardId)));
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
       let baseOptions;
@@ -2463,6 +1651,8 @@ export const CardbookApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -2496,7 +1686,7 @@ export const CardbookApiAxiosParamCreator = function (
         quizHistoryId,
       );
       const localVarPath = `/cardbook-quiz-histories/{quizHistoryId}`.replace(
-        `{${"quizHistoryId"}}`,
+        "{quizHistoryId}",
         encodeURIComponent(String(quizHistoryId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -2517,6 +1707,8 @@ export const CardbookApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -2546,7 +1738,7 @@ export const CardbookApiAxiosParamCreator = function (
       // verify required parameter 'cardbookId' is not null or undefined
       assertParamExists("deleteCardbooksById", "cardbookId", cardbookId);
       const localVarPath = `/cardbooks/{cardbookId}`.replace(
-        `{${"cardbookId"}}`,
+        "{cardbookId}",
         encodeURIComponent(String(cardbookId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -2567,6 +1759,8 @@ export const CardbookApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -2596,7 +1790,7 @@ export const CardbookApiAxiosParamCreator = function (
       // verify required parameter 'cardbookId' is not null or undefined
       assertParamExists("getCardbookCards", "cardbookId", cardbookId);
       const localVarPath = `/cardbooks/{cardbookId}/cards`.replace(
-        `{${"cardbookId"}}`,
+        "{cardbookId}",
         encodeURIComponent(String(cardbookId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -2617,6 +1811,8 @@ export const CardbookApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -2701,6 +1897,8 @@ export const CardbookApiAxiosParamCreator = function (
         );
       }
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -2750,6 +1948,8 @@ export const CardbookApiAxiosParamCreator = function (
         localVarQueryParameter["cardbookId"] = cardbookId;
       }
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -2793,6 +1993,8 @@ export const CardbookApiAxiosParamCreator = function (
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -2821,7 +2023,7 @@ export const CardbookApiAxiosParamCreator = function (
       // verify required parameter 'cardbookId' is not null or undefined
       assertParamExists("getCardbooksById", "cardbookId", cardbookId);
       const localVarPath = `/cardbooks/{cardbookId}`.replace(
-        `{${"cardbookId"}}`,
+        "{cardbookId}",
         encodeURIComponent(String(cardbookId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -2843,6 +2045,8 @@ export const CardbookApiAxiosParamCreator = function (
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -2861,19 +2065,19 @@ export const CardbookApiAxiosParamCreator = function (
      * カード帳にカードを登録する
      * @summary カード登録
      * @param {string} cardbookId カード帳ID
-     * @param {CardbookCardBase} [cardbookCardBase]
+     * @param {CardbookCardBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postCardbookCards: async (
       cardbookId: string,
-      cardbookCardBase?: CardbookCardBase,
+      body?: CardbookCardBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       // verify required parameter 'cardbookId' is not null or undefined
       assertParamExists("postCardbookCards", "cardbookId", cardbookId);
       const localVarPath = `/cardbooks/{cardbookId}/cards`.replace(
-        `{${"cardbookId"}}`,
+        "{cardbookId}",
         encodeURIComponent(String(cardbookId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -2896,6 +2100,7 @@ export const CardbookApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -2906,7 +2111,7 @@ export const CardbookApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        cardbookCardBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -2919,12 +2124,12 @@ export const CardbookApiAxiosParamCreator = function (
     /**
      * カード帳クイズの回答結果を登録する
      * @summary カード帳クイズ履歴登録
-     * @param {CardbookQuizHistoryBase} [cardbookQuizHistoryBase]
+     * @param {CardbookQuizHistoryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postCardbookQuizHistories: async (
-      cardbookQuizHistoryBase?: CardbookQuizHistoryBase,
+      body?: CardbookQuizHistoryBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       const localVarPath = `/cardbook-quiz-histories`;
@@ -2948,6 +2153,7 @@ export const CardbookApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -2958,7 +2164,7 @@ export const CardbookApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        cardbookQuizHistoryBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -2971,12 +2177,12 @@ export const CardbookApiAxiosParamCreator = function (
     /**
      * カード帳を登録する
      * @summary カード帳登録
-     * @param {CardbookBase} [cardbookBase]
+     * @param {CardbookBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postCardbooks: async (
-      cardbookBase?: CardbookBase,
+      body?: CardbookBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       const localVarPath = `/cardbooks`;
@@ -3000,6 +2206,7 @@ export const CardbookApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -3010,7 +2217,7 @@ export const CardbookApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        cardbookBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -3025,14 +2232,14 @@ export const CardbookApiAxiosParamCreator = function (
      * @summary カード更新(ID)
      * @param {string} cardbookId カード帳ID
      * @param {string} cardId カードID
-     * @param {CardbookCardBase} [cardbookCardBase]
+     * @param {CardbookCardBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putCardbookCardsById: async (
       cardbookId: string,
       cardId: string,
-      cardbookCardBase?: CardbookCardBase,
+      body?: CardbookCardBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       // verify required parameter 'cardbookId' is not null or undefined
@@ -3040,8 +2247,8 @@ export const CardbookApiAxiosParamCreator = function (
       // verify required parameter 'cardId' is not null or undefined
       assertParamExists("putCardbookCardsById", "cardId", cardId);
       const localVarPath = `/cardbooks/{cardbookId}/cards/{cardId}`
-        .replace(`{${"cardbookId"}}`, encodeURIComponent(String(cardbookId)))
-        .replace(`{${"cardId"}}`, encodeURIComponent(String(cardId)));
+        .replace("{cardbookId}", encodeURIComponent(String(cardbookId)))
+        .replace("{cardId}", encodeURIComponent(String(cardId)));
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
       let baseOptions;
@@ -3062,6 +2269,7 @@ export const CardbookApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -3072,7 +2280,7 @@ export const CardbookApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        cardbookCardBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -3086,13 +2294,13 @@ export const CardbookApiAxiosParamCreator = function (
      * カードチェック結果の確認ステータスを更新する
      * @summary カードチェック結果ステータス更新(ID)
      * @param {string} checkResultId カードチェック結果ID
-     * @param {CardbookCheckResultStatus} [cardbookCheckResultStatus]
+     * @param {CardbookCheckResultStatus} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putCardbookCheckResultStatusById: async (
       checkResultId: string,
-      cardbookCheckResultStatus?: CardbookCheckResultStatus,
+      body?: CardbookCheckResultStatus,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       // verify required parameter 'checkResultId' is not null or undefined
@@ -3103,7 +2311,7 @@ export const CardbookApiAxiosParamCreator = function (
       );
       const localVarPath =
         `/cardbook-check-results/{checkResultId}/status`.replace(
-          `{${"checkResultId"}}`,
+          "{checkResultId}",
           encodeURIComponent(String(checkResultId)),
         );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -3126,6 +2334,7 @@ export const CardbookApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -3136,7 +2345,7 @@ export const CardbookApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        cardbookCheckResultStatus,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -3150,19 +2359,19 @@ export const CardbookApiAxiosParamCreator = function (
      * カード帳を更新する
      * @summary カード帳更新(ID)
      * @param {string} cardbookId カード帳ID
-     * @param {CardbookBase} [cardbookBase]
+     * @param {CardbookBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putCardbooksById: async (
       cardbookId: string,
-      cardbookBase?: CardbookBase,
+      body?: CardbookBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       // verify required parameter 'cardbookId' is not null or undefined
       assertParamExists("putCardbooksById", "cardbookId", cardbookId);
       const localVarPath = `/cardbooks/{cardbookId}`.replace(
-        `{${"cardbookId"}}`,
+        "{cardbookId}",
         encodeURIComponent(String(cardbookId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -3185,6 +2394,7 @@ export const CardbookApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -3195,7 +2405,7 @@ export const CardbookApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        cardbookBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -3210,7 +2420,6 @@ export const CardbookApiAxiosParamCreator = function (
 
 /**
  * CardbookApi - functional programming interface
- * @export
  */
 export const CardbookApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator = CardbookApiAxiosParamCreator(configuration);
@@ -3483,13 +2692,13 @@ export const CardbookApiFp = function (configuration?: Configuration) {
      * カード帳にカードを登録する
      * @summary カード登録
      * @param {string} cardbookId カード帳ID
-     * @param {CardbookCardBase} [cardbookCardBase]
+     * @param {CardbookCardBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async postCardbookCards(
       cardbookId: string,
-      cardbookCardBase?: CardbookCardBase,
+      body?: CardbookCardBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<CardbookCardId>
@@ -3497,7 +2706,7 @@ export const CardbookApiFp = function (configuration?: Configuration) {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.postCardbookCards(
           cardbookId,
-          cardbookCardBase,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -3516,12 +2725,12 @@ export const CardbookApiFp = function (configuration?: Configuration) {
     /**
      * カード帳クイズの回答結果を登録する
      * @summary カード帳クイズ履歴登録
-     * @param {CardbookQuizHistoryBase} [cardbookQuizHistoryBase]
+     * @param {CardbookQuizHistoryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async postCardbookQuizHistories(
-      cardbookQuizHistoryBase?: CardbookQuizHistoryBase,
+      body?: CardbookQuizHistoryBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (
@@ -3531,7 +2740,7 @@ export const CardbookApiFp = function (configuration?: Configuration) {
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.postCardbookQuizHistories(
-          cardbookQuizHistoryBase,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -3550,18 +2759,18 @@ export const CardbookApiFp = function (configuration?: Configuration) {
     /**
      * カード帳を登録する
      * @summary カード帳登録
-     * @param {CardbookBase} [cardbookBase]
+     * @param {CardbookBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async postCardbooks(
-      cardbookBase?: CardbookBase,
+      body?: CardbookBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<CardbookId>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.postCardbooks(
-        cardbookBase,
+        body,
         options,
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -3582,14 +2791,14 @@ export const CardbookApiFp = function (configuration?: Configuration) {
      * @summary カード更新(ID)
      * @param {string} cardbookId カード帳ID
      * @param {string} cardId カードID
-     * @param {CardbookCardBase} [cardbookCardBase]
+     * @param {CardbookCardBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putCardbookCardsById(
       cardbookId: string,
       cardId: string,
-      cardbookCardBase?: CardbookCardBase,
+      body?: CardbookCardBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<CardbookCardId>
@@ -3598,7 +2807,7 @@ export const CardbookApiFp = function (configuration?: Configuration) {
         await localVarAxiosParamCreator.putCardbookCardsById(
           cardbookId,
           cardId,
-          cardbookCardBase,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -3618,13 +2827,13 @@ export const CardbookApiFp = function (configuration?: Configuration) {
      * カードチェック結果の確認ステータスを更新する
      * @summary カードチェック結果ステータス更新(ID)
      * @param {string} checkResultId カードチェック結果ID
-     * @param {CardbookCheckResultStatus} [cardbookCheckResultStatus]
+     * @param {CardbookCheckResultStatus} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putCardbookCheckResultStatusById(
       checkResultId: string,
-      cardbookCheckResultStatus?: CardbookCheckResultStatus,
+      body?: CardbookCheckResultStatus,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
@@ -3632,7 +2841,7 @@ export const CardbookApiFp = function (configuration?: Configuration) {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.putCardbookCheckResultStatusById(
           checkResultId,
-          cardbookCheckResultStatus,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -3652,13 +2861,13 @@ export const CardbookApiFp = function (configuration?: Configuration) {
      * カード帳を更新する
      * @summary カード帳更新(ID)
      * @param {string} cardbookId カード帳ID
-     * @param {CardbookBase} [cardbookBase]
+     * @param {CardbookBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putCardbooksById(
       cardbookId: string,
-      cardbookBase?: CardbookBase,
+      body?: CardbookBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<CardbookId>
@@ -3666,7 +2875,7 @@ export const CardbookApiFp = function (configuration?: Configuration) {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.putCardbooksById(
           cardbookId,
-          cardbookBase,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -3687,7 +2896,6 @@ export const CardbookApiFp = function (configuration?: Configuration) {
 
 /**
  * CardbookApi - factory interface
- * @export
  */
 export const CardbookApiFactory = function (
   configuration?: Configuration,
@@ -3835,47 +3043,47 @@ export const CardbookApiFactory = function (
      * カード帳にカードを登録する
      * @summary カード登録
      * @param {string} cardbookId カード帳ID
-     * @param {CardbookCardBase} [cardbookCardBase]
+     * @param {CardbookCardBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postCardbookCards(
       cardbookId: string,
-      cardbookCardBase?: CardbookCardBase,
+      body?: CardbookCardBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<CardbookCardId> {
       return localVarFp
-        .postCardbookCards(cardbookId, cardbookCardBase, options)
+        .postCardbookCards(cardbookId, body, options)
         .then((request) => request(axios, basePath));
     },
     /**
      * カード帳クイズの回答結果を登録する
      * @summary カード帳クイズ履歴登録
-     * @param {CardbookQuizHistoryBase} [cardbookQuizHistoryBase]
+     * @param {CardbookQuizHistoryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postCardbookQuizHistories(
-      cardbookQuizHistoryBase?: CardbookQuizHistoryBase,
+      body?: CardbookQuizHistoryBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<CardbookQuizHistoryId> {
       return localVarFp
-        .postCardbookQuizHistories(cardbookQuizHistoryBase, options)
+        .postCardbookQuizHistories(body, options)
         .then((request) => request(axios, basePath));
     },
     /**
      * カード帳を登録する
      * @summary カード帳登録
-     * @param {CardbookBase} [cardbookBase]
+     * @param {CardbookBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postCardbooks(
-      cardbookBase?: CardbookBase,
+      body?: CardbookBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<CardbookId> {
       return localVarFp
-        .postCardbooks(cardbookBase, options)
+        .postCardbooks(body, options)
         .then((request) => request(axios, basePath));
     },
     /**
@@ -3883,56 +3091,52 @@ export const CardbookApiFactory = function (
      * @summary カード更新(ID)
      * @param {string} cardbookId カード帳ID
      * @param {string} cardId カードID
-     * @param {CardbookCardBase} [cardbookCardBase]
+     * @param {CardbookCardBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putCardbookCardsById(
       cardbookId: string,
       cardId: string,
-      cardbookCardBase?: CardbookCardBase,
+      body?: CardbookCardBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<CardbookCardId> {
       return localVarFp
-        .putCardbookCardsById(cardbookId, cardId, cardbookCardBase, options)
+        .putCardbookCardsById(cardbookId, cardId, body, options)
         .then((request) => request(axios, basePath));
     },
     /**
      * カードチェック結果の確認ステータスを更新する
      * @summary カードチェック結果ステータス更新(ID)
      * @param {string} checkResultId カードチェック結果ID
-     * @param {CardbookCheckResultStatus} [cardbookCheckResultStatus]
+     * @param {CardbookCheckResultStatus} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putCardbookCheckResultStatusById(
       checkResultId: string,
-      cardbookCheckResultStatus?: CardbookCheckResultStatus,
+      body?: CardbookCheckResultStatus,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<void> {
       return localVarFp
-        .putCardbookCheckResultStatusById(
-          checkResultId,
-          cardbookCheckResultStatus,
-          options,
-        )
+        .putCardbookCheckResultStatusById(checkResultId, body, options)
         .then((request) => request(axios, basePath));
     },
     /**
      * カード帳を更新する
      * @summary カード帳更新(ID)
      * @param {string} cardbookId カード帳ID
-     * @param {CardbookBase} [cardbookBase]
+     * @param {CardbookBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putCardbooksById(
       cardbookId: string,
-      cardbookBase?: CardbookBase,
+      body?: CardbookBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<CardbookId> {
       return localVarFp
-        .putCardbooksById(cardbookId, cardbookBase, options)
+        .putCardbooksById(cardbookId, body, options)
         .then((request) => request(axios, basePath));
     },
   };
@@ -3940,8 +3144,6 @@ export const CardbookApiFactory = function (
 
 /**
  * CardbookApi - interface
- * @export
- * @interface CardbookApi
  */
 export interface CardbookApiInterface {
   /**
@@ -3951,7 +3153,6 @@ export interface CardbookApiInterface {
    * @param {string} cardId カードID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   deleteCardbookCardsById(
     cardbookId: string,
@@ -3965,7 +3166,6 @@ export interface CardbookApiInterface {
    * @param {string} quizHistoryId クイズ履歴ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   deleteCardbookQuizHistoriesById(
     quizHistoryId: string,
@@ -3978,7 +3178,6 @@ export interface CardbookApiInterface {
    * @param {string} cardbookId カード帳ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   deleteCardbooksById(
     cardbookId: string,
@@ -3991,7 +3190,6 @@ export interface CardbookApiInterface {
    * @param {string} cardbookId カード帳ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   getCardbookCards(
     cardbookId: string,
@@ -4008,7 +3206,6 @@ export interface CardbookApiInterface {
    * @param {Array<GetCardbookCheckResultsStatusesEnum>} [statuses] 確認ステータス
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   getCardbookCheckResults(
     cardbookId?: string,
@@ -4025,7 +3222,6 @@ export interface CardbookApiInterface {
    * @param {string} [cardbookId] カード帳ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   getCardbookQuizHistories(
     cardbookId?: string,
@@ -4037,7 +3233,6 @@ export interface CardbookApiInterface {
    * @summary カード帳取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   getCardbooks(options?: RawAxiosRequestConfig): AxiosPromise<Array<Cardbook>>;
 
@@ -4047,7 +3242,6 @@ export interface CardbookApiInterface {
    * @param {string} cardbookId カード帳ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   getCardbooksById(
     cardbookId: string,
@@ -4058,40 +3252,37 @@ export interface CardbookApiInterface {
    * カード帳にカードを登録する
    * @summary カード登録
    * @param {string} cardbookId カード帳ID
-   * @param {CardbookCardBase} [cardbookCardBase]
+   * @param {CardbookCardBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   postCardbookCards(
     cardbookId: string,
-    cardbookCardBase?: CardbookCardBase,
+    body?: CardbookCardBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<CardbookCardId>;
 
   /**
    * カード帳クイズの回答結果を登録する
    * @summary カード帳クイズ履歴登録
-   * @param {CardbookQuizHistoryBase} [cardbookQuizHistoryBase]
+   * @param {CardbookQuizHistoryBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   postCardbookQuizHistories(
-    cardbookQuizHistoryBase?: CardbookQuizHistoryBase,
+    body?: CardbookQuizHistoryBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<CardbookQuizHistoryId>;
 
   /**
    * カード帳を登録する
    * @summary カード帳登録
-   * @param {CardbookBase} [cardbookBase]
+   * @param {CardbookBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   postCardbooks(
-    cardbookBase?: CardbookBase,
+    body?: CardbookBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<CardbookId>;
 
@@ -4100,15 +3291,14 @@ export interface CardbookApiInterface {
    * @summary カード更新(ID)
    * @param {string} cardbookId カード帳ID
    * @param {string} cardId カードID
-   * @param {CardbookCardBase} [cardbookCardBase]
+   * @param {CardbookCardBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   putCardbookCardsById(
     cardbookId: string,
     cardId: string,
-    cardbookCardBase?: CardbookCardBase,
+    body?: CardbookCardBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<CardbookCardId>;
 
@@ -4116,14 +3306,13 @@ export interface CardbookApiInterface {
    * カードチェック結果の確認ステータスを更新する
    * @summary カードチェック結果ステータス更新(ID)
    * @param {string} checkResultId カードチェック結果ID
-   * @param {CardbookCheckResultStatus} [cardbookCheckResultStatus]
+   * @param {CardbookCheckResultStatus} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   putCardbookCheckResultStatusById(
     checkResultId: string,
-    cardbookCheckResultStatus?: CardbookCheckResultStatus,
+    body?: CardbookCheckResultStatus,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<void>;
 
@@ -4131,23 +3320,19 @@ export interface CardbookApiInterface {
    * カード帳を更新する
    * @summary カード帳更新(ID)
    * @param {string} cardbookId カード帳ID
-   * @param {CardbookBase} [cardbookBase]
+   * @param {CardbookBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApiInterface
    */
   putCardbooksById(
     cardbookId: string,
-    cardbookBase?: CardbookBase,
+    body?: CardbookBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<CardbookId>;
 }
 
 /**
  * CardbookApi - object-oriented interface
- * @export
- * @class CardbookApi
- * @extends {BaseAPI}
  */
 export class CardbookApi extends BaseAPI implements CardbookApiInterface {
   /**
@@ -4157,7 +3342,6 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * @param {string} cardId カードID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public deleteCardbookCardsById(
     cardbookId: string,
@@ -4175,7 +3359,6 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * @param {string} quizHistoryId クイズ履歴ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public deleteCardbookQuizHistoriesById(
     quizHistoryId: string,
@@ -4192,7 +3375,6 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * @param {string} cardbookId カード帳ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public deleteCardbooksById(
     cardbookId: string,
@@ -4209,7 +3391,6 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * @param {string} cardbookId カード帳ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public getCardbookCards(cardbookId: string, options?: RawAxiosRequestConfig) {
     return CardbookApiFp(this.configuration)
@@ -4227,7 +3408,6 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * @param {Array<GetCardbookCheckResultsStatusesEnum>} [statuses] 確認ステータス
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public getCardbookCheckResults(
     cardbookId?: string,
@@ -4255,7 +3435,6 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * @param {string} [cardbookId] カード帳ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public getCardbookQuizHistories(
     cardbookId?: string,
@@ -4271,7 +3450,6 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * @summary カード帳取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public getCardbooks(options?: RawAxiosRequestConfig) {
     return CardbookApiFp(this.configuration)
@@ -4285,7 +3463,6 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * @param {string} cardbookId カード帳ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public getCardbooksById(cardbookId: string, options?: RawAxiosRequestConfig) {
     return CardbookApiFp(this.configuration)
@@ -4297,52 +3474,46 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * カード帳にカードを登録する
    * @summary カード登録
    * @param {string} cardbookId カード帳ID
-   * @param {CardbookCardBase} [cardbookCardBase]
+   * @param {CardbookCardBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public postCardbookCards(
     cardbookId: string,
-    cardbookCardBase?: CardbookCardBase,
+    body?: CardbookCardBase,
     options?: RawAxiosRequestConfig,
   ) {
     return CardbookApiFp(this.configuration)
-      .postCardbookCards(cardbookId, cardbookCardBase, options)
+      .postCardbookCards(cardbookId, body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * カード帳クイズの回答結果を登録する
    * @summary カード帳クイズ履歴登録
-   * @param {CardbookQuizHistoryBase} [cardbookQuizHistoryBase]
+   * @param {CardbookQuizHistoryBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public postCardbookQuizHistories(
-    cardbookQuizHistoryBase?: CardbookQuizHistoryBase,
+    body?: CardbookQuizHistoryBase,
     options?: RawAxiosRequestConfig,
   ) {
     return CardbookApiFp(this.configuration)
-      .postCardbookQuizHistories(cardbookQuizHistoryBase, options)
+      .postCardbookQuizHistories(body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * カード帳を登録する
    * @summary カード帳登録
-   * @param {CardbookBase} [cardbookBase]
+   * @param {CardbookBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
-  public postCardbooks(
-    cardbookBase?: CardbookBase,
-    options?: RawAxiosRequestConfig,
-  ) {
+  public postCardbooks(body?: CardbookBase, options?: RawAxiosRequestConfig) {
     return CardbookApiFp(this.configuration)
-      .postCardbooks(cardbookBase, options)
+      .postCardbooks(body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
@@ -4351,19 +3522,18 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * @summary カード更新(ID)
    * @param {string} cardbookId カード帳ID
    * @param {string} cardId カードID
-   * @param {CardbookCardBase} [cardbookCardBase]
+   * @param {CardbookCardBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public putCardbookCardsById(
     cardbookId: string,
     cardId: string,
-    cardbookCardBase?: CardbookCardBase,
+    body?: CardbookCardBase,
     options?: RawAxiosRequestConfig,
   ) {
     return CardbookApiFp(this.configuration)
-      .putCardbookCardsById(cardbookId, cardId, cardbookCardBase, options)
+      .putCardbookCardsById(cardbookId, cardId, body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
@@ -4371,22 +3541,17 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * カードチェック結果の確認ステータスを更新する
    * @summary カードチェック結果ステータス更新(ID)
    * @param {string} checkResultId カードチェック結果ID
-   * @param {CardbookCheckResultStatus} [cardbookCheckResultStatus]
+   * @param {CardbookCheckResultStatus} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public putCardbookCheckResultStatusById(
     checkResultId: string,
-    cardbookCheckResultStatus?: CardbookCheckResultStatus,
+    body?: CardbookCheckResultStatus,
     options?: RawAxiosRequestConfig,
   ) {
     return CardbookApiFp(this.configuration)
-      .putCardbookCheckResultStatusById(
-        checkResultId,
-        cardbookCheckResultStatus,
-        options,
-      )
+      .putCardbookCheckResultStatusById(checkResultId, body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
@@ -4394,25 +3559,21 @@ export class CardbookApi extends BaseAPI implements CardbookApiInterface {
    * カード帳を更新する
    * @summary カード帳更新(ID)
    * @param {string} cardbookId カード帳ID
-   * @param {CardbookBase} [cardbookBase]
+   * @param {CardbookBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof CardbookApi
    */
   public putCardbooksById(
     cardbookId: string,
-    cardbookBase?: CardbookBase,
+    body?: CardbookBase,
     options?: RawAxiosRequestConfig,
   ) {
     return CardbookApiFp(this.configuration)
-      .putCardbooksById(cardbookId, cardbookBase, options)
+      .putCardbooksById(cardbookId, body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 }
 
-/**
- * @export
- */
 export const GetCardbookCheckResultsSeveritiesEnum = {
   High: "HIGH",
   Medium: "MEDIUM",
@@ -4420,9 +3581,6 @@ export const GetCardbookCheckResultsSeveritiesEnum = {
 } as const;
 export type GetCardbookCheckResultsSeveritiesEnum =
   (typeof GetCardbookCheckResultsSeveritiesEnum)[keyof typeof GetCardbookCheckResultsSeveritiesEnum];
-/**
- * @export
- */
 export const GetCardbookCheckResultsStatusesEnum = {
   Unchecked: "UNCHECKED",
   Checked: "CHECKED",
@@ -4432,7 +3590,6 @@ export type GetCardbookCheckResultsStatusesEnum =
 
 /**
  * FileApi - axios parameter creator
- * @export
  */
 export const FileApiAxiosParamCreator = function (
   configuration?: Configuration,
@@ -4483,6 +3640,8 @@ export const FileApiAxiosParamCreator = function (
         localVarQueryParameter["assetId"] = assetId;
       }
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -4529,6 +3688,7 @@ export const FileApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -4583,6 +3743,7 @@ export const FileApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/pdf";
+      localVarHeaderParameter["Accept"] = "application/pdf";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -4608,7 +3769,6 @@ export const FileApiAxiosParamCreator = function (
 
 /**
  * FileApi - functional programming interface
- * @export
  */
 export const FileApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator = FileApiAxiosParamCreator(configuration);
@@ -4712,7 +3872,6 @@ export const FileApiFp = function (configuration?: Configuration) {
 
 /**
  * FileApi - factory interface
- * @export
  */
 export const FileApiFactory = function (
   configuration?: Configuration,
@@ -4773,8 +3932,6 @@ export const FileApiFactory = function (
 
 /**
  * FileApi - interface
- * @export
- * @interface FileApi
  */
 export interface FileApiInterface {
   /**
@@ -4784,7 +3941,6 @@ export interface FileApiInterface {
    * @param {string} assetId アセットID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FileApiInterface
    */
   getUserAssetsDownloadUrl(
     assetType: GetUserAssetsDownloadUrlAssetTypeEnum,
@@ -4798,7 +3954,6 @@ export interface FileApiInterface {
    * @param {PostUploadUrlRequest} [postUploadUrlRequest]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FileApiInterface
    */
   postUploadUrl(
     postUploadUrlRequest?: PostUploadUrlRequest,
@@ -4811,7 +3966,6 @@ export interface FileApiInterface {
    * @param {File} body
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FileApiInterface
    */
   uploadFilesMock(
     body: File,
@@ -4821,9 +3975,6 @@ export interface FileApiInterface {
 
 /**
  * FileApi - object-oriented interface
- * @export
- * @class FileApi
- * @extends {BaseAPI}
  */
 export class FileApi extends BaseAPI implements FileApiInterface {
   /**
@@ -4833,7 +3984,6 @@ export class FileApi extends BaseAPI implements FileApiInterface {
    * @param {string} assetId アセットID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FileApi
    */
   public getUserAssetsDownloadUrl(
     assetType: GetUserAssetsDownloadUrlAssetTypeEnum,
@@ -4851,7 +4001,6 @@ export class FileApi extends BaseAPI implements FileApiInterface {
    * @param {PostUploadUrlRequest} [postUploadUrlRequest]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FileApi
    */
   public postUploadUrl(
     postUploadUrlRequest?: PostUploadUrlRequest,
@@ -4868,7 +4017,6 @@ export class FileApi extends BaseAPI implements FileApiInterface {
    * @param {File} body
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FileApi
    */
   public uploadFilesMock(body: File, options?: RawAxiosRequestConfig) {
     return FileApiFp(this.configuration)
@@ -4877,9 +4025,6 @@ export class FileApi extends BaseAPI implements FileApiInterface {
   }
 }
 
-/**
- * @export
- */
 export const GetUserAssetsDownloadUrlAssetTypeEnum = {
   QualificationCertifications: "qualification-certifications",
 } as const;
@@ -4888,7 +4033,6 @@ export type GetUserAssetsDownloadUrlAssetTypeEnum =
 
 /**
  * FinancialAssetApi - axios parameter creator
- * @export
  */
 export const FinancialAssetApiAxiosParamCreator = function (
   configuration?: Configuration,
@@ -4912,8 +4056,8 @@ export const FinancialAssetApiAxiosParamCreator = function (
       // verify required parameter 'baseDate' is not null or undefined
       assertParamExists("deleteFinancialAssetSnapshots", "baseDate", baseDate);
       const localVarPath = `/financial-assets/snapshots/{account}/{baseDate}`
-        .replace(`{${"account"}}`, encodeURIComponent(String(account)))
-        .replace(`{${"baseDate"}}`, encodeURIComponent(String(baseDate)));
+        .replace("{account}", encodeURIComponent(String(account)))
+        .replace("{baseDate}", encodeURIComponent(String(baseDate)));
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
       let baseOptions;
@@ -4932,6 +4076,8 @@ export const FinancialAssetApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -4985,6 +4131,8 @@ export const FinancialAssetApiAxiosParamCreator = function (
             : baseDate;
       }
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -5013,7 +4161,7 @@ export const FinancialAssetApiAxiosParamCreator = function (
       // verify required parameter 'taskId' is not null or undefined
       assertParamExists("getFinancialAssetPriceTasksById", "taskId", taskId);
       const localVarPath = `/financial-assets/price-tasks/{taskId}`.replace(
-        `{${"taskId"}}`,
+        "{taskId}",
         encodeURIComponent(String(taskId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -5034,6 +4182,8 @@ export const FinancialAssetApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -5077,6 +4227,8 @@ export const FinancialAssetApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -5139,6 +4291,8 @@ export const FinancialAssetApiAxiosParamCreator = function (
         localVarQueryParameter["securityId"] = securityId;
       }
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -5182,6 +4336,8 @@ export const FinancialAssetApiAxiosParamCreator = function (
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -5200,13 +4356,13 @@ export const FinancialAssetApiAxiosParamCreator = function (
      * 銘柄の保有明細と現在価格を更新する。保有明細は口座ごとの最新の取込の内容を置き換え、価格は変更がある場合だけ当日の価格として登録する
      * @summary 保有更新(銘柄ID)
      * @param {string} securityId 銘柄ID
-     * @param {FinancialAssetHoldingBase} financialAssetHoldingBase
+     * @param {FinancialAssetHoldingBase} body
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putFinancialAssetHoldingsById: async (
       securityId: string,
-      financialAssetHoldingBase: FinancialAssetHoldingBase,
+      body: FinancialAssetHoldingBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       // verify required parameter 'securityId' is not null or undefined
@@ -5215,14 +4371,10 @@ export const FinancialAssetApiAxiosParamCreator = function (
         "securityId",
         securityId,
       );
-      // verify required parameter 'financialAssetHoldingBase' is not null or undefined
-      assertParamExists(
-        "putFinancialAssetHoldingsById",
-        "financialAssetHoldingBase",
-        financialAssetHoldingBase,
-      );
+      // verify required parameter 'body' is not null or undefined
+      assertParamExists("putFinancialAssetHoldingsById", "body", body);
       const localVarPath = `/financial-assets/holdings/{securityId}`.replace(
-        `{${"securityId"}}`,
+        "{securityId}",
         encodeURIComponent(String(securityId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -5245,6 +4397,7 @@ export const FinancialAssetApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -5255,7 +4408,7 @@ export const FinancialAssetApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        financialAssetHoldingBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -5269,13 +4422,13 @@ export const FinancialAssetApiAxiosParamCreator = function (
      * 銘柄の種別を更新する
      * @summary 銘柄更新(ID)
      * @param {string} securityId 銘柄ID
-     * @param {FinancialAssetSecurityBase} financialAssetSecurityBase
+     * @param {FinancialAssetSecurityBase} body
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putFinancialAssetSecuritiesById: async (
       securityId: string,
-      financialAssetSecurityBase: FinancialAssetSecurityBase,
+      body: FinancialAssetSecurityBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       // verify required parameter 'securityId' is not null or undefined
@@ -5284,14 +4437,10 @@ export const FinancialAssetApiAxiosParamCreator = function (
         "securityId",
         securityId,
       );
-      // verify required parameter 'financialAssetSecurityBase' is not null or undefined
-      assertParamExists(
-        "putFinancialAssetSecuritiesById",
-        "financialAssetSecurityBase",
-        financialAssetSecurityBase,
-      );
+      // verify required parameter 'body' is not null or undefined
+      assertParamExists("putFinancialAssetSecuritiesById", "body", body);
       const localVarPath = `/financial-assets/securities/{securityId}`.replace(
-        `{${"securityId"}}`,
+        "{securityId}",
         encodeURIComponent(String(securityId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -5314,6 +4463,7 @@ export const FinancialAssetApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -5324,7 +4474,7 @@ export const FinancialAssetApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        financialAssetSecurityBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -5339,29 +4489,25 @@ export const FinancialAssetApiAxiosParamCreator = function (
      * @summary 取込登録
      * @param {FinancialAssetAccount} account 証券口座
      * @param {string} baseDate 基準日
-     * @param {FinancialAssetSnapshotBase} financialAssetSnapshotBase
+     * @param {FinancialAssetSnapshotBase} body
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putFinancialAssetSnapshots: async (
       account: FinancialAssetAccount,
       baseDate: string,
-      financialAssetSnapshotBase: FinancialAssetSnapshotBase,
+      body: FinancialAssetSnapshotBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       // verify required parameter 'account' is not null or undefined
       assertParamExists("putFinancialAssetSnapshots", "account", account);
       // verify required parameter 'baseDate' is not null or undefined
       assertParamExists("putFinancialAssetSnapshots", "baseDate", baseDate);
-      // verify required parameter 'financialAssetSnapshotBase' is not null or undefined
-      assertParamExists(
-        "putFinancialAssetSnapshots",
-        "financialAssetSnapshotBase",
-        financialAssetSnapshotBase,
-      );
+      // verify required parameter 'body' is not null or undefined
+      assertParamExists("putFinancialAssetSnapshots", "body", body);
       const localVarPath = `/financial-assets/snapshots/{account}/{baseDate}`
-        .replace(`{${"account"}}`, encodeURIComponent(String(account)))
-        .replace(`{${"baseDate"}}`, encodeURIComponent(String(baseDate)));
+        .replace("{account}", encodeURIComponent(String(account)))
+        .replace("{baseDate}", encodeURIComponent(String(baseDate)));
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
       let baseOptions;
@@ -5382,6 +4528,7 @@ export const FinancialAssetApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -5392,7 +4539,7 @@ export const FinancialAssetApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        financialAssetSnapshotBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -5407,7 +4554,6 @@ export const FinancialAssetApiAxiosParamCreator = function (
 
 /**
  * FinancialAssetApi - functional programming interface
- * @export
  */
 export const FinancialAssetApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator =
@@ -5617,13 +4763,13 @@ export const FinancialAssetApiFp = function (configuration?: Configuration) {
      * 銘柄の保有明細と現在価格を更新する。保有明細は口座ごとの最新の取込の内容を置き換え、価格は変更がある場合だけ当日の価格として登録する
      * @summary 保有更新(銘柄ID)
      * @param {string} securityId 銘柄ID
-     * @param {FinancialAssetHoldingBase} financialAssetHoldingBase
+     * @param {FinancialAssetHoldingBase} body
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putFinancialAssetHoldingsById(
       securityId: string,
-      financialAssetHoldingBase: FinancialAssetHoldingBase,
+      body: FinancialAssetHoldingBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (
@@ -5634,7 +4780,7 @@ export const FinancialAssetApiFp = function (configuration?: Configuration) {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.putFinancialAssetHoldingsById(
           securityId,
-          financialAssetHoldingBase,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -5654,13 +4800,13 @@ export const FinancialAssetApiFp = function (configuration?: Configuration) {
      * 銘柄の種別を更新する
      * @summary 銘柄更新(ID)
      * @param {string} securityId 銘柄ID
-     * @param {FinancialAssetSecurityBase} financialAssetSecurityBase
+     * @param {FinancialAssetSecurityBase} body
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putFinancialAssetSecuritiesById(
       securityId: string,
-      financialAssetSecurityBase: FinancialAssetSecurityBase,
+      body: FinancialAssetSecurityBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (
@@ -5671,7 +4817,7 @@ export const FinancialAssetApiFp = function (configuration?: Configuration) {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.putFinancialAssetSecuritiesById(
           securityId,
-          financialAssetSecurityBase,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -5692,14 +4838,14 @@ export const FinancialAssetApiFp = function (configuration?: Configuration) {
      * @summary 取込登録
      * @param {FinancialAssetAccount} account 証券口座
      * @param {string} baseDate 基準日
-     * @param {FinancialAssetSnapshotBase} financialAssetSnapshotBase
+     * @param {FinancialAssetSnapshotBase} body
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putFinancialAssetSnapshots(
       account: FinancialAssetAccount,
       baseDate: string,
-      financialAssetSnapshotBase: FinancialAssetSnapshotBase,
+      body: FinancialAssetSnapshotBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (
@@ -5711,7 +4857,7 @@ export const FinancialAssetApiFp = function (configuration?: Configuration) {
         await localVarAxiosParamCreator.putFinancialAssetSnapshots(
           account,
           baseDate,
-          financialAssetSnapshotBase,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -5732,7 +4878,6 @@ export const FinancialAssetApiFp = function (configuration?: Configuration) {
 
 /**
  * FinancialAssetApi - factory interface
- * @export
  */
 export const FinancialAssetApiFactory = function (
   configuration?: Configuration,
@@ -5842,42 +4987,34 @@ export const FinancialAssetApiFactory = function (
      * 銘柄の保有明細と現在価格を更新する。保有明細は口座ごとの最新の取込の内容を置き換え、価格は変更がある場合だけ当日の価格として登録する
      * @summary 保有更新(銘柄ID)
      * @param {string} securityId 銘柄ID
-     * @param {FinancialAssetHoldingBase} financialAssetHoldingBase
+     * @param {FinancialAssetHoldingBase} body
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putFinancialAssetHoldingsById(
       securityId: string,
-      financialAssetHoldingBase: FinancialAssetHoldingBase,
+      body: FinancialAssetHoldingBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<FinancialAssetSecurityId> {
       return localVarFp
-        .putFinancialAssetHoldingsById(
-          securityId,
-          financialAssetHoldingBase,
-          options,
-        )
+        .putFinancialAssetHoldingsById(securityId, body, options)
         .then((request) => request(axios, basePath));
     },
     /**
      * 銘柄の種別を更新する
      * @summary 銘柄更新(ID)
      * @param {string} securityId 銘柄ID
-     * @param {FinancialAssetSecurityBase} financialAssetSecurityBase
+     * @param {FinancialAssetSecurityBase} body
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putFinancialAssetSecuritiesById(
       securityId: string,
-      financialAssetSecurityBase: FinancialAssetSecurityBase,
+      body: FinancialAssetSecurityBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<FinancialAssetSecurityId> {
       return localVarFp
-        .putFinancialAssetSecuritiesById(
-          securityId,
-          financialAssetSecurityBase,
-          options,
-        )
+        .putFinancialAssetSecuritiesById(securityId, body, options)
         .then((request) => request(axios, basePath));
     },
     /**
@@ -5885,23 +5022,18 @@ export const FinancialAssetApiFactory = function (
      * @summary 取込登録
      * @param {FinancialAssetAccount} account 証券口座
      * @param {string} baseDate 基準日
-     * @param {FinancialAssetSnapshotBase} financialAssetSnapshotBase
+     * @param {FinancialAssetSnapshotBase} body
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putFinancialAssetSnapshots(
       account: FinancialAssetAccount,
       baseDate: string,
-      financialAssetSnapshotBase: FinancialAssetSnapshotBase,
+      body: FinancialAssetSnapshotBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<FinancialAssetSnapshotId> {
       return localVarFp
-        .putFinancialAssetSnapshots(
-          account,
-          baseDate,
-          financialAssetSnapshotBase,
-          options,
-        )
+        .putFinancialAssetSnapshots(account, baseDate, body, options)
         .then((request) => request(axios, basePath));
     },
   };
@@ -5909,8 +5041,6 @@ export const FinancialAssetApiFactory = function (
 
 /**
  * FinancialAssetApi - interface
- * @export
- * @interface FinancialAssetApi
  */
 export interface FinancialAssetApiInterface {
   /**
@@ -5920,7 +5050,6 @@ export interface FinancialAssetApiInterface {
    * @param {string} baseDate 基準日
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApiInterface
    */
   deleteFinancialAssetSnapshots(
     account: FinancialAssetAccount,
@@ -5934,7 +5063,6 @@ export interface FinancialAssetApiInterface {
    * @param {string} [baseDate] 基準日（この日以前で最新の保有数量と価格を使う。省略時は現時点）
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApiInterface
    */
   getFinancialAssetHoldings(
     baseDate?: string,
@@ -5947,7 +5075,6 @@ export interface FinancialAssetApiInterface {
    * @param {string} taskId 価格更新タスクID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApiInterface
    */
   getFinancialAssetPriceTasksById(
     taskId: string,
@@ -5959,7 +5086,6 @@ export interface FinancialAssetApiInterface {
    * @summary 取込履歴取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApiInterface
    */
   getFinancialAssetSnapshots(
     options?: RawAxiosRequestConfig,
@@ -5973,7 +5099,6 @@ export interface FinancialAssetApiInterface {
    * @param {string} [securityId] 銘柄ID（指定時はその銘柄だけを集計する）
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApiInterface
    */
   getFinancialAssetTransitions(
     targetMonthFrom?: string,
@@ -5987,7 +5112,6 @@ export interface FinancialAssetApiInterface {
    * @summary 価格更新タスク開始
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApiInterface
    */
   postFinancialAssetPriceTasks(
     options?: RawAxiosRequestConfig,
@@ -5997,14 +5121,13 @@ export interface FinancialAssetApiInterface {
    * 銘柄の保有明細と現在価格を更新する。保有明細は口座ごとの最新の取込の内容を置き換え、価格は変更がある場合だけ当日の価格として登録する
    * @summary 保有更新(銘柄ID)
    * @param {string} securityId 銘柄ID
-   * @param {FinancialAssetHoldingBase} financialAssetHoldingBase
+   * @param {FinancialAssetHoldingBase} body
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApiInterface
    */
   putFinancialAssetHoldingsById(
     securityId: string,
-    financialAssetHoldingBase: FinancialAssetHoldingBase,
+    body: FinancialAssetHoldingBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<FinancialAssetSecurityId>;
 
@@ -6012,14 +5135,13 @@ export interface FinancialAssetApiInterface {
    * 銘柄の種別を更新する
    * @summary 銘柄更新(ID)
    * @param {string} securityId 銘柄ID
-   * @param {FinancialAssetSecurityBase} financialAssetSecurityBase
+   * @param {FinancialAssetSecurityBase} body
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApiInterface
    */
   putFinancialAssetSecuritiesById(
     securityId: string,
-    financialAssetSecurityBase: FinancialAssetSecurityBase,
+    body: FinancialAssetSecurityBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<FinancialAssetSecurityId>;
 
@@ -6028,24 +5150,20 @@ export interface FinancialAssetApiInterface {
    * @summary 取込登録
    * @param {FinancialAssetAccount} account 証券口座
    * @param {string} baseDate 基準日
-   * @param {FinancialAssetSnapshotBase} financialAssetSnapshotBase
+   * @param {FinancialAssetSnapshotBase} body
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApiInterface
    */
   putFinancialAssetSnapshots(
     account: FinancialAssetAccount,
     baseDate: string,
-    financialAssetSnapshotBase: FinancialAssetSnapshotBase,
+    body: FinancialAssetSnapshotBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<FinancialAssetSnapshotId>;
 }
 
 /**
  * FinancialAssetApi - object-oriented interface
- * @export
- * @class FinancialAssetApi
- * @extends {BaseAPI}
  */
 export class FinancialAssetApi
   extends BaseAPI
@@ -6058,7 +5176,6 @@ export class FinancialAssetApi
    * @param {string} baseDate 基準日
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApi
    */
   public deleteFinancialAssetSnapshots(
     account: FinancialAssetAccount,
@@ -6076,7 +5193,6 @@ export class FinancialAssetApi
    * @param {string} [baseDate] 基準日（この日以前で最新の保有数量と価格を使う。省略時は現時点）
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApi
    */
   public getFinancialAssetHoldings(
     baseDate?: string,
@@ -6093,7 +5209,6 @@ export class FinancialAssetApi
    * @param {string} taskId 価格更新タスクID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApi
    */
   public getFinancialAssetPriceTasksById(
     taskId: string,
@@ -6109,7 +5224,6 @@ export class FinancialAssetApi
    * @summary 取込履歴取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApi
    */
   public getFinancialAssetSnapshots(options?: RawAxiosRequestConfig) {
     return FinancialAssetApiFp(this.configuration)
@@ -6125,7 +5239,6 @@ export class FinancialAssetApi
    * @param {string} [securityId] 銘柄ID（指定時はその銘柄だけを集計する）
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApi
    */
   public getFinancialAssetTransitions(
     targetMonthFrom?: string,
@@ -6148,7 +5261,6 @@ export class FinancialAssetApi
    * @summary 価格更新タスク開始
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApi
    */
   public postFinancialAssetPriceTasks(options?: RawAxiosRequestConfig) {
     return FinancialAssetApiFp(this.configuration)
@@ -6160,22 +5272,17 @@ export class FinancialAssetApi
    * 銘柄の保有明細と現在価格を更新する。保有明細は口座ごとの最新の取込の内容を置き換え、価格は変更がある場合だけ当日の価格として登録する
    * @summary 保有更新(銘柄ID)
    * @param {string} securityId 銘柄ID
-   * @param {FinancialAssetHoldingBase} financialAssetHoldingBase
+   * @param {FinancialAssetHoldingBase} body
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApi
    */
   public putFinancialAssetHoldingsById(
     securityId: string,
-    financialAssetHoldingBase: FinancialAssetHoldingBase,
+    body: FinancialAssetHoldingBase,
     options?: RawAxiosRequestConfig,
   ) {
     return FinancialAssetApiFp(this.configuration)
-      .putFinancialAssetHoldingsById(
-        securityId,
-        financialAssetHoldingBase,
-        options,
-      )
+      .putFinancialAssetHoldingsById(securityId, body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
@@ -6183,22 +5290,17 @@ export class FinancialAssetApi
    * 銘柄の種別を更新する
    * @summary 銘柄更新(ID)
    * @param {string} securityId 銘柄ID
-   * @param {FinancialAssetSecurityBase} financialAssetSecurityBase
+   * @param {FinancialAssetSecurityBase} body
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApi
    */
   public putFinancialAssetSecuritiesById(
     securityId: string,
-    financialAssetSecurityBase: FinancialAssetSecurityBase,
+    body: FinancialAssetSecurityBase,
     options?: RawAxiosRequestConfig,
   ) {
     return FinancialAssetApiFp(this.configuration)
-      .putFinancialAssetSecuritiesById(
-        securityId,
-        financialAssetSecurityBase,
-        options,
-      )
+      .putFinancialAssetSecuritiesById(securityId, body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
@@ -6207,31 +5309,24 @@ export class FinancialAssetApi
    * @summary 取込登録
    * @param {FinancialAssetAccount} account 証券口座
    * @param {string} baseDate 基準日
-   * @param {FinancialAssetSnapshotBase} financialAssetSnapshotBase
+   * @param {FinancialAssetSnapshotBase} body
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof FinancialAssetApi
    */
   public putFinancialAssetSnapshots(
     account: FinancialAssetAccount,
     baseDate: string,
-    financialAssetSnapshotBase: FinancialAssetSnapshotBase,
+    body: FinancialAssetSnapshotBase,
     options?: RawAxiosRequestConfig,
   ) {
     return FinancialAssetApiFp(this.configuration)
-      .putFinancialAssetSnapshots(
-        account,
-        baseDate,
-        financialAssetSnapshotBase,
-        options,
-      )
+      .putFinancialAssetSnapshots(account, baseDate, body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 }
 
 /**
  * QualificationApi - axios parameter creator
- * @export
  */
 export const QualificationApiAxiosParamCreator = function (
   configuration?: Configuration,
@@ -6255,7 +5350,7 @@ export const QualificationApiAxiosParamCreator = function (
         qualificationId,
       );
       const localVarPath = `/qualifications/{qualificationId}`.replace(
-        `{${"qualificationId"}}`,
+        "{qualificationId}",
         encodeURIComponent(String(qualificationId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -6276,6 +5371,8 @@ export const QualificationApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -6380,6 +5477,8 @@ export const QualificationApiAxiosParamCreator = function (
             : expirationDateTo;
       }
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -6412,7 +5511,7 @@ export const QualificationApiAxiosParamCreator = function (
         qualificationId,
       );
       const localVarPath = `/qualifications/{qualificationId}`.replace(
-        `{${"qualificationId"}}`,
+        "{qualificationId}",
         encodeURIComponent(String(qualificationId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -6434,6 +5533,8 @@ export const QualificationApiAxiosParamCreator = function (
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -6451,12 +5552,12 @@ export const QualificationApiAxiosParamCreator = function (
     /**
      * 資格情報を登録する
      * @summary 資格情報登録
-     * @param {QualificationBase} [qualificationBase]
+     * @param {QualificationBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postQualifications: async (
-      qualificationBase?: QualificationBase,
+      body?: QualificationBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       const localVarPath = `/qualifications`;
@@ -6480,6 +5581,7 @@ export const QualificationApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -6490,7 +5592,7 @@ export const QualificationApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        qualificationBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -6504,13 +5606,13 @@ export const QualificationApiAxiosParamCreator = function (
      * 資格情報を更新する
      * @summary 資格情報更新(ID)
      * @param {string} qualificationId 資格ID
-     * @param {QualificationBase} [qualificationBase]
+     * @param {QualificationBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putQualificationsById: async (
       qualificationId: string,
-      qualificationBase?: QualificationBase,
+      body?: QualificationBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       // verify required parameter 'qualificationId' is not null or undefined
@@ -6520,7 +5622,7 @@ export const QualificationApiAxiosParamCreator = function (
         qualificationId,
       );
       const localVarPath = `/qualifications/{qualificationId}`.replace(
-        `{${"qualificationId"}}`,
+        "{qualificationId}",
         encodeURIComponent(String(qualificationId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -6543,6 +5645,7 @@ export const QualificationApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -6553,7 +5656,7 @@ export const QualificationApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        qualificationBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -6568,7 +5671,6 @@ export const QualificationApiAxiosParamCreator = function (
 
 /**
  * QualificationApi - functional programming interface
- * @export
  */
 export const QualificationApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator =
@@ -6694,12 +5796,12 @@ export const QualificationApiFp = function (configuration?: Configuration) {
     /**
      * 資格情報を登録する
      * @summary 資格情報登録
-     * @param {QualificationBase} [qualificationBase]
+     * @param {QualificationBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async postQualifications(
-      qualificationBase?: QualificationBase,
+      body?: QualificationBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (
@@ -6708,10 +5810,7 @@ export const QualificationApiFp = function (configuration?: Configuration) {
       ) => AxiosPromise<QualificationId>
     > {
       const localVarAxiosArgs =
-        await localVarAxiosParamCreator.postQualifications(
-          qualificationBase,
-          options,
-        );
+        await localVarAxiosParamCreator.postQualifications(body, options);
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
         operationServerMap["QualificationApi.postQualifications"]?.[
@@ -6729,13 +5828,13 @@ export const QualificationApiFp = function (configuration?: Configuration) {
      * 資格情報を更新する
      * @summary 資格情報更新(ID)
      * @param {string} qualificationId 資格ID
-     * @param {QualificationBase} [qualificationBase]
+     * @param {QualificationBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putQualificationsById(
       qualificationId: string,
-      qualificationBase?: QualificationBase,
+      body?: QualificationBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (
@@ -6746,7 +5845,7 @@ export const QualificationApiFp = function (configuration?: Configuration) {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.putQualificationsById(
           qualificationId,
-          qualificationBase,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -6767,7 +5866,6 @@ export const QualificationApiFp = function (configuration?: Configuration) {
 
 /**
  * QualificationApi - factory interface
- * @export
  */
 export const QualificationApiFactory = function (
   configuration?: Configuration,
@@ -6848,33 +5946,33 @@ export const QualificationApiFactory = function (
     /**
      * 資格情報を登録する
      * @summary 資格情報登録
-     * @param {QualificationBase} [qualificationBase]
+     * @param {QualificationBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postQualifications(
-      qualificationBase?: QualificationBase,
+      body?: QualificationBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<QualificationId> {
       return localVarFp
-        .postQualifications(qualificationBase, options)
+        .postQualifications(body, options)
         .then((request) => request(axios, basePath));
     },
     /**
      * 資格情報を更新する
      * @summary 資格情報更新(ID)
      * @param {string} qualificationId 資格ID
-     * @param {QualificationBase} [qualificationBase]
+     * @param {QualificationBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putQualificationsById(
       qualificationId: string,
-      qualificationBase?: QualificationBase,
+      body?: QualificationBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<QualificationId> {
       return localVarFp
-        .putQualificationsById(qualificationId, qualificationBase, options)
+        .putQualificationsById(qualificationId, body, options)
         .then((request) => request(axios, basePath));
     },
   };
@@ -6882,8 +5980,6 @@ export const QualificationApiFactory = function (
 
 /**
  * QualificationApi - interface
- * @export
- * @interface QualificationApi
  */
 export interface QualificationApiInterface {
   /**
@@ -6892,7 +5988,6 @@ export interface QualificationApiInterface {
    * @param {string} qualificationId 資格ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof QualificationApiInterface
    */
   deleteQualificationsById(
     qualificationId: string,
@@ -6912,7 +6007,6 @@ export interface QualificationApiInterface {
    * @param {string} [expirationDateTo] 有効期限To
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof QualificationApiInterface
    */
   getQualifications(
     qualificationName?: string,
@@ -6932,7 +6026,6 @@ export interface QualificationApiInterface {
    * @param {string} qualificationId 資格ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof QualificationApiInterface
    */
   getQualificationsById(
     qualificationId: string,
@@ -6942,13 +6035,12 @@ export interface QualificationApiInterface {
   /**
    * 資格情報を登録する
    * @summary 資格情報登録
-   * @param {QualificationBase} [qualificationBase]
+   * @param {QualificationBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof QualificationApiInterface
    */
   postQualifications(
-    qualificationBase?: QualificationBase,
+    body?: QualificationBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<QualificationId>;
 
@@ -6956,23 +6048,19 @@ export interface QualificationApiInterface {
    * 資格情報を更新する
    * @summary 資格情報更新(ID)
    * @param {string} qualificationId 資格ID
-   * @param {QualificationBase} [qualificationBase]
+   * @param {QualificationBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof QualificationApiInterface
    */
   putQualificationsById(
     qualificationId: string,
-    qualificationBase?: QualificationBase,
+    body?: QualificationBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<QualificationId>;
 }
 
 /**
  * QualificationApi - object-oriented interface
- * @export
- * @class QualificationApi
- * @extends {BaseAPI}
  */
 export class QualificationApi
   extends BaseAPI
@@ -6984,7 +6072,6 @@ export class QualificationApi
    * @param {string} qualificationId 資格ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof QualificationApi
    */
   public deleteQualificationsById(
     qualificationId: string,
@@ -7008,7 +6095,6 @@ export class QualificationApi
    * @param {string} [expirationDateTo] 有効期限To
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof QualificationApi
    */
   public getQualifications(
     qualificationName?: string,
@@ -7042,7 +6128,6 @@ export class QualificationApi
    * @param {string} qualificationId 資格ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof QualificationApi
    */
   public getQualificationsById(
     qualificationId: string,
@@ -7056,17 +6141,16 @@ export class QualificationApi
   /**
    * 資格情報を登録する
    * @summary 資格情報登録
-   * @param {QualificationBase} [qualificationBase]
+   * @param {QualificationBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof QualificationApi
    */
   public postQualifications(
-    qualificationBase?: QualificationBase,
+    body?: QualificationBase,
     options?: RawAxiosRequestConfig,
   ) {
     return QualificationApiFp(this.configuration)
-      .postQualifications(qualificationBase, options)
+      .postQualifications(body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
@@ -7074,25 +6158,21 @@ export class QualificationApi
    * 資格情報を更新する
    * @summary 資格情報更新(ID)
    * @param {string} qualificationId 資格ID
-   * @param {QualificationBase} [qualificationBase]
+   * @param {QualificationBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof QualificationApi
    */
   public putQualificationsById(
     qualificationId: string,
-    qualificationBase?: QualificationBase,
+    body?: QualificationBase,
     options?: RawAxiosRequestConfig,
   ) {
     return QualificationApiFp(this.configuration)
-      .putQualificationsById(qualificationId, qualificationBase, options)
+      .putQualificationsById(qualificationId, body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 }
 
-/**
- * @export
- */
 export const GetQualificationsStatusEnum = {
   Dream: "dream",
   Planning: "planning",
@@ -7101,9 +6181,6 @@ export const GetQualificationsStatusEnum = {
 } as const;
 export type GetQualificationsStatusEnum =
   (typeof GetQualificationsStatusEnum)[keyof typeof GetQualificationsStatusEnum];
-/**
- * @export
- */
 export const GetQualificationsRankEnum = {
   D: "D",
   C: "C",
@@ -7115,7 +6192,6 @@ export type GetQualificationsRankEnum =
 
 /**
  * ResourceApi - axios parameter creator
- * @export
  */
 export const ResourceApiAxiosParamCreator = function (
   configuration?: Configuration,
@@ -7135,7 +6211,7 @@ export const ResourceApiAxiosParamCreator = function (
       // verify required parameter 'localeCode' is not null or undefined
       assertParamExists("getResourcesI18n", "localeCode", localeCode);
       const localVarPath = `/resources/i18n/{localeCode}`.replace(
-        `{${"localeCode"}}`,
+        "{localeCode}",
         encodeURIComponent(String(localeCode)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -7157,6 +6233,8 @@ export const ResourceApiAxiosParamCreator = function (
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -7176,7 +6254,6 @@ export const ResourceApiAxiosParamCreator = function (
 
 /**
  * ResourceApi - functional programming interface
- * @export
  */
 export const ResourceApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator = ResourceApiAxiosParamCreator(configuration);
@@ -7214,7 +6291,6 @@ export const ResourceApiFp = function (configuration?: Configuration) {
 
 /**
  * ResourceApi - factory interface
- * @export
  */
 export const ResourceApiFactory = function (
   configuration?: Configuration,
@@ -7243,8 +6319,6 @@ export const ResourceApiFactory = function (
 
 /**
  * ResourceApi - interface
- * @export
- * @interface ResourceApi
  */
 export interface ResourceApiInterface {
   /**
@@ -7253,7 +6327,6 @@ export interface ResourceApiInterface {
    * @param {string} localeCode ロケールコード
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ResourceApiInterface
    */
   getResourcesI18n(
     localeCode: string,
@@ -7263,9 +6336,6 @@ export interface ResourceApiInterface {
 
 /**
  * ResourceApi - object-oriented interface
- * @export
- * @class ResourceApi
- * @extends {BaseAPI}
  */
 export class ResourceApi extends BaseAPI implements ResourceApiInterface {
   /**
@@ -7274,7 +6344,6 @@ export class ResourceApi extends BaseAPI implements ResourceApiInterface {
    * @param {string} localeCode ロケールコード
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ResourceApi
    */
   public getResourcesI18n(localeCode: string, options?: RawAxiosRequestConfig) {
     return ResourceApiFp(this.configuration)
@@ -7285,7 +6354,6 @@ export class ResourceApi extends BaseAPI implements ResourceApiInterface {
 
 /**
  * SalaryApi - axios parameter creator
- * @export
  */
 export const SalaryApiAxiosParamCreator = function (
   configuration?: Configuration,
@@ -7305,7 +6373,7 @@ export const SalaryApiAxiosParamCreator = function (
       // verify required parameter 'salaryId' is not null or undefined
       assertParamExists("deleteSalariesById", "salaryId", salaryId);
       const localVarPath = `/salaries/{salaryId}`.replace(
-        `{${"salaryId"}}`,
+        "{salaryId}",
         encodeURIComponent(String(salaryId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -7326,6 +6394,8 @@ export const SalaryApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -7397,6 +6467,8 @@ export const SalaryApiAxiosParamCreator = function (
             : targetDateTo;
       }
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -7425,7 +6497,7 @@ export const SalaryApiAxiosParamCreator = function (
       // verify required parameter 'salaryId' is not null or undefined
       assertParamExists("getSalariesById", "salaryId", salaryId);
       const localVarPath = `/salaries/{salaryId}`.replace(
-        `{${"salaryId"}}`,
+        "{salaryId}",
         encodeURIComponent(String(salaryId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -7446,6 +6518,8 @@ export const SalaryApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -7501,6 +6575,8 @@ export const SalaryApiAxiosParamCreator = function (
             : targetDate;
       }
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -7529,7 +6605,7 @@ export const SalaryApiAxiosParamCreator = function (
       // verify required parameter 'ocrTaskId' is not null or undefined
       assertParamExists("getSalaryOcrTasksById", "ocrTaskId", ocrTaskId);
       const localVarPath = `/salaries/ocr-tasks/{ocrTaskId}`.replace(
-        `{${"ocrTaskId"}}`,
+        "{ocrTaskId}",
         encodeURIComponent(String(ocrTaskId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -7551,6 +6627,8 @@ export const SalaryApiAxiosParamCreator = function (
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -7568,12 +6646,12 @@ export const SalaryApiAxiosParamCreator = function (
     /**
      * 給与情報を登録する
      * @summary 給与情報登録
-     * @param {SalaryBase} [salaryBase]
+     * @param {SalaryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postSalaries: async (
-      salaryBase?: SalaryBase,
+      body?: SalaryBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       const localVarPath = `/salaries`;
@@ -7597,6 +6675,7 @@ export const SalaryApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -7607,7 +6686,7 @@ export const SalaryApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        salaryBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -7649,6 +6728,7 @@ export const SalaryApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -7673,19 +6753,19 @@ export const SalaryApiAxiosParamCreator = function (
      * 給与情報を更新する
      * @summary 給与情報更新(ID)
      * @param {string} salaryId 給与ID
-     * @param {SalaryBase} [salaryBase]
+     * @param {SalaryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putSalariesById: async (
       salaryId: string,
-      salaryBase?: SalaryBase,
+      body?: SalaryBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       // verify required parameter 'salaryId' is not null or undefined
       assertParamExists("putSalariesById", "salaryId", salaryId);
       const localVarPath = `/salaries/{salaryId}`.replace(
-        `{${"salaryId"}}`,
+        "{salaryId}",
         encodeURIComponent(String(salaryId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -7708,6 +6788,7 @@ export const SalaryApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -7718,7 +6799,7 @@ export const SalaryApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        salaryBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -7733,7 +6814,6 @@ export const SalaryApiAxiosParamCreator = function (
 
 /**
  * SalaryApi - functional programming interface
- * @export
  */
 export const SalaryApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator = SalaryApiAxiosParamCreator(configuration);
@@ -7897,18 +6977,18 @@ export const SalaryApiFp = function (configuration?: Configuration) {
     /**
      * 給与情報を登録する
      * @summary 給与情報登録
-     * @param {SalaryBase} [salaryBase]
+     * @param {SalaryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async postSalaries(
-      salaryBase?: SalaryBase,
+      body?: SalaryBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<SalaryId>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.postSalaries(
-        salaryBase,
+        body,
         options,
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -7962,20 +7042,20 @@ export const SalaryApiFp = function (configuration?: Configuration) {
      * 給与情報を更新する
      * @summary 給与情報更新(ID)
      * @param {string} salaryId 給与ID
-     * @param {SalaryBase} [salaryBase]
+     * @param {SalaryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putSalariesById(
       salaryId: string,
-      salaryBase?: SalaryBase,
+      body?: SalaryBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<SalaryId>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.putSalariesById(
         salaryId,
-        salaryBase,
+        body,
         options,
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -7996,7 +7076,6 @@ export const SalaryApiFp = function (configuration?: Configuration) {
 
 /**
  * SalaryApi - factory interface
- * @export
  */
 export const SalaryApiFactory = function (
   configuration?: Configuration,
@@ -8087,16 +7166,16 @@ export const SalaryApiFactory = function (
     /**
      * 給与情報を登録する
      * @summary 給与情報登録
-     * @param {SalaryBase} [salaryBase]
+     * @param {SalaryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postSalaries(
-      salaryBase?: SalaryBase,
+      body?: SalaryBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<SalaryId> {
       return localVarFp
-        .postSalaries(salaryBase, options)
+        .postSalaries(body, options)
         .then((request) => request(axios, basePath));
     },
     /**
@@ -8118,17 +7197,17 @@ export const SalaryApiFactory = function (
      * 給与情報を更新する
      * @summary 給与情報更新(ID)
      * @param {string} salaryId 給与ID
-     * @param {SalaryBase} [salaryBase]
+     * @param {SalaryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putSalariesById(
       salaryId: string,
-      salaryBase?: SalaryBase,
+      body?: SalaryBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<SalaryId> {
       return localVarFp
-        .putSalariesById(salaryId, salaryBase, options)
+        .putSalariesById(salaryId, body, options)
         .then((request) => request(axios, basePath));
     },
   };
@@ -8136,8 +7215,6 @@ export const SalaryApiFactory = function (
 
 /**
  * SalaryApi - interface
- * @export
- * @interface SalaryApi
  */
 export interface SalaryApiInterface {
   /**
@@ -8146,7 +7223,6 @@ export interface SalaryApiInterface {
    * @param {string} salaryId 給与ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApiInterface
    */
   deleteSalariesById(
     salaryId: string,
@@ -8161,7 +7237,6 @@ export interface SalaryApiInterface {
    * @param {string} [targetDateTo] 対象年月日To
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApiInterface
    */
   getSalaries(
     targetDate?: string,
@@ -8176,7 +7251,6 @@ export interface SalaryApiInterface {
    * @param {string} salaryId 給与ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApiInterface
    */
   getSalariesById(
     salaryId: string,
@@ -8189,7 +7263,6 @@ export interface SalaryApiInterface {
    * @param {string} targetDate 対象年月日
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApiInterface
    */
   getSalaryOcrTasks(
     targetDate: string,
@@ -8202,7 +7275,6 @@ export interface SalaryApiInterface {
    * @param {string} ocrTaskId OCRタスクID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApiInterface
    */
   getSalaryOcrTasksById(
     ocrTaskId: string,
@@ -8212,13 +7284,12 @@ export interface SalaryApiInterface {
   /**
    * 給与情報を登録する
    * @summary 給与情報登録
-   * @param {SalaryBase} [salaryBase]
+   * @param {SalaryBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApiInterface
    */
   postSalaries(
-    salaryBase?: SalaryBase,
+    body?: SalaryBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<SalaryId>;
 
@@ -8228,7 +7299,6 @@ export interface SalaryApiInterface {
    * @param {PostSalaryOcrTasksRequest} [postSalaryOcrTasksRequest]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApiInterface
    */
   postSalaryOcrTasks(
     postSalaryOcrTasksRequest?: PostSalaryOcrTasksRequest,
@@ -8239,23 +7309,19 @@ export interface SalaryApiInterface {
    * 給与情報を更新する
    * @summary 給与情報更新(ID)
    * @param {string} salaryId 給与ID
-   * @param {SalaryBase} [salaryBase]
+   * @param {SalaryBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApiInterface
    */
   putSalariesById(
     salaryId: string,
-    salaryBase?: SalaryBase,
+    body?: SalaryBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<SalaryId>;
 }
 
 /**
  * SalaryApi - object-oriented interface
- * @export
- * @class SalaryApi
- * @extends {BaseAPI}
  */
 export class SalaryApi extends BaseAPI implements SalaryApiInterface {
   /**
@@ -8264,7 +7330,6 @@ export class SalaryApi extends BaseAPI implements SalaryApiInterface {
    * @param {string} salaryId 給与ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApi
    */
   public deleteSalariesById(salaryId: string, options?: RawAxiosRequestConfig) {
     return SalaryApiFp(this.configuration)
@@ -8280,7 +7345,6 @@ export class SalaryApi extends BaseAPI implements SalaryApiInterface {
    * @param {string} [targetDateTo] 対象年月日To
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApi
    */
   public getSalaries(
     targetDate?: string,
@@ -8299,7 +7363,6 @@ export class SalaryApi extends BaseAPI implements SalaryApiInterface {
    * @param {string} salaryId 給与ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApi
    */
   public getSalariesById(salaryId: string, options?: RawAxiosRequestConfig) {
     return SalaryApiFp(this.configuration)
@@ -8313,7 +7376,6 @@ export class SalaryApi extends BaseAPI implements SalaryApiInterface {
    * @param {string} targetDate 対象年月日
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApi
    */
   public getSalaryOcrTasks(
     targetDate: string,
@@ -8330,7 +7392,6 @@ export class SalaryApi extends BaseAPI implements SalaryApiInterface {
    * @param {string} ocrTaskId OCRタスクID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApi
    */
   public getSalaryOcrTasksById(
     ocrTaskId: string,
@@ -8344,17 +7405,13 @@ export class SalaryApi extends BaseAPI implements SalaryApiInterface {
   /**
    * 給与情報を登録する
    * @summary 給与情報登録
-   * @param {SalaryBase} [salaryBase]
+   * @param {SalaryBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApi
    */
-  public postSalaries(
-    salaryBase?: SalaryBase,
-    options?: RawAxiosRequestConfig,
-  ) {
+  public postSalaries(body?: SalaryBase, options?: RawAxiosRequestConfig) {
     return SalaryApiFp(this.configuration)
-      .postSalaries(salaryBase, options)
+      .postSalaries(body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
@@ -8364,7 +7421,6 @@ export class SalaryApi extends BaseAPI implements SalaryApiInterface {
    * @param {PostSalaryOcrTasksRequest} [postSalaryOcrTasksRequest]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApi
    */
   public postSalaryOcrTasks(
     postSalaryOcrTasksRequest?: PostSalaryOcrTasksRequest,
@@ -8379,25 +7435,23 @@ export class SalaryApi extends BaseAPI implements SalaryApiInterface {
    * 給与情報を更新する
    * @summary 給与情報更新(ID)
    * @param {string} salaryId 給与ID
-   * @param {SalaryBase} [salaryBase]
+   * @param {SalaryBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SalaryApi
    */
   public putSalariesById(
     salaryId: string,
-    salaryBase?: SalaryBase,
+    body?: SalaryBase,
     options?: RawAxiosRequestConfig,
   ) {
     return SalaryApiFp(this.configuration)
-      .putSalariesById(salaryId, salaryBase, options)
+      .putSalariesById(salaryId, body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 }
 
 /**
  * SettingApi - axios parameter creator
- * @export
  */
 export const SettingApiAxiosParamCreator = function (
   configuration?: Configuration,
@@ -8432,6 +7486,8 @@ export const SettingApiAxiosParamCreator = function (
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -8449,12 +7505,12 @@ export const SettingApiAxiosParamCreator = function (
     /**
      * アクセストークンを用いて、現在ログイン中のユーザの設定を登録(登録済みの場合は情報を置き換え)する
      * @summary 設定情報登録
-     * @param {Setting} [setting]
+     * @param {Setting} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putSettings: async (
-      setting?: Setting,
+      body?: Setting,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       const localVarPath = `/settings`;
@@ -8478,6 +7534,7 @@ export const SettingApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -8488,7 +7545,7 @@ export const SettingApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        setting,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -8503,7 +7560,6 @@ export const SettingApiAxiosParamCreator = function (
 
 /**
  * SettingApi - functional programming interface
- * @export
  */
 export const SettingApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator = SettingApiAxiosParamCreator(configuration);
@@ -8537,18 +7593,18 @@ export const SettingApiFp = function (configuration?: Configuration) {
     /**
      * アクセストークンを用いて、現在ログイン中のユーザの設定を登録(登録済みの場合は情報を置き換え)する
      * @summary 設定情報登録
-     * @param {Setting} [setting]
+     * @param {Setting} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putSettings(
-      setting?: Setting,
+      body?: Setting,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.putSettings(
-        setting,
+        body,
         options,
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -8569,7 +7625,6 @@ export const SettingApiFp = function (configuration?: Configuration) {
 
 /**
  * SettingApi - factory interface
- * @export
  */
 export const SettingApiFactory = function (
   configuration?: Configuration,
@@ -8592,16 +7647,16 @@ export const SettingApiFactory = function (
     /**
      * アクセストークンを用いて、現在ログイン中のユーザの設定を登録(登録済みの場合は情報を置き換え)する
      * @summary 設定情報登録
-     * @param {Setting} [setting]
+     * @param {Setting} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putSettings(
-      setting?: Setting,
+      body?: Setting,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<void> {
       return localVarFp
-        .putSettings(setting, options)
+        .putSettings(body, options)
         .then((request) => request(axios, basePath));
     },
   };
@@ -8609,8 +7664,6 @@ export const SettingApiFactory = function (
 
 /**
  * SettingApi - interface
- * @export
- * @interface SettingApi
  */
 export interface SettingApiInterface {
   /**
@@ -8618,29 +7671,24 @@ export interface SettingApiInterface {
    * @summary 設定情報取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SettingApiInterface
    */
   getSettings(options?: RawAxiosRequestConfig): AxiosPromise<Setting>;
 
   /**
    * アクセストークンを用いて、現在ログイン中のユーザの設定を登録(登録済みの場合は情報を置き換え)する
    * @summary 設定情報登録
-   * @param {Setting} [setting]
+   * @param {Setting} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SettingApiInterface
    */
   putSettings(
-    setting?: Setting,
+    body?: Setting,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<void>;
 }
 
 /**
  * SettingApi - object-oriented interface
- * @export
- * @class SettingApi
- * @extends {BaseAPI}
  */
 export class SettingApi extends BaseAPI implements SettingApiInterface {
   /**
@@ -8648,7 +7696,6 @@ export class SettingApi extends BaseAPI implements SettingApiInterface {
    * @summary 設定情報取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SettingApi
    */
   public getSettings(options?: RawAxiosRequestConfig) {
     return SettingApiFp(this.configuration)
@@ -8659,21 +7706,19 @@ export class SettingApi extends BaseAPI implements SettingApiInterface {
   /**
    * アクセストークンを用いて、現在ログイン中のユーザの設定を登録(登録済みの場合は情報を置き換え)する
    * @summary 設定情報登録
-   * @param {Setting} [setting]
+   * @param {Setting} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SettingApi
    */
-  public putSettings(setting?: Setting, options?: RawAxiosRequestConfig) {
+  public putSettings(body?: Setting, options?: RawAxiosRequestConfig) {
     return SettingApiFp(this.configuration)
-      .putSettings(setting, options)
+      .putSettings(body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 }
 
 /**
  * ShareApi - axios parameter creator
- * @export
  */
 export const ShareApiAxiosParamCreator = function (
   configuration?: Configuration,
@@ -8693,7 +7738,7 @@ export const ShareApiAxiosParamCreator = function (
       // verify required parameter 'token' is not null or undefined
       assertParamExists("getShareInfo", "token", token);
       const localVarPath = `/share/{token}`.replace(
-        `{${"token"}}`,
+        "{token}",
         encodeURIComponent(String(token)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -8710,6 +7755,8 @@ export const ShareApiAxiosParamCreator = function (
       };
       const localVarHeaderParameter = {} as any;
       const localVarQueryParameter = {} as any;
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -8739,7 +7786,7 @@ export const ShareApiAxiosParamCreator = function (
       // verify required parameter 'token' is not null or undefined
       assertParamExists("getShareQualifications", "token", token);
       const localVarPath = `/share/{token}/qualifications`.replace(
-        `{${"token"}}`,
+        "{token}",
         encodeURIComponent(String(token)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -8756,6 +7803,8 @@ export const ShareApiAxiosParamCreator = function (
       };
       const localVarHeaderParameter = {} as any;
       const localVarQueryParameter = {} as any;
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -8785,7 +7834,7 @@ export const ShareApiAxiosParamCreator = function (
       // verify required parameter 'token' is not null or undefined
       assertParamExists("getShareSalaries", "token", token);
       const localVarPath = `/share/{token}/salaries`.replace(
-        `{${"token"}}`,
+        "{token}",
         encodeURIComponent(String(token)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -8802,6 +7851,8 @@ export const ShareApiAxiosParamCreator = function (
       };
       const localVarHeaderParameter = {} as any;
       const localVarQueryParameter = {} as any;
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -8831,7 +7882,7 @@ export const ShareApiAxiosParamCreator = function (
       // verify required parameter 'token' is not null or undefined
       assertParamExists("getShareSetting", "token", token);
       const localVarPath = `/share/{token}/setting`.replace(
-        `{${"token"}}`,
+        "{token}",
         encodeURIComponent(String(token)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -8848,6 +7899,8 @@ export const ShareApiAxiosParamCreator = function (
       };
       const localVarHeaderParameter = {} as any;
       const localVarQueryParameter = {} as any;
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -8877,7 +7930,7 @@ export const ShareApiAxiosParamCreator = function (
       // verify required parameter 'token' is not null or undefined
       assertParamExists("getShareVocabularies", "token", token);
       const localVarPath = `/share/{token}/vocabularies`.replace(
-        `{${"token"}}`,
+        "{token}",
         encodeURIComponent(String(token)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -8894,6 +7947,8 @@ export const ShareApiAxiosParamCreator = function (
       };
       const localVarHeaderParameter = {} as any;
       const localVarQueryParameter = {} as any;
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -8923,7 +7978,7 @@ export const ShareApiAxiosParamCreator = function (
       // verify required parameter 'token' is not null or undefined
       assertParamExists("getShareVocabularyTags", "token", token);
       const localVarPath = `/share/{token}/vocabulary-tags`.replace(
-        `{${"token"}}`,
+        "{token}",
         encodeURIComponent(String(token)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -8940,6 +7995,8 @@ export const ShareApiAxiosParamCreator = function (
       };
       const localVarHeaderParameter = {} as any;
       const localVarQueryParameter = {} as any;
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -8960,7 +8017,6 @@ export const ShareApiAxiosParamCreator = function (
 
 /**
  * ShareApi - functional programming interface
- * @export
  */
 export const ShareApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator = ShareApiAxiosParamCreator(configuration);
@@ -9151,7 +8207,6 @@ export const ShareApiFp = function (configuration?: Configuration) {
 
 /**
  * ShareApi - factory interface
- * @export
  */
 export const ShareApiFactory = function (
   configuration?: Configuration,
@@ -9255,8 +8310,6 @@ export const ShareApiFactory = function (
 
 /**
  * ShareApi - interface
- * @export
- * @interface ShareApi
  */
 export interface ShareApiInterface {
   /**
@@ -9265,7 +8318,6 @@ export interface ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApiInterface
    */
   getShareInfo(
     token: string,
@@ -9278,7 +8330,6 @@ export interface ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApiInterface
    */
   getShareQualifications(
     token: string,
@@ -9291,7 +8342,6 @@ export interface ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApiInterface
    */
   getShareSalaries(
     token: string,
@@ -9304,7 +8354,6 @@ export interface ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApiInterface
    */
   getShareSetting(
     token: string,
@@ -9317,7 +8366,6 @@ export interface ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApiInterface
    */
   getShareVocabularies(
     token: string,
@@ -9330,7 +8378,6 @@ export interface ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApiInterface
    */
   getShareVocabularyTags(
     token: string,
@@ -9340,9 +8387,6 @@ export interface ShareApiInterface {
 
 /**
  * ShareApi - object-oriented interface
- * @export
- * @class ShareApi
- * @extends {BaseAPI}
  */
 export class ShareApi extends BaseAPI implements ShareApiInterface {
   /**
@@ -9351,7 +8395,6 @@ export class ShareApi extends BaseAPI implements ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApi
    */
   public getShareInfo(token: string, options?: RawAxiosRequestConfig) {
     return ShareApiFp(this.configuration)
@@ -9365,7 +8408,6 @@ export class ShareApi extends BaseAPI implements ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApi
    */
   public getShareQualifications(
     token: string,
@@ -9382,7 +8424,6 @@ export class ShareApi extends BaseAPI implements ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApi
    */
   public getShareSalaries(token: string, options?: RawAxiosRequestConfig) {
     return ShareApiFp(this.configuration)
@@ -9396,7 +8437,6 @@ export class ShareApi extends BaseAPI implements ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApi
    */
   public getShareSetting(token: string, options?: RawAxiosRequestConfig) {
     return ShareApiFp(this.configuration)
@@ -9410,7 +8450,6 @@ export class ShareApi extends BaseAPI implements ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApi
    */
   public getShareVocabularies(token: string, options?: RawAxiosRequestConfig) {
     return ShareApiFp(this.configuration)
@@ -9424,7 +8463,6 @@ export class ShareApi extends BaseAPI implements ShareApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof ShareApi
    */
   public getShareVocabularyTags(
     token: string,
@@ -9438,7 +8476,6 @@ export class ShareApi extends BaseAPI implements ShareApiInterface {
 
 /**
  * SharedLinkApi - axios parameter creator
- * @export
  */
 export const SharedLinkApiAxiosParamCreator = function (
   configuration?: Configuration,
@@ -9458,7 +8495,7 @@ export const SharedLinkApiAxiosParamCreator = function (
       // verify required parameter 'token' is not null or undefined
       assertParamExists("deleteSharedLinksById", "token", token);
       const localVarPath = `/shared-links/{token}`.replace(
-        `{${"token"}}`,
+        "{token}",
         encodeURIComponent(String(token)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -9479,6 +8516,8 @@ export const SharedLinkApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -9523,6 +8562,8 @@ export const SharedLinkApiAxiosParamCreator = function (
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -9540,12 +8581,12 @@ export const SharedLinkApiAxiosParamCreator = function (
     /**
      * 共有リンクを作成する
      * @summary 共有リンク作成
-     * @param {SharedLinkBase} [sharedLinkBase]
+     * @param {SharedLinkBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postSharedLinks: async (
-      sharedLinkBase?: SharedLinkBase,
+      body?: SharedLinkBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       const localVarPath = `/shared-links`;
@@ -9569,6 +8610,7 @@ export const SharedLinkApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -9579,7 +8621,7 @@ export const SharedLinkApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        sharedLinkBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -9594,7 +8636,6 @@ export const SharedLinkApiAxiosParamCreator = function (
 
 /**
  * SharedLinkApi - functional programming interface
- * @export
  */
 export const SharedLinkApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator =
@@ -9660,18 +8701,18 @@ export const SharedLinkApiFp = function (configuration?: Configuration) {
     /**
      * 共有リンクを作成する
      * @summary 共有リンク作成
-     * @param {SharedLinkBase} [sharedLinkBase]
+     * @param {SharedLinkBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async postSharedLinks(
-      sharedLinkBase?: SharedLinkBase,
+      body?: SharedLinkBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<SharedLink>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.postSharedLinks(
-        sharedLinkBase,
+        body,
         options,
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -9692,7 +8733,6 @@ export const SharedLinkApiFp = function (configuration?: Configuration) {
 
 /**
  * SharedLinkApi - factory interface
- * @export
  */
 export const SharedLinkApiFactory = function (
   configuration?: Configuration,
@@ -9732,16 +8772,16 @@ export const SharedLinkApiFactory = function (
     /**
      * 共有リンクを作成する
      * @summary 共有リンク作成
-     * @param {SharedLinkBase} [sharedLinkBase]
+     * @param {SharedLinkBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postSharedLinks(
-      sharedLinkBase?: SharedLinkBase,
+      body?: SharedLinkBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<SharedLink> {
       return localVarFp
-        .postSharedLinks(sharedLinkBase, options)
+        .postSharedLinks(body, options)
         .then((request) => request(axios, basePath));
     },
   };
@@ -9749,8 +8789,6 @@ export const SharedLinkApiFactory = function (
 
 /**
  * SharedLinkApi - interface
- * @export
- * @interface SharedLinkApi
  */
 export interface SharedLinkApiInterface {
   /**
@@ -9759,7 +8797,6 @@ export interface SharedLinkApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SharedLinkApiInterface
    */
   deleteSharedLinksById(
     token: string,
@@ -9771,7 +8808,6 @@ export interface SharedLinkApiInterface {
    * @summary 共有リンク一覧取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SharedLinkApiInterface
    */
   getSharedLinks(
     options?: RawAxiosRequestConfig,
@@ -9780,22 +8816,18 @@ export interface SharedLinkApiInterface {
   /**
    * 共有リンクを作成する
    * @summary 共有リンク作成
-   * @param {SharedLinkBase} [sharedLinkBase]
+   * @param {SharedLinkBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SharedLinkApiInterface
    */
   postSharedLinks(
-    sharedLinkBase?: SharedLinkBase,
+    body?: SharedLinkBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<SharedLink>;
 }
 
 /**
  * SharedLinkApi - object-oriented interface
- * @export
- * @class SharedLinkApi
- * @extends {BaseAPI}
  */
 export class SharedLinkApi extends BaseAPI implements SharedLinkApiInterface {
   /**
@@ -9804,7 +8836,6 @@ export class SharedLinkApi extends BaseAPI implements SharedLinkApiInterface {
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SharedLinkApi
    */
   public deleteSharedLinksById(token: string, options?: RawAxiosRequestConfig) {
     return SharedLinkApiFp(this.configuration)
@@ -9817,7 +8848,6 @@ export class SharedLinkApi extends BaseAPI implements SharedLinkApiInterface {
    * @summary 共有リンク一覧取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SharedLinkApi
    */
   public getSharedLinks(options?: RawAxiosRequestConfig) {
     return SharedLinkApiFp(this.configuration)
@@ -9828,24 +8858,22 @@ export class SharedLinkApi extends BaseAPI implements SharedLinkApiInterface {
   /**
    * 共有リンクを作成する
    * @summary 共有リンク作成
-   * @param {SharedLinkBase} [sharedLinkBase]
+   * @param {SharedLinkBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof SharedLinkApi
    */
   public postSharedLinks(
-    sharedLinkBase?: SharedLinkBase,
+    body?: SharedLinkBase,
     options?: RawAxiosRequestConfig,
   ) {
     return SharedLinkApiFp(this.configuration)
-      .postSharedLinks(sharedLinkBase, options)
+      .postSharedLinks(body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 }
 
 /**
  * UserApi - axios parameter creator
- * @export
  */
 export const UserApiAxiosParamCreator = function (
   configuration?: Configuration,
@@ -9880,6 +8908,8 @@ export const UserApiAxiosParamCreator = function (
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -9897,12 +8927,12 @@ export const UserApiAxiosParamCreator = function (
     /**
      * パスワード情報を更新する
      * @summary パスワード更新
-     * @param {Password} [password]
+     * @param {Password} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putPassword: async (
-      password?: Password,
+      body?: Password,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       const localVarPath = `/users/password`;
@@ -9926,6 +8956,7 @@ export const UserApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -9936,7 +8967,7 @@ export const UserApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        password,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -9949,12 +8980,12 @@ export const UserApiAxiosParamCreator = function (
     /**
      * アクセストークンを用いて、現在ログイン中のユーザ情報を更新する
      * @summary ユーザ情報更新
-     * @param {UserBase} [userBase]
+     * @param {UserBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putUsers: async (
-      userBase?: UserBase,
+      body?: UserBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       const localVarPath = `/users`;
@@ -9978,6 +9009,7 @@ export const UserApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -9988,7 +9020,7 @@ export const UserApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        userBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -10003,7 +9035,6 @@ export const UserApiAxiosParamCreator = function (
 
 /**
  * UserApi - functional programming interface
- * @export
  */
 export const UserApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator = UserApiAxiosParamCreator(configuration);
@@ -10036,18 +9067,18 @@ export const UserApiFp = function (configuration?: Configuration) {
     /**
      * パスワード情報を更新する
      * @summary パスワード更新
-     * @param {Password} [password]
+     * @param {Password} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putPassword(
-      password?: Password,
+      body?: Password,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.putPassword(
-        password,
+        body,
         options,
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -10066,18 +9097,18 @@ export const UserApiFp = function (configuration?: Configuration) {
     /**
      * アクセストークンを用いて、現在ログイン中のユーザ情報を更新する
      * @summary ユーザ情報更新
-     * @param {UserBase} [userBase]
+     * @param {UserBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putUsers(
-      userBase?: UserBase,
+      body?: UserBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.putUsers(
-        userBase,
+        body,
         options,
       );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -10097,7 +9128,6 @@ export const UserApiFp = function (configuration?: Configuration) {
 
 /**
  * UserApi - factory interface
- * @export
  */
 export const UserApiFactory = function (
   configuration?: Configuration,
@@ -10120,31 +9150,31 @@ export const UserApiFactory = function (
     /**
      * パスワード情報を更新する
      * @summary パスワード更新
-     * @param {Password} [password]
+     * @param {Password} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putPassword(
-      password?: Password,
+      body?: Password,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<void> {
       return localVarFp
-        .putPassword(password, options)
+        .putPassword(body, options)
         .then((request) => request(axios, basePath));
     },
     /**
      * アクセストークンを用いて、現在ログイン中のユーザ情報を更新する
      * @summary ユーザ情報更新
-     * @param {UserBase} [userBase]
+     * @param {UserBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putUsers(
-      userBase?: UserBase,
+      body?: UserBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<void> {
       return localVarFp
-        .putUsers(userBase, options)
+        .putUsers(body, options)
         .then((request) => request(axios, basePath));
     },
   };
@@ -10152,8 +9182,6 @@ export const UserApiFactory = function (
 
 /**
  * UserApi - interface
- * @export
- * @interface UserApi
  */
 export interface UserApiInterface {
   /**
@@ -10161,42 +9189,36 @@ export interface UserApiInterface {
    * @summary ユーザ情報取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof UserApiInterface
    */
   getUsers(options?: RawAxiosRequestConfig): AxiosPromise<User>;
 
   /**
    * パスワード情報を更新する
    * @summary パスワード更新
-   * @param {Password} [password]
+   * @param {Password} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof UserApiInterface
    */
   putPassword(
-    password?: Password,
+    body?: Password,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<void>;
 
   /**
    * アクセストークンを用いて、現在ログイン中のユーザ情報を更新する
    * @summary ユーザ情報更新
-   * @param {UserBase} [userBase]
+   * @param {UserBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof UserApiInterface
    */
   putUsers(
-    userBase?: UserBase,
+    body?: UserBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<void>;
 }
 
 /**
  * UserApi - object-oriented interface
- * @export
- * @class UserApi
- * @extends {BaseAPI}
  */
 export class UserApi extends BaseAPI implements UserApiInterface {
   /**
@@ -10204,7 +9226,6 @@ export class UserApi extends BaseAPI implements UserApiInterface {
    * @summary ユーザ情報取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof UserApi
    */
   public getUsers(options?: RawAxiosRequestConfig) {
     return UserApiFp(this.configuration)
@@ -10215,35 +9236,32 @@ export class UserApi extends BaseAPI implements UserApiInterface {
   /**
    * パスワード情報を更新する
    * @summary パスワード更新
-   * @param {Password} [password]
+   * @param {Password} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof UserApi
    */
-  public putPassword(password?: Password, options?: RawAxiosRequestConfig) {
+  public putPassword(body?: Password, options?: RawAxiosRequestConfig) {
     return UserApiFp(this.configuration)
-      .putPassword(password, options)
+      .putPassword(body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * アクセストークンを用いて、現在ログイン中のユーザ情報を更新する
    * @summary ユーザ情報更新
-   * @param {UserBase} [userBase]
+   * @param {UserBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof UserApi
    */
-  public putUsers(userBase?: UserBase, options?: RawAxiosRequestConfig) {
+  public putUsers(body?: UserBase, options?: RawAxiosRequestConfig) {
     return UserApiFp(this.configuration)
-      .putUsers(userBase, options)
+      .putUsers(body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 }
 
 /**
  * VocabularyApi - axios parameter creator
- * @export
  */
 export const VocabularyApiAxiosParamCreator = function (
   configuration?: Configuration,
@@ -10263,7 +9281,7 @@ export const VocabularyApiAxiosParamCreator = function (
       // verify required parameter 'vocabularyId' is not null or undefined
       assertParamExists("deleteVocabulariesById", "vocabularyId", vocabularyId);
       const localVarPath = `/vocabularies/{vocabularyId}`.replace(
-        `{${"vocabularyId"}}`,
+        "{vocabularyId}",
         encodeURIComponent(String(vocabularyId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -10284,6 +9302,8 @@ export const VocabularyApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -10317,7 +9337,7 @@ export const VocabularyApiAxiosParamCreator = function (
         quizHistoryId,
       );
       const localVarPath = `/vocabulary-quiz-histories/{quizHistoryId}`.replace(
-        `{${"quizHistoryId"}}`,
+        "{quizHistoryId}",
         encodeURIComponent(String(quizHistoryId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -10338,6 +9358,8 @@ export const VocabularyApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -10371,7 +9393,7 @@ export const VocabularyApiAxiosParamCreator = function (
         vocabularyTagId,
       );
       const localVarPath = `/vocabulary-tags/{vocabularyTagId}`.replace(
-        `{${"vocabularyTagId"}}`,
+        "{vocabularyTagId}",
         encodeURIComponent(String(vocabularyTagId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -10392,6 +9414,8 @@ export const VocabularyApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -10454,6 +9478,8 @@ export const VocabularyApiAxiosParamCreator = function (
         localVarQueryParameter["tagIds"] = tagIds;
       }
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -10482,7 +9508,7 @@ export const VocabularyApiAxiosParamCreator = function (
       // verify required parameter 'vocabularyId' is not null or undefined
       assertParamExists("getVocabulariesById", "vocabularyId", vocabularyId);
       const localVarPath = `/vocabularies/{vocabularyId}`.replace(
-        `{${"vocabularyId"}}`,
+        "{vocabularyId}",
         encodeURIComponent(String(vocabularyId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -10503,6 +9529,8 @@ export const VocabularyApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -10581,6 +9609,8 @@ export const VocabularyApiAxiosParamCreator = function (
         );
       }
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -10623,6 +9653,8 @@ export const VocabularyApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -10673,6 +9705,8 @@ export const VocabularyApiAxiosParamCreator = function (
         localVarQueryParameter["vocabularyTag"] = vocabularyTag;
       }
 
+      localVarHeaderParameter["Accept"] = "application/json";
+
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
         baseOptions && baseOptions.headers ? baseOptions.headers : {};
@@ -10705,7 +9739,7 @@ export const VocabularyApiAxiosParamCreator = function (
         vocabularyTagId,
       );
       const localVarPath = `/vocabulary-tags/{vocabularyTagId}`.replace(
-        `{${"vocabularyTagId"}}`,
+        "{vocabularyTagId}",
         encodeURIComponent(String(vocabularyTagId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -10726,6 +9760,8 @@ export const VocabularyApiAxiosParamCreator = function (
       // authentication CognitoJwtAuth required
       // http bearer authentication required
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -10773,6 +9809,7 @@ export const VocabularyApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -10796,12 +9833,12 @@ export const VocabularyApiAxiosParamCreator = function (
     /**
      * ボキャブラリークイズの回答結果を登録する
      * @summary ボキャブラリークイズ履歴登録
-     * @param {VocabularyQuizHistoryBase} [vocabularyQuizHistoryBase]
+     * @param {VocabularyQuizHistoryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postVocabularyQuizHistories: async (
-      vocabularyQuizHistoryBase?: VocabularyQuizHistoryBase,
+      body?: VocabularyQuizHistoryBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       const localVarPath = `/vocabulary-quiz-histories`;
@@ -10825,6 +9862,7 @@ export const VocabularyApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -10835,7 +9873,7 @@ export const VocabularyApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        vocabularyQuizHistoryBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -10848,12 +9886,12 @@ export const VocabularyApiAxiosParamCreator = function (
     /**
      * ボキャブラリータグを登録する
      * @summary ボキャブラリータグ登録
-     * @param {VocabularyTagBase} [vocabularyTagBase]
+     * @param {VocabularyTagBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postVocabularyTags: async (
-      vocabularyTagBase?: VocabularyTagBase,
+      body?: VocabularyTagBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       const localVarPath = `/vocabulary-tags`;
@@ -10877,6 +9915,7 @@ export const VocabularyApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -10887,7 +9926,7 @@ export const VocabularyApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        vocabularyTagBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -10913,7 +9952,7 @@ export const VocabularyApiAxiosParamCreator = function (
       // verify required parameter 'vocabularyId' is not null or undefined
       assertParamExists("putVocabulariesById", "vocabularyId", vocabularyId);
       const localVarPath = `/vocabularies/{vocabularyId}`.replace(
-        `{${"vocabularyId"}}`,
+        "{vocabularyId}",
         encodeURIComponent(String(vocabularyId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -10936,6 +9975,7 @@ export const VocabularyApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -10960,13 +10000,13 @@ export const VocabularyApiAxiosParamCreator = function (
      * ボキャブラリーチェック結果の確認ステータスを更新する
      * @summary ボキャブラリーチェック結果ステータス更新(ID)
      * @param {string} checkResultId ボキャブラリーチェック結果ID
-     * @param {VocabularyCheckResultStatus} [vocabularyCheckResultStatus]
+     * @param {VocabularyCheckResultStatus} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putVocabularyCheckResultStatusById: async (
       checkResultId: string,
-      vocabularyCheckResultStatus?: VocabularyCheckResultStatus,
+      body?: VocabularyCheckResultStatus,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       // verify required parameter 'checkResultId' is not null or undefined
@@ -10977,7 +10017,7 @@ export const VocabularyApiAxiosParamCreator = function (
       );
       const localVarPath =
         `/vocabulary-check-results/{checkResultId}/status`.replace(
-          `{${"checkResultId"}}`,
+          "{checkResultId}",
           encodeURIComponent(String(checkResultId)),
         );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -11000,6 +10040,7 @@ export const VocabularyApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -11010,7 +10051,7 @@ export const VocabularyApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        vocabularyCheckResultStatus,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -11024,13 +10065,13 @@ export const VocabularyApiAxiosParamCreator = function (
      * ボキャブラリータグを更新する
      * @summary ボキャブラリータグ更新(ID)
      * @param {string} vocabularyTagId ボキャブラリータグID
-     * @param {VocabularyTagBase} [vocabularyTagBase]
+     * @param {VocabularyTagBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putVocabularyTagsById: async (
       vocabularyTagId: string,
-      vocabularyTagBase?: VocabularyTagBase,
+      body?: VocabularyTagBase,
       options: RawAxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
       // verify required parameter 'vocabularyTagId' is not null or undefined
@@ -11040,7 +10081,7 @@ export const VocabularyApiAxiosParamCreator = function (
         vocabularyTagId,
       );
       const localVarPath = `/vocabulary-tags/{vocabularyTagId}`.replace(
-        `{${"vocabularyTagId"}}`,
+        "{vocabularyTagId}",
         encodeURIComponent(String(vocabularyTagId)),
       );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -11063,6 +10104,7 @@ export const VocabularyApiAxiosParamCreator = function (
       await setBearerAuthToObject(localVarHeaderParameter, configuration);
 
       localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
 
       setSearchParams(localVarUrlObj, localVarQueryParameter);
       let headersFromBaseOptions =
@@ -11073,7 +10115,7 @@ export const VocabularyApiAxiosParamCreator = function (
         ...options.headers,
       };
       localVarRequestOptions.data = serializeDataIfNeeded(
-        vocabularyTagBase,
+        body,
         localVarRequestOptions,
         configuration,
       );
@@ -11088,7 +10130,6 @@ export const VocabularyApiAxiosParamCreator = function (
 
 /**
  * VocabularyApi - functional programming interface
- * @export
  */
 export const VocabularyApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator =
@@ -11428,12 +10469,12 @@ export const VocabularyApiFp = function (configuration?: Configuration) {
     /**
      * ボキャブラリークイズの回答結果を登録する
      * @summary ボキャブラリークイズ履歴登録
-     * @param {VocabularyQuizHistoryBase} [vocabularyQuizHistoryBase]
+     * @param {VocabularyQuizHistoryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async postVocabularyQuizHistories(
-      vocabularyQuizHistoryBase?: VocabularyQuizHistoryBase,
+      body?: VocabularyQuizHistoryBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (
@@ -11443,7 +10484,7 @@ export const VocabularyApiFp = function (configuration?: Configuration) {
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.postVocabularyQuizHistories(
-          vocabularyQuizHistoryBase,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -11462,12 +10503,12 @@ export const VocabularyApiFp = function (configuration?: Configuration) {
     /**
      * ボキャブラリータグを登録する
      * @summary ボキャブラリータグ登録
-     * @param {VocabularyTagBase} [vocabularyTagBase]
+     * @param {VocabularyTagBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async postVocabularyTags(
-      vocabularyTagBase?: VocabularyTagBase,
+      body?: VocabularyTagBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (
@@ -11476,10 +10517,7 @@ export const VocabularyApiFp = function (configuration?: Configuration) {
       ) => AxiosPromise<VocabularyTagId>
     > {
       const localVarAxiosArgs =
-        await localVarAxiosParamCreator.postVocabularyTags(
-          vocabularyTagBase,
-          options,
-        );
+        await localVarAxiosParamCreator.postVocabularyTags(body, options);
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
         operationServerMap["VocabularyApi.postVocabularyTags"]?.[
@@ -11531,13 +10569,13 @@ export const VocabularyApiFp = function (configuration?: Configuration) {
      * ボキャブラリーチェック結果の確認ステータスを更新する
      * @summary ボキャブラリーチェック結果ステータス更新(ID)
      * @param {string} checkResultId ボキャブラリーチェック結果ID
-     * @param {VocabularyCheckResultStatus} [vocabularyCheckResultStatus]
+     * @param {VocabularyCheckResultStatus} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putVocabularyCheckResultStatusById(
       checkResultId: string,
-      vocabularyCheckResultStatus?: VocabularyCheckResultStatus,
+      body?: VocabularyCheckResultStatus,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
@@ -11545,7 +10583,7 @@ export const VocabularyApiFp = function (configuration?: Configuration) {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.putVocabularyCheckResultStatusById(
           checkResultId,
-          vocabularyCheckResultStatus,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -11565,13 +10603,13 @@ export const VocabularyApiFp = function (configuration?: Configuration) {
      * ボキャブラリータグを更新する
      * @summary ボキャブラリータグ更新(ID)
      * @param {string} vocabularyTagId ボキャブラリータグID
-     * @param {VocabularyTagBase} [vocabularyTagBase]
+     * @param {VocabularyTagBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async putVocabularyTagsById(
       vocabularyTagId: string,
-      vocabularyTagBase?: VocabularyTagBase,
+      body?: VocabularyTagBase,
       options?: RawAxiosRequestConfig,
     ): Promise<
       (
@@ -11582,7 +10620,7 @@ export const VocabularyApiFp = function (configuration?: Configuration) {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.putVocabularyTagsById(
           vocabularyTagId,
-          vocabularyTagBase,
+          body,
           options,
         );
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
@@ -11603,7 +10641,6 @@ export const VocabularyApiFp = function (configuration?: Configuration) {
 
 /**
  * VocabularyApi - factory interface
- * @export
  */
 export const VocabularyApiFactory = function (
   configuration?: Configuration,
@@ -11779,31 +10816,31 @@ export const VocabularyApiFactory = function (
     /**
      * ボキャブラリークイズの回答結果を登録する
      * @summary ボキャブラリークイズ履歴登録
-     * @param {VocabularyQuizHistoryBase} [vocabularyQuizHistoryBase]
+     * @param {VocabularyQuizHistoryBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postVocabularyQuizHistories(
-      vocabularyQuizHistoryBase?: VocabularyQuizHistoryBase,
+      body?: VocabularyQuizHistoryBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<VocabularyQuizHistoryId> {
       return localVarFp
-        .postVocabularyQuizHistories(vocabularyQuizHistoryBase, options)
+        .postVocabularyQuizHistories(body, options)
         .then((request) => request(axios, basePath));
     },
     /**
      * ボキャブラリータグを登録する
      * @summary ボキャブラリータグ登録
-     * @param {VocabularyTagBase} [vocabularyTagBase]
+     * @param {VocabularyTagBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     postVocabularyTags(
-      vocabularyTagBase?: VocabularyTagBase,
+      body?: VocabularyTagBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<VocabularyTagId> {
       return localVarFp
-        .postVocabularyTags(vocabularyTagBase, options)
+        .postVocabularyTags(body, options)
         .then((request) => request(axios, basePath));
     },
     /**
@@ -11827,38 +10864,34 @@ export const VocabularyApiFactory = function (
      * ボキャブラリーチェック結果の確認ステータスを更新する
      * @summary ボキャブラリーチェック結果ステータス更新(ID)
      * @param {string} checkResultId ボキャブラリーチェック結果ID
-     * @param {VocabularyCheckResultStatus} [vocabularyCheckResultStatus]
+     * @param {VocabularyCheckResultStatus} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putVocabularyCheckResultStatusById(
       checkResultId: string,
-      vocabularyCheckResultStatus?: VocabularyCheckResultStatus,
+      body?: VocabularyCheckResultStatus,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<void> {
       return localVarFp
-        .putVocabularyCheckResultStatusById(
-          checkResultId,
-          vocabularyCheckResultStatus,
-          options,
-        )
+        .putVocabularyCheckResultStatusById(checkResultId, body, options)
         .then((request) => request(axios, basePath));
     },
     /**
      * ボキャブラリータグを更新する
      * @summary ボキャブラリータグ更新(ID)
      * @param {string} vocabularyTagId ボキャブラリータグID
-     * @param {VocabularyTagBase} [vocabularyTagBase]
+     * @param {VocabularyTagBase} [body]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     putVocabularyTagsById(
       vocabularyTagId: string,
-      vocabularyTagBase?: VocabularyTagBase,
+      body?: VocabularyTagBase,
       options?: RawAxiosRequestConfig,
     ): AxiosPromise<VocabularyTagId> {
       return localVarFp
-        .putVocabularyTagsById(vocabularyTagId, vocabularyTagBase, options)
+        .putVocabularyTagsById(vocabularyTagId, body, options)
         .then((request) => request(axios, basePath));
     },
   };
@@ -11866,8 +10899,6 @@ export const VocabularyApiFactory = function (
 
 /**
  * VocabularyApi - interface
- * @export
- * @interface VocabularyApi
  */
 export interface VocabularyApiInterface {
   /**
@@ -11876,7 +10907,6 @@ export interface VocabularyApiInterface {
    * @param {string} vocabularyId ボキャブラリーID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   deleteVocabulariesById(
     vocabularyId: string,
@@ -11889,7 +10919,6 @@ export interface VocabularyApiInterface {
    * @param {string} quizHistoryId クイズ履歴ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   deleteVocabularyQuizHistoriesById(
     quizHistoryId: string,
@@ -11902,7 +10931,6 @@ export interface VocabularyApiInterface {
    * @param {string} vocabularyTagId ボキャブラリータグID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   deleteVocabularyTagsById(
     vocabularyTagId: string,
@@ -11917,7 +10945,6 @@ export interface VocabularyApiInterface {
    * @param {Array<string>} [tagIds] ボキャブラリータグIDリスト
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   getVocabularies(
     vocabularyName?: string,
@@ -11932,7 +10959,6 @@ export interface VocabularyApiInterface {
    * @param {string} vocabularyId ボキャブラリーID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   getVocabulariesById(
     vocabularyId: string,
@@ -11948,7 +10974,6 @@ export interface VocabularyApiInterface {
    * @param {Array<GetVocabularyCheckResultsStatusesEnum>} [statuses] 確認ステータス
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   getVocabularyCheckResults(
     checkedAtFrom?: string,
@@ -11963,7 +10988,6 @@ export interface VocabularyApiInterface {
    * @summary ボキャブラリークイズ履歴取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   getVocabularyQuizHistories(
     options?: RawAxiosRequestConfig,
@@ -11975,7 +10999,6 @@ export interface VocabularyApiInterface {
    * @param {string} [vocabularyTag] ボキャブラリータグ
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   getVocabularyTags(
     vocabularyTag?: string,
@@ -11988,7 +11011,6 @@ export interface VocabularyApiInterface {
    * @param {string} vocabularyTagId ボキャブラリータグID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   getVocabularyTagsById(
     vocabularyTagId: string,
@@ -12001,7 +11023,6 @@ export interface VocabularyApiInterface {
    * @param {PostVocabulariesRequest} [postVocabulariesRequest]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   postVocabularies(
     postVocabulariesRequest?: PostVocabulariesRequest,
@@ -12011,26 +11032,24 @@ export interface VocabularyApiInterface {
   /**
    * ボキャブラリークイズの回答結果を登録する
    * @summary ボキャブラリークイズ履歴登録
-   * @param {VocabularyQuizHistoryBase} [vocabularyQuizHistoryBase]
+   * @param {VocabularyQuizHistoryBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   postVocabularyQuizHistories(
-    vocabularyQuizHistoryBase?: VocabularyQuizHistoryBase,
+    body?: VocabularyQuizHistoryBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<VocabularyQuizHistoryId>;
 
   /**
    * ボキャブラリータグを登録する
    * @summary ボキャブラリータグ登録
-   * @param {VocabularyTagBase} [vocabularyTagBase]
+   * @param {VocabularyTagBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   postVocabularyTags(
-    vocabularyTagBase?: VocabularyTagBase,
+    body?: VocabularyTagBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<VocabularyTagId>;
 
@@ -12041,7 +11060,6 @@ export interface VocabularyApiInterface {
    * @param {PostVocabulariesRequest} [postVocabulariesRequest]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   putVocabulariesById(
     vocabularyId: string,
@@ -12053,14 +11071,13 @@ export interface VocabularyApiInterface {
    * ボキャブラリーチェック結果の確認ステータスを更新する
    * @summary ボキャブラリーチェック結果ステータス更新(ID)
    * @param {string} checkResultId ボキャブラリーチェック結果ID
-   * @param {VocabularyCheckResultStatus} [vocabularyCheckResultStatus]
+   * @param {VocabularyCheckResultStatus} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   putVocabularyCheckResultStatusById(
     checkResultId: string,
-    vocabularyCheckResultStatus?: VocabularyCheckResultStatus,
+    body?: VocabularyCheckResultStatus,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<void>;
 
@@ -12068,23 +11085,19 @@ export interface VocabularyApiInterface {
    * ボキャブラリータグを更新する
    * @summary ボキャブラリータグ更新(ID)
    * @param {string} vocabularyTagId ボキャブラリータグID
-   * @param {VocabularyTagBase} [vocabularyTagBase]
+   * @param {VocabularyTagBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApiInterface
    */
   putVocabularyTagsById(
     vocabularyTagId: string,
-    vocabularyTagBase?: VocabularyTagBase,
+    body?: VocabularyTagBase,
     options?: RawAxiosRequestConfig,
   ): AxiosPromise<VocabularyTagId>;
 }
 
 /**
  * VocabularyApi - object-oriented interface
- * @export
- * @class VocabularyApi
- * @extends {BaseAPI}
  */
 export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
   /**
@@ -12093,7 +11106,6 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * @param {string} vocabularyId ボキャブラリーID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public deleteVocabulariesById(
     vocabularyId: string,
@@ -12110,7 +11122,6 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * @param {string} quizHistoryId クイズ履歴ID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public deleteVocabularyQuizHistoriesById(
     quizHistoryId: string,
@@ -12127,7 +11138,6 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * @param {string} vocabularyTagId ボキャブラリータグID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public deleteVocabularyTagsById(
     vocabularyTagId: string,
@@ -12146,7 +11156,6 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * @param {Array<string>} [tagIds] ボキャブラリータグIDリスト
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public getVocabularies(
     vocabularyName?: string,
@@ -12165,7 +11174,6 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * @param {string} vocabularyId ボキャブラリーID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public getVocabulariesById(
     vocabularyId: string,
@@ -12185,7 +11193,6 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * @param {Array<GetVocabularyCheckResultsStatusesEnum>} [statuses] 確認ステータス
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public getVocabularyCheckResults(
     checkedAtFrom?: string,
@@ -12210,7 +11217,6 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * @summary ボキャブラリークイズ履歴取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public getVocabularyQuizHistories(options?: RawAxiosRequestConfig) {
     return VocabularyApiFp(this.configuration)
@@ -12224,7 +11230,6 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * @param {string} [vocabularyTag] ボキャブラリータグ
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public getVocabularyTags(
     vocabularyTag?: string,
@@ -12241,7 +11246,6 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * @param {string} vocabularyTagId ボキャブラリータグID
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public getVocabularyTagsById(
     vocabularyTagId: string,
@@ -12258,7 +11262,6 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * @param {PostVocabulariesRequest} [postVocabulariesRequest]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public postVocabularies(
     postVocabulariesRequest?: PostVocabulariesRequest,
@@ -12272,34 +11275,32 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
   /**
    * ボキャブラリークイズの回答結果を登録する
    * @summary ボキャブラリークイズ履歴登録
-   * @param {VocabularyQuizHistoryBase} [vocabularyQuizHistoryBase]
+   * @param {VocabularyQuizHistoryBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public postVocabularyQuizHistories(
-    vocabularyQuizHistoryBase?: VocabularyQuizHistoryBase,
+    body?: VocabularyQuizHistoryBase,
     options?: RawAxiosRequestConfig,
   ) {
     return VocabularyApiFp(this.configuration)
-      .postVocabularyQuizHistories(vocabularyQuizHistoryBase, options)
+      .postVocabularyQuizHistories(body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
   /**
    * ボキャブラリータグを登録する
    * @summary ボキャブラリータグ登録
-   * @param {VocabularyTagBase} [vocabularyTagBase]
+   * @param {VocabularyTagBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public postVocabularyTags(
-    vocabularyTagBase?: VocabularyTagBase,
+    body?: VocabularyTagBase,
     options?: RawAxiosRequestConfig,
   ) {
     return VocabularyApiFp(this.configuration)
-      .postVocabularyTags(vocabularyTagBase, options)
+      .postVocabularyTags(body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
@@ -12310,7 +11311,6 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * @param {PostVocabulariesRequest} [postVocabulariesRequest]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public putVocabulariesById(
     vocabularyId: string,
@@ -12326,22 +11326,17 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * ボキャブラリーチェック結果の確認ステータスを更新する
    * @summary ボキャブラリーチェック結果ステータス更新(ID)
    * @param {string} checkResultId ボキャブラリーチェック結果ID
-   * @param {VocabularyCheckResultStatus} [vocabularyCheckResultStatus]
+   * @param {VocabularyCheckResultStatus} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public putVocabularyCheckResultStatusById(
     checkResultId: string,
-    vocabularyCheckResultStatus?: VocabularyCheckResultStatus,
+    body?: VocabularyCheckResultStatus,
     options?: RawAxiosRequestConfig,
   ) {
     return VocabularyApiFp(this.configuration)
-      .putVocabularyCheckResultStatusById(
-        checkResultId,
-        vocabularyCheckResultStatus,
-        options,
-      )
+      .putVocabularyCheckResultStatusById(checkResultId, body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
@@ -12349,25 +11344,21 @@ export class VocabularyApi extends BaseAPI implements VocabularyApiInterface {
    * ボキャブラリータグを更新する
    * @summary ボキャブラリータグ更新(ID)
    * @param {string} vocabularyTagId ボキャブラリータグID
-   * @param {VocabularyTagBase} [vocabularyTagBase]
+   * @param {VocabularyTagBase} [body]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
-   * @memberof VocabularyApi
    */
   public putVocabularyTagsById(
     vocabularyTagId: string,
-    vocabularyTagBase?: VocabularyTagBase,
+    body?: VocabularyTagBase,
     options?: RawAxiosRequestConfig,
   ) {
     return VocabularyApiFp(this.configuration)
-      .putVocabularyTagsById(vocabularyTagId, vocabularyTagBase, options)
+      .putVocabularyTagsById(vocabularyTagId, body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 }
 
-/**
- * @export
- */
 export const GetVocabularyCheckResultsSeveritiesEnum = {
   High: "HIGH",
   Medium: "MEDIUM",
@@ -12375,9 +11366,6 @@ export const GetVocabularyCheckResultsSeveritiesEnum = {
 } as const;
 export type GetVocabularyCheckResultsSeveritiesEnum =
   (typeof GetVocabularyCheckResultsSeveritiesEnum)[keyof typeof GetVocabularyCheckResultsSeveritiesEnum];
-/**
- * @export
- */
 export const GetVocabularyCheckResultsStatusesEnum = {
   Unchecked: "UNCHECKED",
   Checked: "CHECKED",
