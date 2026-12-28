@@ -2,6 +2,7 @@
   <DataTable
     :rows="rows"
     :column-defs="displayColumnDefs"
+    :is-loading="isLoading"
     :init-sort-state="{ column: 'valuation', direction: 'desc' }"
     :row-clickable="!editable"
     :table-class="compact ? undefined : 'min-w-[60rem]'"
@@ -50,6 +51,7 @@ import type { SecurityHolding } from "~/utils/financialAsset";
 
 const props = defineProps<{
   securities: SecurityHolding[];
+  isLoading?: boolean;
   /** 幅の狭い画面用に、銘柄名・評価額・損益だけを表示する */
   compact?: boolean;
   /** 行のクリックの代わりに、編集ボタンを表示する */

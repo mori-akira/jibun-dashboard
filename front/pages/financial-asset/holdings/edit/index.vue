@@ -28,17 +28,12 @@
         <Icon name="tabler:list" class="adjust-icon-4" />
         <span class="font-cursive font-bold ml-2">Holdings</span>
       </h3>
-      <div class="relative mt-4">
+      <div class="mt-4">
         <HoldingsTable
           :securities="securities"
+          :is-loading="isLoading"
           editable
           @click:edit="onClickEdit"
-        />
-        <LoadingOverlay
-          :is-loading="isLoading"
-          :fullscreen="false"
-          bg-class="bg-black/50"
-          wrapper-class="rounded-lg"
         />
       </div>
     </Panel>
@@ -83,7 +78,6 @@ import { useI18n } from "vue-i18n";
 import type { FinancialAssetHoldingBase } from "~/generated/api/client";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Dialog from "~/components/common/Dialog.vue";
-import LoadingOverlay from "~/components/common/LoadingOverlay.vue";
 import ModalWindow from "~/components/common/ModalWindow.vue";
 import Panel from "~/components/common/Panel.vue";
 import ConditionPanel from "~/components/financial-asset/holdings/ConditionPanel.vue";

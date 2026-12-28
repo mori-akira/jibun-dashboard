@@ -72,16 +72,11 @@
         </Button>
       </div>
 
-      <div class="relative mt-4">
+      <div class="mt-4">
         <HoldingsTable
           :securities="securities"
-          @click:row="(securityId) => (selectedId = securityId)"
-        />
-        <LoadingOverlay
           :is-loading="isLoading"
-          :fullscreen="false"
-          bg-class="bg-black/50"
-          wrapper-class="rounded-lg"
+          @click:row="(securityId) => (selectedId = securityId)"
         />
       </div>
     </Panel>
@@ -105,7 +100,6 @@
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Button from "~/components/common/Button.vue";
 import Dialog from "~/components/common/Dialog.vue";
-import LoadingOverlay from "~/components/common/LoadingOverlay.vue";
 import ModalWindow from "~/components/common/ModalWindow.vue";
 import Panel from "~/components/common/Panel.vue";
 import SummaryPanel from "~/components/financial-asset/SummaryPanel.vue";
