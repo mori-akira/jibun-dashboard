@@ -20,8 +20,8 @@ test("test profile function", async ({ page }) => {
   ]);
 
   // input
+  // keep the email: changing it makes Cognito send an email each time, and the emails per day are limited
   await page.getByRole("textbox", { name: "Name" }).fill("user-name");
-  await page.getByRole("textbox", { name: "Email" }).fill("test2@example.com");
 
   // execute
   await page.getByRole("button", { name: "Execute", exact: true }).click();
@@ -33,7 +33,7 @@ test("test profile function", async ({ page }) => {
 
   // check email
   await openSubMenu(page, "user-name");
-  await expect(page.getByText("test2@example.com")).toBeVisible();
+  await expect(page.getByText(userName, { exact: true })).toBeVisible();
 
   // revert
   await Promise.all([
@@ -41,7 +41,6 @@ test("test profile function", async ({ page }) => {
     page.getByRole("link", { name: "Edit Profile" }).click(),
   ]);
   await page.getByRole("textbox", { name: "Name" }).fill(userName);
-  await page.getByRole("textbox", { name: "Email" }).fill(userName);
   await page.getByRole("button", { name: "Execute", exact: true }).click();
   await page.getByRole("button", { name: "OK", exact: true }).click();
   await page.waitForURL("");

@@ -124,20 +124,33 @@ func (h *Handler) email(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	email, err := h.cognitoEmail(ctx, token)
+	if err != nil {
+		return "", err
+	}
+	if email == "" {
+		return "", errors.New("the user has no email address")
+	}
+	return email, nil
+}
+
+// cognitoEmail returns the email attribute the user has in Cognito, or "" for none.
+func (h *Handler) cognitoEmail(ctx context.Context, token string) (string, error) {
 	out, err := h.Cognito.GetUser(ctx, &cognitoidentityprovider.GetUserInput{AccessToken: aws.String(token)})
 	if err != nil {
 		return "", err
 	}
 	for _, a := range out.UserAttributes {
-		if aws.ToString(a.Name) == "email" && aws.ToString(a.Value) != "" {
+		if aws.ToString(a.Name) == "email" {
 			return aws.ToString(a.Value), nil
 		}
 	}
-	return "", errors.New("the user has no email address")
+	return "", nil
 }
 
 // PutUsers updates the profile. The email address is changed in Cognito first: if that fails,
-// the users table stays untouched and the two do not diverge.
+// the users table stays untouched and the two do not diverge. An unchanged address is not sent to
+// Cognito, because every update sends a verification email, and Cognito limits the emails per day.
 func (h *Handler) PutUsers(ctx context.Context, req gen.PutUsersRequestObject) (gen.PutUsersResponseObject, error) {
 	userID, err := auth.UserID(ctx)
 	if err != nil {
@@ -151,12 +164,18 @@ func (h *Handler) PutUsers(ctx context.Context, req gen.PutUsersRequestObject) (
 		return nil, err
 	}
 	email := string(req.Body.EmailAddress)
-	_, err = h.Cognito.UpdateUserAttributes(ctx, &cognitoidentityprovider.UpdateUserAttributesInput{
-		AccessToken:    aws.String(token),
-		UserAttributes: []types.AttributeType{{Name: aws.String("email"), Value: aws.String(email)}},
-	})
+	current, err := h.cognitoEmail(ctx, token)
 	if err != nil {
 		return nil, err
+	}
+	if email != current {
+		_, err = h.Cognito.UpdateUserAttributes(ctx, &cognitoidentityprovider.UpdateUserAttributesInput{
+			AccessToken:    aws.String(token),
+			UserAttributes: []types.AttributeType{{Name: aws.String("email"), Value: aws.String(email)}},
+		})
+		if err != nil {
+			return nil, err
+		}
 	}
 	item := repository.UserItem{UserID: userID, UserName: req.Body.UserName, EmailAddress: email}
 	if err := h.Users.Put(ctx, item); err != nil {

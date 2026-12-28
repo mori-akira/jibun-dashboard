@@ -43,8 +43,9 @@ func (f *fakeUsers) PutIfAbsent(_ context.Context, item repository.UserItem) (bo
 }
 
 type fakeCognito struct {
-	email string // the email attribute GetUser returns ("" for none)
-	err   error  // returned by every call
+	email     string // the email attribute GetUser returns ("" for none)
+	err       error  // returned by every call
+	updateErr error  // returned by UpdateUserAttributes only
 
 	calls []string // "<operation> <token> <args>"
 }
@@ -67,7 +68,7 @@ func (f *fakeCognito) UpdateUserAttributes(_ context.Context, in *cognitoidentit
 		attrs = append(attrs, aws.ToString(a.Name)+"="+aws.ToString(a.Value))
 	}
 	f.calls = append(f.calls, "UpdateUserAttributes "+aws.ToString(in.AccessToken)+" "+strings.Join(attrs, ","))
-	return &cognitoidentityprovider.UpdateUserAttributesOutput{}, f.err
+	return &cognitoidentityprovider.UpdateUserAttributesOutput{}, errors.Join(f.err, f.updateErr)
 }
 
 func (f *fakeCognito) ChangePassword(_ context.Context, in *cognitoidentityprovider.ChangePasswordInput, _ ...func(*cognitoidentityprovider.Options)) (*cognitoidentityprovider.ChangePasswordOutput, error) {
@@ -168,12 +169,12 @@ func TestPutUsers(t *testing.T) {
 
 	t.Run("updates Cognito, then the profile", func(t *testing.T) {
 		users := &fakeUsers{items: map[string]repository.UserItem{"user-1": {UserID: "user-1", UserName: "Old", EmailAddress: "old@example.com"}}}
-		cognito := &fakeCognito{}
+		cognito := &fakeCognito{email: "old@example.com"}
 		rec := serve(t, users, cognito, put)
 		if rec.Code != http.StatusNoContent {
 			t.Fatalf("status = %d; body %s", rec.Code, rec.Body)
 		}
-		if want := []string{"UpdateUserAttributes token-1 email=new@example.com"}; !reflect.DeepEqual(cognito.calls, want) {
+		if want := []string{"GetUser token-1", "UpdateUserAttributes token-1 email=new@example.com"}; !reflect.DeepEqual(cognito.calls, want) {
 			t.Errorf("calls = %v, want %v", cognito.calls, want)
 		}
 		if want := (repository.UserItem{UserID: "user-1", UserName: "New", EmailAddress: "new@example.com"}); users.items["user-1"] != want {
@@ -181,15 +182,34 @@ func TestPutUsers(t *testing.T) {
 		}
 	})
 
-	t.Run("Cognito failure leaves the profile untouched", func(t *testing.T) {
-		old := repository.UserItem{UserID: "user-1", UserName: "Old", EmailAddress: "old@example.com"}
-		users := &fakeUsers{items: map[string]repository.UserItem{"user-1": old}}
-		rec := serve(t, users, &fakeCognito{err: errors.New("boom")}, put)
-		testutil.AssertJSON(t, rec, 500, unexpected)
-		if users.items["user-1"] != old {
-			t.Errorf("profile changed to %+v", users.items["user-1"])
+	t.Run("an unchanged email is not sent to Cognito", func(t *testing.T) {
+		// The stored address differs from the one in Cognito: the latter decides, and the profile follows it.
+		users := &fakeUsers{items: map[string]repository.UserItem{"user-1": {UserID: "user-1", UserName: "Old", EmailAddress: "old@example.com"}}}
+		cognito := &fakeCognito{email: "new@example.com"}
+		rec := serve(t, users, cognito, put)
+		testutil.AssertStatus(t, rec, http.StatusNoContent)
+		if want := []string{"GetUser token-1"}; !reflect.DeepEqual(cognito.calls, want) {
+			t.Errorf("calls = %v, want %v", cognito.calls, want)
+		}
+		if want := (repository.UserItem{UserID: "user-1", UserName: "New", EmailAddress: "new@example.com"}); users.items["user-1"] != want {
+			t.Errorf("saved %+v", users.items["user-1"])
 		}
 	})
+
+	for name, cognito := range map[string]*fakeCognito{
+		"GetUser":              {err: errors.New("boom")},
+		"UpdateUserAttributes": {email: "old@example.com", updateErr: errors.New("boom")},
+	} {
+		t.Run("Cognito failure leaves the profile untouched: "+name, func(t *testing.T) {
+			old := repository.UserItem{UserID: "user-1", UserName: "Old", EmailAddress: "old@example.com"}
+			users := &fakeUsers{items: map[string]repository.UserItem{"user-1": old}}
+			rec := serve(t, users, cognito, put)
+			testutil.AssertJSON(t, rec, 500, unexpected)
+			if users.items["user-1"] != old {
+				t.Errorf("profile changed to %+v", users.items["user-1"])
+			}
+		})
+	}
 
 	t.Run("invalid email is rejected before Cognito", func(t *testing.T) {
 		cognito := &fakeCognito{}
