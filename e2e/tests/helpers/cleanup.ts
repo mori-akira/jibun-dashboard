@@ -14,6 +14,9 @@ import { getTokenFromStorageState } from "./auth";
 // Bring the data of the test account back to the initial state, through the API.
 // The seed runs all of them before the tests. A test that writes data runs the one of its feature in `afterEach`,
 // so that a failure neither affects the other tests nor its own retry.
+//
+// Send the requests one by one: the AWS account runs at most 10 Lambda functions at a time, and the API returns 503
+// beyond that.
 
 export async function resetUser(baseURL: string) {
   const userName = process.env.E2E_USERNAME;
@@ -30,13 +33,14 @@ export async function resetUser(baseURL: string) {
 export async function deleteSalaries(baseURL: string) {
   const api = new SalaryApi(createConfig(baseURL));
   const { data: salaries } = await api.getSalaries();
-  await Promise.all(salaries.map((s) => api.deleteSalariesById(s.salaryId!)));
+  for (const { salaryId } of salaries) {
+    await api.deleteSalariesById(salaryId!);
+  }
 }
 
 export async function deleteFinancialAssets(baseURL: string) {
   const api = new FinancialAssetApi(createConfig(baseURL));
   const { data: snapshots } = await api.getFinancialAssetSnapshots();
-  // one by one: which prices the API deletes depends on the snapshots that are left
   for (const { account, baseDate } of snapshots) {
     await api.deleteFinancialAssetSnapshots(account, baseDate);
   }
@@ -45,41 +49,42 @@ export async function deleteFinancialAssets(baseURL: string) {
 export async function deleteQualifications(baseURL: string) {
   const api = new QualificationApi(createConfig(baseURL));
   const { data: qualifications } = await api.getQualifications();
-  await Promise.all(
-    qualifications.map((q) => api.deleteQualificationsById(q.qualificationId!))
-  );
+  for (const { qualificationId } of qualifications) {
+    await api.deleteQualificationsById(qualificationId!);
+  }
 }
 
 export async function deleteVocabularies(baseURL: string) {
   const api = new VocabularyApi(createConfig(baseURL));
-  const [{ data: vocabularies }, { data: tags }, { data: histories }] =
-    await Promise.all([
-      api.getVocabularies(),
-      api.getVocabularyTags(),
-      api.getVocabularyQuizHistories(),
-    ]);
-  await Promise.all([
-    ...vocabularies.map((v) => api.deleteVocabulariesById(v.vocabularyId!)),
-    ...tags.map((t) => api.deleteVocabularyTagsById(t.vocabularyTagId!)),
-    ...histories.map((h) =>
-      api.deleteVocabularyQuizHistoriesById(h.quizHistoryId!)
-    ),
-  ]);
+  const { data: vocabularies } = await api.getVocabularies();
+  for (const { vocabularyId } of vocabularies) {
+    await api.deleteVocabulariesById(vocabularyId!);
+  }
+  const { data: tags } = await api.getVocabularyTags();
+  for (const { vocabularyTagId } of tags) {
+    await api.deleteVocabularyTagsById(vocabularyTagId!);
+  }
+  const { data: histories } = await api.getVocabularyQuizHistories();
+  for (const { quizHistoryId } of histories) {
+    await api.deleteVocabularyQuizHistoriesById(quizHistoryId!);
+  }
 }
 
 export async function deleteCardbooks(baseURL: string) {
   const api = new CardbookApi(createConfig(baseURL));
   // the API deletes the cards and the quiz histories with the cardbook
   const { data: cardbooks } = await api.getCardbooks();
-  await Promise.all(
-    cardbooks.map((b) => api.deleteCardbooksById(b.cardbookId!))
-  );
+  for (const { cardbookId } of cardbooks) {
+    await api.deleteCardbooksById(cardbookId!);
+  }
 }
 
 export async function deleteSharedLinks(baseURL: string) {
   const api = new SharedLinkApi(createConfig(baseURL));
   const { data: links } = await api.getSharedLinks();
-  await Promise.all(links.map((l) => api.deleteSharedLinksById(l.token!)));
+  for (const { token } of links) {
+    await api.deleteSharedLinksById(token!);
+  }
 }
 
 function createConfig(baseURL: string) {

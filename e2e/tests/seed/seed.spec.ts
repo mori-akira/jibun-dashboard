@@ -3,13 +3,11 @@ import { test } from "@playwright/test";
 import * as cleanup from "../helpers/cleanup";
 
 test("seed data", async ({ baseURL }) => {
-  await Promise.all([
-    cleanup.resetUser(baseURL!),
-    cleanup.deleteSalaries(baseURL!),
-    cleanup.deleteFinancialAssets(baseURL!),
-    cleanup.deleteQualifications(baseURL!),
-    cleanup.deleteVocabularies(baseURL!),
-    cleanup.deleteCardbooks(baseURL!),
-    cleanup.deleteSharedLinks(baseURL!),
-  ]);
+  await cleanup.resetUser(baseURL!);
+  await cleanup.deleteSalaries(baseURL!);
+  await cleanup.deleteFinancialAssets(baseURL!);
+  await cleanup.deleteQualifications(baseURL!);
+  await cleanup.deleteVocabularies(baseURL!);
+  await cleanup.deleteCardbooks(baseURL!);
+  await cleanup.deleteSharedLinks(baseURL!);
 });
