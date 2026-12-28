@@ -1,3 +1,4 @@
+import { WeekStart } from "@vuepic/vue-datepicker";
 import { computed } from "vue";
 
 import { formatLocalDate } from "~/utils/date";
@@ -11,10 +12,15 @@ export const useDatePickerConfig = (options: DatePickerConfigOptions) => {
   const format = (date: Date) => formatLocalDate(date);
 
   const config = computed(() => ({
-    enableTimePicker: false,
+    formats: { input: format },
+    timeConfig: { enableTimePicker: false },
+    weekStart: WeekStart.Monday,
     teleport: true,
-    position: "center" as const,
-    autoPosition: options.autoPosition,
+    // 表示方向の指定がないときだけ、空きに応じて上下を切り替える
+    floating: {
+      placement: options.autoPosition ?? ("bottom" as const),
+      flip: !options.autoPosition,
+    },
     textInput: options.textInput
       ? {
           format: "yyyy-MM-dd",

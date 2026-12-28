@@ -4,7 +4,6 @@
     <div :class="['flex items-center ml-4', pickersWrapperClass]">
       <VueDatePicker
         :model-value="dateObj"
-        :format="format"
         month-picker
         v-bind="config"
         @update:model-value="onChange"
@@ -14,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import VueDatePicker from "@vuepic/vue-datepicker";
+import { VueDatePicker } from "@vuepic/vue-datepicker";
 import "@vuepic/vue-datepicker/dist/main.css";
 
 import Label from "~/components/common/Label.vue";
