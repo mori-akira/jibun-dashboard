@@ -34,7 +34,9 @@ npm run codegen
 ## Configuration
 
 - Copy `.env.example` → `.env` for local runs
-- Key env vars: `E2E_APP_URL` (default: `http://localhost:3000`), `E2E_CI=true` for headless parallel mode
+- Key env vars: `E2E_APP_URL` (default: `http://localhost:3000`), `E2E_CI=true` for headless parallel mode,
+  `E2E_BROWSER_CHANNEL=chrome` to use the installed Google Chrome instead of the Chromium of Playwright
+- CodeBuild (`buildspec.yml`) uses the Google Chrome and the default Node.js of its image, so it installs neither
 
 ## Directory Structure
 

@@ -20,6 +20,8 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
     headless,
+    // unset: the Chromium of Playwright; CodeBuild sets "chrome" to use the one in its image
+    channel: process.env.E2E_BROWSER_CHANNEL || undefined,
   },
   projects: [
     {

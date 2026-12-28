@@ -3,15 +3,16 @@ version: 0.2
 env:
   variables:
     E2E_CI: "true"
+    # the image has Google Chrome, so no browser is installed
+    E2E_BROWSER_CHANNEL: chrome
 
 phases:
   install:
-    runtime-versions:
-      nodejs: 26
+    # no runtime-versions: switching from the default Node.js of the image takes up to a minute
     commands:
+      - node --version && google-chrome --version
       - cd e2e
       - npm ci --loglevel=error --no-progress --no-audit --no-fund --prefer-offline
-      - npx playwright install --with-deps --only-shell chromium 1>/dev/null
   build:
     commands:
       - echo "Run E2E on $E2E_APP_URL"
@@ -23,7 +24,6 @@ phases:
 cache:
   paths:
     - 'node_modules/**/*'
-    - '~/.cache/ms-playwright/**/*'
 
 artifacts:
   files:
