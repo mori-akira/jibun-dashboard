@@ -21,6 +21,15 @@ test("test navigation", async ({ page }) => {
     page.getByRole("main").getByText("Salary", { exact: true })
   ).toBeVisible();
 
+  // financial asset
+  await Promise.all([
+    page.waitForURL("**/financial-asset"),
+    page.getByRole("link", { name: "Financial Asset" }).click(),
+  ]);
+  await expect(
+    page.getByRole("main").getByText("Financial Asset", { exact: true })
+  ).toBeVisible();
+
   // qualification
   await Promise.all([
     page.waitForURL("**/qualification"),
@@ -109,6 +118,16 @@ test("test navigation", async ({ page }) => {
   ]);
   await expect(
     page.getByRole("main").getByText("Salary", { exact: true })
+  ).toBeVisible();
+
+  // financial asset
+  await openMobileMenu(page);
+  await Promise.all([
+    page.waitForURL("**/financial-asset"),
+    page.getByRole("link", { name: "Financial Asset" }).click(),
+  ]);
+  await expect(
+    page.getByRole("main").getByText("Financial Asset", { exact: true })
   ).toBeVisible();
 
   // qualification

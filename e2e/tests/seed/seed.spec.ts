@@ -10,6 +10,7 @@ import {
 } from "../../generated/api/client/api";
 
 import { getTokenFromStorageState } from "../helpers/auth";
+import { deleteFinancialAssets } from "../helpers/financial-asset";
 
 test("seed data", async ({ baseURL }) => {
   // get user name from env
@@ -57,6 +58,9 @@ test("seed data", async ({ baseURL }) => {
   await Promise.all(
     salaries.map((salary) => salaryApi.deleteSalariesById(salary.salaryId!))
   );
+
+  // financial assets
+  await deleteFinancialAssets(baseURL!);
 
   // qualifications
   const resQualification = await qualificationApi.getQualifications();
