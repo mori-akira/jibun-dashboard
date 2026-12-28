@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +15,9 @@ function run(cmd, options = {}) {
   execSync(cmd, { stdio: "inherit", ...options });
 }
 
+// 前回の生成結果が残らないよう、消してから生成する
+rmSync(outputDir, { recursive: true, force: true });
+
 // OpenAPI GeneratorでTSクライアント生成
 run(
   [
@@ -23,6 +26,7 @@ run(
     "-i openapi.yaml",
     `-o "${outputDir}"`,
     "--additional-properties supportsES6=true,withInterfaces=true",
+    "--openapi-generator-ignore-list .gitignore,.npmignore,git_push.sh",
     "--global-property apiDocs=false,modelDocs=false",
   ].join(" "),
   { cwd: openapiDir },
@@ -62,7 +66,7 @@ writeFileSync(schemasPath, schemas);
 
 // prettierで整形
 run(
-  'npx --yes prettier@3 --write "generated/api/client/**/*.{ts,tsx,js,json}"',
+  'npx --yes prettier@3.10.3 --write "generated/api/client/**/*.{ts,tsx,js,json}"',
   {
     cwd: frontDir,
   },

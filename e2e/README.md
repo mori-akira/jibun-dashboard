@@ -5,7 +5,7 @@
 ※DevContainer から起動する場合は、自動インストールされるため対応不要
 
 ```sh
-npx playwright install --with-deps
+npx playwright install --with-deps chromium
 ```
 
 ## 依存関係のインストール
@@ -14,11 +14,13 @@ npx playwright install --with-deps
 npm install
 ```
 
-## OpenAPI 定義から API クライアント、スキーマを自動生成
+## OpenAPI 定義から API クライアントを自動生成
 
 ```sh
 npm run generate:api
 ```
+
+生成したコードは Git で管理しているため、OpenAPI 定義を変更したときだけ実行し、結果をコミットする（Java が必要）。
 
 ## 設定ファイル
 

@@ -39,10 +39,10 @@ schemas/            # Reusable schema objects
 | Consumer | Command | Output |
 | --- | --- | --- |
 | `front/` | `npm run generate:api` | `front/generated/api/` — TypeScript API client |
-| `e2e/` | `npm run generate:api` | `e2e/generated/` — TypeScript API client |
-| `api/` | `go generate ./internal/openapi` | `api/internal/openapi/` — Go models & strict server per tag (committed) |
+| `e2e/` | `npm run generate:api` | `e2e/generated/api/` — TypeScript API client |
+| `api/` | `go generate ./internal/openapi` | `api/internal/openapi/` — Go models & strict server per tag |
 
-**After editing the spec, regenerate in all consumers.**
+**The generated code is committed. After editing the spec, regenerate in all consumers and commit the results.**
 
 ## Viewing
 

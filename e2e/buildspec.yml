@@ -11,11 +11,10 @@ phases:
     commands:
       - cd e2e
       - npm ci --loglevel=error --no-progress --no-audit --no-fund --prefer-offline
-      - npx playwright install --with-deps 1>/dev/null
+      - npx playwright install --with-deps --only-shell chromium 1>/dev/null
   build:
     commands:
       - echo "Run E2E on $E2E_APP_URL"
-      - npm run generate:api 1>/dev/null
       - npm run test
   post_build:
     commands:

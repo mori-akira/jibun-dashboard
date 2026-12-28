@@ -1,0 +1,42 @@
+name: Continuous Integration - E2E
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "e2e/**"
+      - "openapi/**"
+      - ".github/workflows/ci-e2e.yaml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: "npm"
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install Dependencies
+        working-directory: e2e
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Check Generated Code Is Up To Date
+        working-directory: e2e
+        run: |
+          npm run generate:api
+          if [ -n "$(git status --porcelain -- .)" ]; then
+            git status --porcelain -- .
+            echo "::error::Generated code is out of date. Run 'npm run generate:api' in e2e/ and commit the result."
+            exit 1
+          fi
+
+      - name: Run Type Check
+        working-directory: e2e
+        run: npx tsc --noEmit

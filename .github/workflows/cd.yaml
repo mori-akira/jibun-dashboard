@@ -133,11 +133,6 @@ jobs:
         working-directory: front
         run: npm ci --prefer-offline --no-audit --no-fund
 
-      - name: Generate API Client Module
-        if: steps.filter_changes.outputs.changes == 'true'
-        working-directory: front
-        run: npm run generate:api
-
       - name: Run Lint
         if: steps.filter_changes.outputs.changes == 'true'
         working-directory: front

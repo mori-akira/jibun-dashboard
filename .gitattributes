@@ -1,2 +1,7 @@
 # always use LF in repo
 * text=auto eol=lf
+
+# collapse the generated code in the diffs of GitHub
+front/generated/** linguist-generated
+e2e/generated/** linguist-generated
+api/internal/openapi/**/*.gen.go linguist-generated

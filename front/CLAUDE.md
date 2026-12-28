@@ -20,7 +20,7 @@ npm run dev
 # Start mock API server (port 4011, requires ../openapi/openapi.yaml)
 npm run mock
 
-# Generate API client from OpenAPI spec
+# Generate API client from OpenAPI spec (needs Java; commit the result)
 npm run generate:api
 
 # Type-check without emitting
@@ -88,7 +88,7 @@ scripts/        # Build-time scripts (generate-api-client.mjs)
 ### API Client
 
 - The API client in `generated/api/` is auto-generated — never edit it manually.
-- Re-run `npm run generate:api` after any OpenAPI spec change.
+- Re-run `npm run generate:api` after any OpenAPI spec change and commit the result.
 - Call the API exclusively through composables (`useApiClient`) to keep pages clean.
 
 ### Stores (Pinia)

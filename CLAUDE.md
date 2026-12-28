@@ -32,11 +32,10 @@ Monorepo containing frontend, backend, batch jobs, infrastructure, and supportin
 
 `openapi/openapi.yaml` is the single source of truth for the API.
 
-- **front**: auto-generates API client via `npm run generate:api`
-- **e2e**: auto-generates API client via `npm run generate:api`
-- **api**: generates models & server interfaces via `go generate ./internal/openapi` (generated code is committed)
-- Never edit generated files under `front/generated/api/` or `api/internal/openapi/*.gen.go`
-- After changing the spec, regenerate in `front/`, `e2e/` and `api/`
+- **front**, **e2e**: generate the API client via `npm run generate:api` (OpenAPI Generator; needs Java)
+- **api**: generates models & server interfaces via `go generate ./internal/openapi`
+- Never edit generated files under `front/generated/api/`, `e2e/generated/api/` or `api/internal/openapi/*.gen.go`
+- The generated code is committed. After changing the spec, regenerate in `front/`, `e2e/` and `api/` and commit the results; CI fails if they are out of date
 
 ## CI/CD
 
@@ -44,7 +43,8 @@ GitHub Actions workflows in `.github/workflows/`. Push triggers fire only on `ma
 
 | File | Trigger |
 | --- | --- |
-| `ci-front.yaml` | Push to front/** |
+| `ci-front.yaml` | Push to front/** or openapi/** — fails if the committed generated code is out of date |
+| `ci-e2e.yaml` | Push to e2e/** or openapi/** — type check only; fails if the committed generated code is out of date |
 | `ci-api.yaml` | Push to api/** or openapi/** — fails if the committed generated code is out of date |
 | `ci-batch.yaml` | Push to batch/** |
 | `ci-infra.yaml` | Push to infra/** |

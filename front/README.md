@@ -23,6 +23,8 @@ aws sts get-caller-identity # 確認
 npm run generate:api
 ```
 
+生成したコードは Git で管理しているため、OpenAPI 定義を変更したときだけ実行し、結果をコミットする（Java が必要）。
+
 ## 開発用にサーバーを起動
 
 ```sh

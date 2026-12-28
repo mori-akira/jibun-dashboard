@@ -8,10 +8,10 @@ Playwright end-to-end tests (TypeScript). Tests run against a live frontend URL.
 # Install dependencies
 npm install
 
-# Install Playwright browsers
-npx playwright install --with-deps
+# Install the browser (only Chromium is used)
+npx playwright install --with-deps chromium
 
-# Generate API client from OpenAPI spec
+# Generate API client from OpenAPI spec (needs Java; commit the result)
 npm run generate:api
 
 # Run all tests (no-auth → auth → teardown)

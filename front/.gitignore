@@ -23,8 +23,5 @@ logs
 .env.*
 !.env.example
 
-# Generated module
-generated
-
 # Claude Code
 .claude

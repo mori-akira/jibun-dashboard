@@ -5,6 +5,7 @@ on:
       - main
     paths:
       - "front/**"
+      - "openapi/**"
       - ".github/workflows/ci-front.yaml"
 
 jobs:
@@ -36,9 +37,15 @@ jobs:
         working-directory: front
         run: npm ci --prefer-offline --no-audit --no-fund
 
-      - name: Generate API Client Module
+      - name: Check Generated Code Is Up To Date
         working-directory: front
-        run: npm run generate:api
+        run: |
+          npm run generate:api
+          if [ -n "$(git status --porcelain -- .)" ]; then
+            git status --porcelain -- .
+            echo "::error::Generated code is out of date. Run 'npm run generate:api' in front/ and commit the result."
+            exit 1
+          fi
 
       - name: Run Type Check
         working-directory: front
