@@ -6,6 +6,7 @@ import (
 
 	"github.com/mori-akira/jibun-dashboard/api/internal/apperror"
 	"github.com/mori-akira/jibun-dashboard/api/internal/openapi"
+	"github.com/mori-akira/jibun-dashboard/api/internal/portfolio"
 	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
 )
 
@@ -14,7 +15,7 @@ import (
 // dropped or added by mistake.
 //
 // The snapshots keep their updatedAt, which the front shows as the time of the import.
-func (p *portfolio) correctHoldings(securityID, today string, details []openapi.FinancialAssetHoldingDetail) ([]repository.FinancialAssetSnapshotItem, error) {
+func correctHoldings(p *portfolio.Portfolio, securityID, today string, details []openapi.FinancialAssetHoldingDetail) ([]repository.FinancialAssetSnapshotItem, error) {
 	byAccount := map[string][]openapi.FinancialAssetHoldingDetail{}
 	for _, d := range details {
 		account := string(d.Account)
@@ -26,8 +27,8 @@ func (p *portfolio) correctHoldings(securityID, today string, details []openapi.
 
 	ofSecurity := func(h repository.FinancialAssetHolding) bool { return h.SecurityID == securityID }
 	var out []repository.FinancialAssetSnapshotItem
-	for account, list := range p.snapshots {
-		snapshot, ok := latest(list, today, func(s repository.FinancialAssetSnapshotItem) string { return s.BaseDate })
+	for _, account := range p.Accounts() {
+		snapshot, ok := p.SnapshotAt(account, today)
 		if !ok {
 			continue
 		}
@@ -68,8 +69,8 @@ func (p *portfolio) correctHoldings(securityID, today string, details []openapi.
 
 // correctPrice returns today's price to write, or nil when it is the price already in use:
 // rewriting that one would hide a newer price of the official API.
-func (p *portfolio) correctPrice(userID, securityID, today, now string, price float64) *repository.FinancialAssetPriceItem {
-	current, ok := latest(p.prices[securityID], today, func(i repository.FinancialAssetPriceItem) string { return i.PriceDate })
+func correctPrice(p *portfolio.Portfolio, userID, securityID, today, now string, price float64) *repository.FinancialAssetPriceItem {
+	current, ok := p.PriceAt(securityID, today)
 	if ok && current.Price == price {
 		return nil
 	}

@@ -20,17 +20,13 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/convert"
 	"github.com/mori-akira/jibun-dashboard/api/internal/openapi"
 	gen "github.com/mori-akira/jibun-dashboard/api/internal/openapi/financialasset"
+	"github.com/mori-akira/jibun-dashboard/api/internal/portfolio"
 	"github.com/mori-akira/jibun-dashboard/api/internal/queue"
 	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
 )
 
-// jst decides what today is. It is fixed, so it does not need the time zone database in the Lambda.
-var jst = time.FixedZone("JST", 9*60*60)
-
 type Store interface {
-	FindSnapshots(ctx context.Context, userID string) ([]repository.FinancialAssetSnapshotItem, error)
-	FindSecurities(ctx context.Context, userID string) ([]repository.FinancialAssetSecurityItem, error)
-	FindPrices(ctx context.Context, userID string) ([]repository.FinancialAssetPriceItem, error)
+	portfolio.Reader
 	GetSecurity(ctx context.Context, userID, securityID string) (*repository.FinancialAssetSecurityItem, error)
 	SetSecurityAssetType(ctx context.Context, userID, securityID, assetType, updatedAt string) error
 	SaveImport(ctx context.Context, in repository.FinancialAssetImport) error
@@ -106,17 +102,9 @@ func (h *Handler) GetFinancialAssetHoldings(ctx context.Context, req gen.GetFina
 	if req.Params.BaseDate != nil {
 		date = req.Params.BaseDate.Format(convert.DateLayout)
 	}
-	positions, err := p.at(date)
+	list, err := p.Holdings(date)
 	if err != nil {
 		return nil, err
-	}
-	list := make([]openapi.FinancialAssetHolding, 0, len(positions))
-	for _, pos := range positions {
-		holding, err := toHolding(pos)
-		if err != nil {
-			return nil, err
-		}
-		list = append(list, holding)
 	}
 	return gen.GetFinancialAssetHoldings200JSONResponse(list), nil
 }
@@ -136,11 +124,11 @@ func (h *Handler) PutFinancialAssetHoldingsById(ctx context.Context, req gen.Put
 		return nil, err
 	}
 	securityID, today := req.SecurityId.String(), h.today()
-	snapshots, err := p.correctHoldings(securityID, today, req.Body.Details)
+	snapshots, err := correctHoldings(p, securityID, today, req.Body.Details)
 	if err != nil {
 		return nil, err
 	}
-	price := p.correctPrice(userID, securityID, today, convert.FormatDateTime(h.Now()), req.Body.Price)
+	price := correctPrice(p, userID, securityID, today, convert.FormatDateTime(h.Now()), req.Body.Price)
 	if err := h.Store.SaveHoldings(ctx, snapshots, price); err != nil {
 		return nil, err
 	}
@@ -162,28 +150,9 @@ func (h *Handler) GetFinancialAssetTransitions(ctx context.Context, req gen.GetF
 	if v := req.Params.SecurityId; v != nil {
 		securityID = v.String()
 	}
-	months, err := p.transitions(from, to, securityID, h.today())
+	list, err := p.Transitions(from, to, securityID, h.today())
 	if err != nil {
 		return nil, err
-	}
-	list := make([]openapi.FinancialAssetTransition, 0, len(months))
-	for _, m := range months {
-		breakdowns := make([]openapi.FinancialAssetTransitionBreakdown, 0, len(m.keys))
-		for _, k := range m.keys {
-			breakdowns = append(breakdowns, openapi.FinancialAssetTransitionBreakdown{
-				AssetType:       openapi.FinancialAssetType(k.assetType),
-				Account:         openapi.FinancialAssetAccount(k.account),
-				DepositType:     openapi.FinancialAssetDepositType(k.depositType),
-				CostAmount:      m.breakdowns[k].cost,
-				ValuationAmount: m.breakdowns[k].valuation,
-			})
-		}
-		list = append(list, openapi.FinancialAssetTransition{
-			TargetMonth:     m.month,
-			CostAmount:      m.total.cost,
-			ValuationAmount: m.total.valuation,
-			Breakdowns:      breakdowns,
-		})
 	}
 	return gen.GetFinancialAssetTransitions200JSONResponse(list), nil
 }
@@ -226,7 +195,7 @@ func (h *Handler) PutFinancialAssetSnapshots(ctx context.Context, req gen.PutFin
 	if baseDate > h.today() {
 		return nil, apperror.BadRequest("Base date must not be in the future.")
 	}
-	snapshots, securities, prices, err := h.load(ctx, userID)
+	snapshots, securities, prices, err := portfolio.Read(ctx, h.Store, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -293,71 +262,14 @@ func (h *Handler) PutFinancialAssetSecuritiesById(ctx context.Context, req gen.P
 	return gen.PutFinancialAssetSecuritiesById200JSONResponse(openapi.FinancialAssetSecurityId{SecurityId: &req.SecurityId}), nil
 }
 
-func (h *Handler) today() string { return h.Now().In(jst).Format(convert.DateLayout) }
+func (h *Handler) today() string { return portfolio.Today(h.Now()) }
 
-func (h *Handler) loadPortfolio(ctx context.Context) (*portfolio, error) {
+func (h *Handler) loadPortfolio(ctx context.Context) (*portfolio.Portfolio, error) {
 	userID, err := auth.UserID(ctx)
 	if err != nil {
 		return nil, err
 	}
-	snapshots, securities, prices, err := h.load(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	return newPortfolio(snapshots, securities, prices), nil
-}
-
-// load reads the snapshots first: an import running at the same time writes them last,
-// so the securities and the prices of every snapshot read are there.
-func (h *Handler) load(ctx context.Context, userID string) (
-	snapshots []repository.FinancialAssetSnapshotItem,
-	securities []repository.FinancialAssetSecurityItem,
-	prices []repository.FinancialAssetPriceItem,
-	err error,
-) {
-	if snapshots, err = h.Store.FindSnapshots(ctx, userID); err != nil {
-		return nil, nil, nil, err
-	}
-	if securities, err = h.Store.FindSecurities(ctx, userID); err != nil {
-		return nil, nil, nil, err
-	}
-	if prices, err = h.Store.FindPrices(ctx, userID); err != nil {
-		return nil, nil, nil, err
-	}
-	return snapshots, securities, prices, nil
-}
-
-func toHolding(pos position) (openapi.FinancialAssetHolding, error) {
-	id, err := uuid.Parse(pos.security.SecurityID)
-	if err != nil {
-		return openapi.FinancialAssetHolding{}, fmt.Errorf("securityId: %w", err)
-	}
-	baseDate, err := convert.ParseDate(pos.snapshot.BaseDate)
-	if err != nil {
-		return openapi.FinancialAssetHolding{}, fmt.Errorf("baseDate of snapshot %s: %w", pos.snapshot.SnapshotKey, err)
-	}
-	priceDate, err := convert.ParseDate(pos.price.PriceDate)
-	if err != nil {
-		return openapi.FinancialAssetHolding{}, fmt.Errorf("priceDate of price %s: %w", pos.price.PriceKey, err)
-	}
-	return openapi.FinancialAssetHolding{
-		SecurityId:      id,
-		Code:            pos.security.Code,
-		Name:            pos.security.Name,
-		AssetType:       openapi.FinancialAssetType(pos.security.AssetType),
-		Account:         openapi.FinancialAssetAccount(pos.snapshot.Account),
-		BaseDate:        baseDate,
-		DepositType:     openapi.FinancialAssetDepositType(pos.holding.DepositType),
-		Quantity:        pos.holding.Quantity,
-		UnitCost:        pos.holding.UnitCost,
-		PriceUnit:       pos.security.PriceUnit,
-		Price:           pos.price.Price,
-		PriceDate:       priceDate,
-		PriceSource:     openapi.FinancialAssetPriceSource(pos.price.Source),
-		CostAmount:      pos.cost,
-		ValuationAmount: pos.valuation,
-		ProfitLoss:      pos.valuation - pos.cost,
-	}, nil
+	return portfolio.Load(ctx, h.Store, userID)
 }
 
 func toSnapshot(item repository.FinancialAssetSnapshotItem) (openapi.FinancialAssetSnapshot, error) {

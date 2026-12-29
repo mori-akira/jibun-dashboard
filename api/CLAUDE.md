@@ -27,6 +27,7 @@ api/
     ├ repository/         — DynamoDB access, one file per table. Shared by features
     ├ storage/            — S3 access: presigned URLs and user assets. Shared by features
     ├ convert/            — Conversions from repository items to API models. Shared by features
+    ├ portfolio/            — Values the financial assets from their histories. Shared by features
     ├ queue/              — SQS messages (requests to the salary OCR and price update batches)
     ├ testutil/           — Helpers for handler tests: a server with request validation, requests, JSON comparison
     ├ auth/               — Reads JWT claims (sub, email) from the request
