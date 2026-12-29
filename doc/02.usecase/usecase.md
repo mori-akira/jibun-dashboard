@@ -6,12 +6,14 @@ graph TB
     subgraph "ダッシュボード"
         user((ユーザ))
         salary[給与を参照する]
+        financialAsset[金融資産を参照する]
         qualification[資格を参照する]
         educationPlan[教育計画を参照する]
         vocabulary[ボキャブラリーを参照する]
     end
 
     user --- salary
+    user --- financialAsset
     user --- qualification
     user --- educationPlan
     user --- vocabulary
@@ -52,6 +54,47 @@ graph TB
     edit -.- formEdit
     edit -.- jsonEdit
     edit -.- uploadOcrEdit
+```
+
+## 金融資産
+
+```mermaid
+graph TB
+
+    subgraph "金融資産"
+        user((ユーザ))
+        summary[金融資産サマリーを参照する]
+        holdings[保有銘柄を参照する]
+        updatePrices[価格を更新する]
+        edit[保有銘柄を更新する]
+        import[保有銘柄を取り込む]
+
+        valuationSummary(評価額サマリー)
+        transitionSummary(推移サマリー)
+        compositionSummary(構成サマリー)
+
+        search(条件検索)
+        detail(銘柄詳細)
+
+        csvImport(CSVアップロード)
+        importHistory(取込履歴の管理)
+    end
+
+    user --- summary
+    user --- holdings
+    user --- updatePrices
+    user --- edit
+    user --- import
+
+    summary -.- valuationSummary
+    summary -.- transitionSummary
+    summary -.- compositionSummary
+
+    holdings -.- search
+    holdings -.- detail
+
+    import -.- csvImport
+    import -.- importHistory
 ```
 
 ## 資格
