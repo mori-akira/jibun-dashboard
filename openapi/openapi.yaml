@@ -119,6 +119,10 @@ paths:
     $ref: "paths/share/token/setting.yaml"
   /share/{token}/salaries:
     $ref: "paths/share/token/salaries.yaml"
+  /share/{token}/financial-asset-holdings:
+    $ref: "paths/share/token/financial-asset-holdings.yaml"
+  /share/{token}/financial-asset-transitions:
+    $ref: "paths/share/token/financial-asset-transitions.yaml"
   /share/{token}/qualifications:
     $ref: "paths/share/token/qualifications.yaml"
   /share/{token}/vocabularies:

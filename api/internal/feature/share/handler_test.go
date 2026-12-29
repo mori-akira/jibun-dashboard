@@ -21,9 +21,13 @@ const (
 
 // fakeRepo implements every reader interface with in-memory data.
 type fakeRepo struct {
-	links          map[string]repository.SharedLinkItem
-	setting        *repository.SettingItem
-	salaries       []repository.SalaryItem
+	links    map[string]repository.SharedLinkItem
+	setting  *repository.SettingItem
+	salaries []repository.SalaryItem
+	// Financial assets by user, to check that only the owner's are returned.
+	snapshots      map[string][]repository.FinancialAssetSnapshotItem
+	securities     map[string][]repository.FinancialAssetSecurityItem
+	prices         map[string][]repository.FinancialAssetPriceItem
 	qualifications []repository.QualificationItem
 	vocabularies   []repository.VocabularyItem
 	tags           []repository.VocabularyTagItem
@@ -48,6 +52,18 @@ type salaries struct{ *fakeRepo }
 
 func (f salaries) FindByUser(context.Context, string) ([]repository.SalaryItem, error) {
 	return f.fakeRepo.salaries, nil
+}
+
+func (f *fakeRepo) FindSnapshots(_ context.Context, u string) ([]repository.FinancialAssetSnapshotItem, error) {
+	return f.snapshots[u], nil
+}
+
+func (f *fakeRepo) FindSecurities(_ context.Context, u string) ([]repository.FinancialAssetSecurityItem, error) {
+	return f.securities[u], nil
+}
+
+func (f *fakeRepo) FindPrices(_ context.Context, u string) ([]repository.FinancialAssetPriceItem, error) {
+	return f.prices[u], nil
 }
 
 type qualifications struct{ *fakeRepo }
@@ -84,13 +100,14 @@ func (f tags) FindByIDs(_ context.Context, _ string, ids []string) ([]repository
 func newServer(t *testing.T, f *fakeRepo) http.Handler {
 	t.Helper()
 	h := NewHandler(Deps{
-		SharedLinks:    f,
-		Settings:       f,
-		Salaries:       salaries{f},
-		Qualifications: qualifications{f},
-		Vocabularies:   vocabularies{f},
-		VocabularyTags: tags{f},
-		Now:            func() time.Time { return time.Date(2026, 12, 20, 1, 0, 0, 0, time.UTC) },
+		SharedLinks:     f,
+		Settings:        f,
+		Salaries:        salaries{f},
+		FinancialAssets: f,
+		Qualifications:  qualifications{f},
+		Vocabularies:    vocabularies{f},
+		VocabularyTags:  tags{f},
+		Now:             func() time.Time { return time.Date(2026, 12, 20, 1, 0, 0, 0, time.UTC) },
 	})
 	return testutil.Server(t, func(mux *http.ServeMux) {
 		Register(mux, "/api/v1", h)
@@ -222,6 +239,77 @@ func TestGetShareSalaries(t *testing.T) {
 			"payslipData": [{"key": "支給", "data": [{"key": "基本給", "data": 280000}]}]
 		}]`)
 	})
+}
+
+func TestGetShareFinancialAssets(t *testing.T) {
+	const stockID = "77777777-7777-7777-7777-777777777777"
+	// Two imports of the owner: 10 shares in November and 20 in December. The other user holds something else.
+	snapshot := func(user, date string, quantity float64) repository.FinancialAssetSnapshotItem {
+		return repository.FinancialAssetSnapshotItem{
+			UserID: user, SnapshotKey: repository.FinancialAssetSnapshotKey("sbi", date), Account: "sbi", BaseDate: date,
+			Holdings: []repository.FinancialAssetHolding{{SecurityID: stockID, DepositType: "specific", Quantity: quantity, UnitCost: 100, PriceDate: date}},
+		}
+	}
+	price := func(date string, v float64) repository.FinancialAssetPriceItem {
+		return repository.FinancialAssetPriceItem{SecurityID: stockID, PriceKey: repository.FinancialAssetPriceKey(stockID, date), PriceDate: date, Price: v, Source: "csv"}
+	}
+	securities := []repository.FinancialAssetSecurityItem{{SecurityID: stockID, Code: ptr("0001"), Name: "テスト食品", AssetType: "stock", PriceUnit: 1}}
+	newRepo := func(expiresAt string, dataTypes ...string) *fakeRepo {
+		return &fakeRepo{
+			links: linkWith(expiresAt, dataTypes...),
+			snapshots: map[string][]repository.FinancialAssetSnapshotItem{
+				userID:  {snapshot(userID, "2026-11-10", 10), snapshot(userID, "2026-12-10", 20)},
+				"other": {snapshot("other", "2026-10-10", 999)},
+			},
+			securities: map[string][]repository.FinancialAssetSecurityItem{userID: securities, "other": securities},
+			prices: map[string][]repository.FinancialAssetPriceItem{
+				userID:  {price("2026-11-10", 110), price("2026-12-10", 120)},
+				"other": {price("2026-10-10", 1)},
+			},
+		}
+	}
+	holding := func(date, quantity, price, cost, valuation, profitLoss string) string {
+		return `[{
+			"securityId": "` + stockID + `", "code": "0001", "name": "テスト食品", "assetType": "stock", "account": "sbi",
+			"baseDate": "` + date + `", "depositType": "specific", "quantity": ` + quantity + `, "unitCost": 100, "priceUnit": 1,
+			"price": ` + price + `, "priceDate": "` + date + `", "priceSource": "csv",
+			"costAmount": ` + cost + `, "valuationAmount": ` + valuation + `, "profitLoss": ` + profitLoss + `
+		}]`
+	}
+	month := func(m, cost, valuation string) string {
+		amounts := `"costAmount": ` + cost + `, "valuationAmount": ` + valuation
+		return `{"targetMonth": "` + m + `", ` + amounts + `, "breakdowns": [{"assetType": "stock", "account": "sbi", "depositType": "specific", ` + amounts + `}]}`
+	}
+	const (
+		holdings    = "/financial-asset-holdings"
+		transitions = "/financial-asset-transitions"
+		forbidden   = `{"errors":[{"errorCode":"INVALID_ARGUMENT","errorLevel":"WARN","errorMessage":"Data type 'financialAsset' is not included in this share link."}]}`
+		gone        = `{"errors":[{"errorCode":"INVALID_ARGUMENT","errorLevel":"WARN","errorMessage":"Token has expired."}]}`
+	)
+	shared := newRepo("2026-12-31", "financialAsset")
+	tests := []struct {
+		name       string
+		repo       *fakeRepo
+		path       string
+		wantStatus int
+		wantBody   string
+	}{
+		{"holdings are the current ones", shared, holdings, http.StatusOK, holding("2026-12-10", "20", "120", "2000", "2400", "400")},
+		{"holdings on a past date", shared, holdings + "?baseDate=2026-11-30", http.StatusOK, holding("2026-11-10", "10", "110", "1000", "1100", "100")},
+		{"holdings before the first import", shared, holdings + "?baseDate=2026-10-31", http.StatusOK, `[]`},
+		{"transitions", shared, transitions, http.StatusOK, `[` + month("2026-11", "1000", "1100") + `,` + month("2026-12", "2000", "2400") + `]`},
+		{"no data", &fakeRepo{links: linkWith("2026-12-31", "financialAsset")}, transitions, http.StatusOK, `[]`},
+		{"holdings outside the link", newRepo("2026-12-31", "salary"), holdings, http.StatusForbidden, forbidden},
+		{"transitions outside the link", newRepo("2026-12-31", "salary"), transitions, http.StatusForbidden, forbidden},
+		{"holdings of an expired link", newRepo("2026-12-19", "financialAsset"), holdings, http.StatusGone, gone},
+		{"transitions of an expired link", newRepo("2026-12-19", "financialAsset"), transitions, http.StatusGone, gone},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := testutil.Do(newServer(t, tt.repo), http.MethodGet, "/api/v1/share/"+token+tt.path, "", "")
+			testutil.AssertJSON(t, rec, tt.wantStatus, tt.wantBody)
+		})
+	}
 }
 
 func TestGetShareQualifications(t *testing.T) {

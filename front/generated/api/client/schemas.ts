@@ -498,7 +498,9 @@ const SharedLinkToken = z
 const SharedLinkBase = z
   .object({
     dataTypes: z
-      .array(z.enum(["salary", "qualification", "vocabulary"]))
+      .array(
+        z.enum(["salary", "financialAsset", "qualification", "vocabulary"]),
+      )
       .min(1),
     expiresAt: z.string(),
   })

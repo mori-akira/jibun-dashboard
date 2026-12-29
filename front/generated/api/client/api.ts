@@ -1193,6 +1193,7 @@ export interface SharedLink {
 
 export const SharedLinkDataTypesEnum = {
   Salary: "salary",
+  FinancialAsset: "financialAsset",
   Qualification: "qualification",
   Vocabulary: "vocabulary",
 } as const;
@@ -1216,6 +1217,7 @@ export interface SharedLinkBase {
 
 export const SharedLinkBaseDataTypesEnum = {
   Salary: "salary",
+  FinancialAsset: "financialAsset",
   Qualification: "qualification",
   Vocabulary: "vocabulary",
 } as const;
@@ -7725,6 +7727,111 @@ export const ShareApiAxiosParamCreator = function (
 ) {
   return {
     /**
+     * トークンを指定して共有された保有銘柄と評価額を取得する
+     * @summary 共有保有銘柄取得
+     * @param {string} token トークン
+     * @param {string} [baseDate] 基準日（この日以前で最新の保有数量と価格を使う。省略時は現時点）
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getShareFinancialAssetHoldings: async (
+      token: string,
+      baseDate?: string,
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'token' is not null or undefined
+      assertParamExists("getShareFinancialAssetHoldings", "token", token);
+      const localVarPath = `/share/{token}/financial-asset-holdings`.replace(
+        "{token}",
+        encodeURIComponent(String(token)),
+      );
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "GET",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      if (baseDate !== undefined) {
+        localVarQueryParameter["baseDate"] =
+          (baseDate as any) instanceof Date
+            ? (baseDate as any).toISOString().substring(0, 10)
+            : baseDate;
+      }
+
+      localVarHeaderParameter["Accept"] = "application/json";
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     * トークンを指定して共有された月ごとの取得額と評価額を、対象年月の昇順で取得する。最初の取込より前の月は含まない
+     * @summary 共有資産推移取得
+     * @param {string} token トークン
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getShareFinancialAssetTransitions: async (
+      token: string,
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'token' is not null or undefined
+      assertParamExists("getShareFinancialAssetTransitions", "token", token);
+      const localVarPath = `/share/{token}/financial-asset-transitions`.replace(
+        "{token}",
+        encodeURIComponent(String(token)),
+      );
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "GET",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      localVarHeaderParameter["Accept"] = "application/json";
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
      * トークンを指定して、共有リンクの共有対象種別と有効期限を取得する
      * @summary 共有リンク情報取得
      * @param {string} token トークン
@@ -8022,6 +8129,77 @@ export const ShareApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator = ShareApiAxiosParamCreator(configuration);
   return {
     /**
+     * トークンを指定して共有された保有銘柄と評価額を取得する
+     * @summary 共有保有銘柄取得
+     * @param {string} token トークン
+     * @param {string} [baseDate] 基準日（この日以前で最新の保有数量と価格を使う。省略時は現時点）
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async getShareFinancialAssetHoldings(
+      token: string,
+      baseDate?: string,
+      options?: RawAxiosRequestConfig,
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<Array<FinancialAssetHolding>>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.getShareFinancialAssetHoldings(
+          token,
+          baseDate,
+          options,
+        );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap["ShareApi.getShareFinancialAssetHoldings"]?.[
+          localVarOperationServerIndex
+        ]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
+     * トークンを指定して共有された月ごとの取得額と評価額を、対象年月の昇順で取得する。最初の取込より前の月は含まない
+     * @summary 共有資産推移取得
+     * @param {string} token トークン
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async getShareFinancialAssetTransitions(
+      token: string,
+      options?: RawAxiosRequestConfig,
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<Array<FinancialAssetTransition>>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.getShareFinancialAssetTransitions(
+          token,
+          options,
+        );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap["ShareApi.getShareFinancialAssetTransitions"]?.[
+          localVarOperationServerIndex
+        ]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
      * トークンを指定して、共有リンクの共有対象種別と有効期限を取得する
      * @summary 共有リンク情報取得
      * @param {string} token トークン
@@ -8216,6 +8394,38 @@ export const ShareApiFactory = function (
   const localVarFp = ShareApiFp(configuration);
   return {
     /**
+     * トークンを指定して共有された保有銘柄と評価額を取得する
+     * @summary 共有保有銘柄取得
+     * @param {string} token トークン
+     * @param {string} [baseDate] 基準日（この日以前で最新の保有数量と価格を使う。省略時は現時点）
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getShareFinancialAssetHoldings(
+      token: string,
+      baseDate?: string,
+      options?: RawAxiosRequestConfig,
+    ): AxiosPromise<Array<FinancialAssetHolding>> {
+      return localVarFp
+        .getShareFinancialAssetHoldings(token, baseDate, options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
+     * トークンを指定して共有された月ごとの取得額と評価額を、対象年月の昇順で取得する。最初の取込より前の月は含まない
+     * @summary 共有資産推移取得
+     * @param {string} token トークン
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getShareFinancialAssetTransitions(
+      token: string,
+      options?: RawAxiosRequestConfig,
+    ): AxiosPromise<Array<FinancialAssetTransition>> {
+      return localVarFp
+        .getShareFinancialAssetTransitions(token, options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
      * トークンを指定して、共有リンクの共有対象種別と有効期限を取得する
      * @summary 共有リンク情報取得
      * @param {string} token トークン
@@ -8313,6 +8523,32 @@ export const ShareApiFactory = function (
  */
 export interface ShareApiInterface {
   /**
+   * トークンを指定して共有された保有銘柄と評価額を取得する
+   * @summary 共有保有銘柄取得
+   * @param {string} token トークン
+   * @param {string} [baseDate] 基準日（この日以前で最新の保有数量と価格を使う。省略時は現時点）
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  getShareFinancialAssetHoldings(
+    token: string,
+    baseDate?: string,
+    options?: RawAxiosRequestConfig,
+  ): AxiosPromise<Array<FinancialAssetHolding>>;
+
+  /**
+   * トークンを指定して共有された月ごとの取得額と評価額を、対象年月の昇順で取得する。最初の取込より前の月は含まない
+   * @summary 共有資産推移取得
+   * @param {string} token トークン
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  getShareFinancialAssetTransitions(
+    token: string,
+    options?: RawAxiosRequestConfig,
+  ): AxiosPromise<Array<FinancialAssetTransition>>;
+
+  /**
    * トークンを指定して、共有リンクの共有対象種別と有効期限を取得する
    * @summary 共有リンク情報取得
    * @param {string} token トークン
@@ -8389,6 +8625,40 @@ export interface ShareApiInterface {
  * ShareApi - object-oriented interface
  */
 export class ShareApi extends BaseAPI implements ShareApiInterface {
+  /**
+   * トークンを指定して共有された保有銘柄と評価額を取得する
+   * @summary 共有保有銘柄取得
+   * @param {string} token トークン
+   * @param {string} [baseDate] 基準日（この日以前で最新の保有数量と価格を使う。省略時は現時点）
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public getShareFinancialAssetHoldings(
+    token: string,
+    baseDate?: string,
+    options?: RawAxiosRequestConfig,
+  ) {
+    return ShareApiFp(this.configuration)
+      .getShareFinancialAssetHoldings(token, baseDate, options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   * トークンを指定して共有された月ごとの取得額と評価額を、対象年月の昇順で取得する。最初の取込より前の月は含まない
+   * @summary 共有資産推移取得
+   * @param {string} token トークン
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public getShareFinancialAssetTransitions(
+    token: string,
+    options?: RawAxiosRequestConfig,
+  ) {
+    return ShareApiFp(this.configuration)
+      .getShareFinancialAssetTransitions(token, options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
   /**
    * トークンを指定して、共有リンクの共有対象種別と有効期限を取得する
    * @summary 共有リンク情報取得

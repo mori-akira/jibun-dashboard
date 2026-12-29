@@ -1,0 +1,36 @@
+get:
+  operationId: getShareFinancialAssetTransitions
+  summary: 共有資産推移取得
+  description: トークンを指定して共有された月ごとの取得額と評価額を、対象年月の昇順で取得する。最初の取込より前の月は含まない
+  tags:
+    - Share
+  security: []
+
+  parameters:
+    - in: path
+      name: token
+      description: トークン
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    "200":
+      description: 正常時
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "../../../openapi.yaml#/components/schemas/FinancialAssetTransition"
+          example:
+            $ref: "../../../examples/financial-assets/transitions/get.json"
+    "400":
+      $ref: "../../../openapi.yaml#/components/responses/BadRequest"
+    "403":
+      $ref: "../../../openapi.yaml#/components/responses/Forbidden"
+    "404":
+      $ref: "../../../openapi.yaml#/components/responses/NotFound"
+    "410":
+      $ref: "../../../openapi.yaml#/components/responses/Gone"

@@ -17,6 +17,7 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/defaults"
 	"github.com/mori-akira/jibun-dashboard/api/internal/openapi"
 	gen "github.com/mori-akira/jibun-dashboard/api/internal/openapi/share"
+	"github.com/mori-akira/jibun-dashboard/api/internal/portfolio"
 	"github.com/mori-akira/jibun-dashboard/api/internal/repository"
 )
 
@@ -34,6 +35,9 @@ type SalaryReader interface {
 	FindByUser(ctx context.Context, userID string) ([]repository.SalaryItem, error)
 }
 
+// FinancialAssetReader reads the histories that the values are calculated from.
+type FinancialAssetReader = portfolio.Reader
+
 type QualificationReader interface {
 	FindByUser(ctx context.Context, userID string) ([]repository.QualificationItem, error)
 }
@@ -49,12 +53,13 @@ type VocabularyTagReader interface {
 
 // Deps holds what the handler needs.
 type Deps struct {
-	SharedLinks    SharedLinkReader
-	Settings       SettingReader
-	Salaries       SalaryReader
-	Qualifications QualificationReader
-	Vocabularies   VocabularyReader
-	VocabularyTags VocabularyTagReader
+	SharedLinks     SharedLinkReader
+	Settings        SettingReader
+	Salaries        SalaryReader
+	FinancialAssets FinancialAssetReader
+	Qualifications  QualificationReader
+	Vocabularies    VocabularyReader
+	VocabularyTags  VocabularyTagReader
 	// Now returns the current time. Leave it nil to use time.Now.
 	Now func() time.Time
 }
@@ -127,6 +132,44 @@ func (h *Handler) GetShareSalaries(ctx context.Context, req gen.GetShareSalaries
 		res = append(res, s)
 	}
 	return gen.GetShareSalaries200JSONResponse(res), nil
+}
+
+// GetShareFinancialAssetHoldings returns the holdings on baseDate (today when omitted), valued with the latest prices then.
+func (h *Handler) GetShareFinancialAssetHoldings(ctx context.Context, req gen.GetShareFinancialAssetHoldingsRequestObject) (gen.GetShareFinancialAssetHoldingsResponseObject, error) {
+	p, err := h.loadPortfolio(ctx, req.Token.String())
+	if err != nil {
+		return nil, err
+	}
+	date := portfolio.Today(h.Now())
+	if req.Params.BaseDate != nil {
+		date = req.Params.BaseDate.Format(convert.DateLayout)
+	}
+	list, err := p.Holdings(date)
+	if err != nil {
+		return nil, err
+	}
+	return gen.GetShareFinancialAssetHoldings200JSONResponse(list), nil
+}
+
+func (h *Handler) GetShareFinancialAssetTransitions(ctx context.Context, req gen.GetShareFinancialAssetTransitionsRequestObject) (gen.GetShareFinancialAssetTransitionsResponseObject, error) {
+	p, err := h.loadPortfolio(ctx, req.Token.String())
+	if err != nil {
+		return nil, err
+	}
+	list, err := p.Transitions("", "", "", portfolio.Today(h.Now()))
+	if err != nil {
+		return nil, err
+	}
+	return gen.GetShareFinancialAssetTransitions200JSONResponse(list), nil
+}
+
+// loadPortfolio reads the financial assets of the user who shared the link.
+func (h *Handler) loadPortfolio(ctx context.Context, token string) (*portfolio.Portfolio, error) {
+	link, err := h.validateTokenFor(ctx, token, openapi.SharedLinkBaseDataTypesFinancialAsset)
+	if err != nil {
+		return nil, err
+	}
+	return portfolio.Load(ctx, h.FinancialAssets, link.UserID)
 }
 
 func (h *Handler) GetShareQualifications(ctx context.Context, req gen.GetShareQualificationsRequestObject) (gen.GetShareQualificationsResponseObject, error) {
@@ -221,12 +264,13 @@ func collectTagIDs(items []repository.VocabularyItem) []string {
 // NewFromDynamoDB builds the handler with the DynamoDB repositories.
 func NewFromDynamoDB(db repository.DynamoDB, cfg config.Config) *Handler {
 	return NewHandler(Deps{
-		SharedLinks:    repository.NewSharedLinkRepository(db, cfg),
-		Settings:       repository.NewSettingRepository(db, cfg),
-		Salaries:       repository.NewSalaryRepository(db, cfg),
-		Qualifications: repository.NewQualificationRepository(db, cfg),
-		Vocabularies:   repository.NewVocabularyRepository(db, cfg),
-		VocabularyTags: repository.NewVocabularyTagRepository(db, cfg),
+		SharedLinks:     repository.NewSharedLinkRepository(db, cfg),
+		Settings:        repository.NewSettingRepository(db, cfg),
+		Salaries:        repository.NewSalaryRepository(db, cfg),
+		FinancialAssets: repository.NewFinancialAssetRepository(db, cfg),
+		Qualifications:  repository.NewQualificationRepository(db, cfg),
+		Vocabularies:    repository.NewVocabularyRepository(db, cfg),
+		VocabularyTags:  repository.NewVocabularyTagRepository(db, cfg),
 	})
 }
 

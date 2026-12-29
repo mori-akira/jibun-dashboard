@@ -8,6 +8,7 @@ package share
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 
@@ -21,6 +22,12 @@ type ServerInterface interface {
 	// GetShareInfo 共有リンク情報取得
 	// (GET /share/{token})
 	GetShareInfo(w http.ResponseWriter, r *http.Request, token openapi_types.UUID)
+	// GetShareFinancialAssetHoldings 共有保有銘柄取得
+	// (GET /share/{token}/financial-asset-holdings)
+	GetShareFinancialAssetHoldings(w http.ResponseWriter, r *http.Request, token openapi_types.UUID, params GetShareFinancialAssetHoldingsParams)
+	// GetShareFinancialAssetTransitions 共有資産推移取得
+	// (GET /share/{token}/financial-asset-transitions)
+	GetShareFinancialAssetTransitions(w http.ResponseWriter, r *http.Request, token openapi_types.UUID)
 	// GetShareQualifications 共有資格情報取得
 	// (GET /share/{token}/qualifications)
 	GetShareQualifications(w http.ResponseWriter, r *http.Request, token openapi_types.UUID)
@@ -64,6 +71,74 @@ func (siw *ServerInterfaceWrapper) GetShareInfo(w http.ResponseWriter, r *http.R
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetShareInfo(w, r, token)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetShareFinancialAssetHoldings operation middleware
+func (siw *ServerInterfaceWrapper) GetShareFinancialAssetHoldings(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "token" -------------
+	var token openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "token", r.PathValue("token"), &token, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "token", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetShareFinancialAssetHoldingsParams
+
+	// ------------- Optional query parameter "baseDate" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "baseDate", r.URL.Query(), &params.BaseDate, runtime.BindQueryParameterOptions{Type: "string", Format: "date"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "baseDate"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "baseDate", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetShareFinancialAssetHoldings(w, r, token, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetShareFinancialAssetTransitions operation middleware
+func (siw *ServerInterfaceWrapper) GetShareFinancialAssetTransitions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "token" -------------
+	var token openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "token", r.PathValue("token"), &token, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "token", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetShareFinancialAssetTransitions(w, r, token)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -324,6 +399,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	}
 
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/share/{token}", wrapper.GetShareInfo)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/share/{token}/financial-asset-holdings", wrapper.GetShareFinancialAssetHoldings)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/share/{token}/financial-asset-transitions", wrapper.GetShareFinancialAssetTransitions)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/share/{token}/qualifications", wrapper.GetShareQualifications)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/share/{token}/salaries", wrapper.GetShareSalaries)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/share/{token}/setting", wrapper.GetShareSetting)
@@ -332,6 +409,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 
 	return m
 }
+
+type BadRequestJSONResponse ErrorInfo
 
 type ForbiddenJSONResponse ErrorInfo
 
@@ -378,6 +457,163 @@ func (response GetShareInfo404JSONResponse) VisitGetShareInfoResponse(w http.Res
 type GetShareInfo410JSONResponse struct{ GoneJSONResponse }
 
 func (response GetShareInfo410JSONResponse) VisitGetShareInfoResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.GoneJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(410)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFinancialAssetHoldingsRequestObject struct {
+	Token  openapi_types.UUID `json:"token"`
+	Params GetShareFinancialAssetHoldingsParams
+}
+
+type GetShareFinancialAssetHoldingsResponseObject interface {
+	VisitGetShareFinancialAssetHoldingsResponse(w http.ResponseWriter) error
+}
+
+type GetShareFinancialAssetHoldings200JSONResponse []FinancialAssetHolding
+
+func (response GetShareFinancialAssetHoldings200JSONResponse) VisitGetShareFinancialAssetHoldingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFinancialAssetHoldings400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response GetShareFinancialAssetHoldings400JSONResponse) VisitGetShareFinancialAssetHoldingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFinancialAssetHoldings403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response GetShareFinancialAssetHoldings403JSONResponse) VisitGetShareFinancialAssetHoldingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFinancialAssetHoldings404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response GetShareFinancialAssetHoldings404JSONResponse) VisitGetShareFinancialAssetHoldingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFinancialAssetHoldings410JSONResponse struct{ GoneJSONResponse }
+
+func (response GetShareFinancialAssetHoldings410JSONResponse) VisitGetShareFinancialAssetHoldingsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.GoneJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(410)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFinancialAssetTransitionsRequestObject struct {
+	Token openapi_types.UUID `json:"token"`
+}
+
+type GetShareFinancialAssetTransitionsResponseObject interface {
+	VisitGetShareFinancialAssetTransitionsResponse(w http.ResponseWriter) error
+}
+
+type GetShareFinancialAssetTransitions200JSONResponse []FinancialAssetTransition
+
+func (response GetShareFinancialAssetTransitions200JSONResponse) VisitGetShareFinancialAssetTransitionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFinancialAssetTransitions400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response GetShareFinancialAssetTransitions400JSONResponse) VisitGetShareFinancialAssetTransitionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFinancialAssetTransitions403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response GetShareFinancialAssetTransitions403JSONResponse) VisitGetShareFinancialAssetTransitionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFinancialAssetTransitions404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response GetShareFinancialAssetTransitions404JSONResponse) VisitGetShareFinancialAssetTransitionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetShareFinancialAssetTransitions410JSONResponse struct{ GoneJSONResponse }
+
+func (response GetShareFinancialAssetTransitions410JSONResponse) VisitGetShareFinancialAssetTransitionsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.GoneJSONResponse); err != nil {
@@ -700,6 +936,12 @@ type StrictServerInterface interface {
 	// GetShareInfo 共有リンク情報取得
 	// (GET /share/{token})
 	GetShareInfo(ctx context.Context, request GetShareInfoRequestObject) (GetShareInfoResponseObject, error)
+	// GetShareFinancialAssetHoldings 共有保有銘柄取得
+	// (GET /share/{token}/financial-asset-holdings)
+	GetShareFinancialAssetHoldings(ctx context.Context, request GetShareFinancialAssetHoldingsRequestObject) (GetShareFinancialAssetHoldingsResponseObject, error)
+	// GetShareFinancialAssetTransitions 共有資産推移取得
+	// (GET /share/{token}/financial-asset-transitions)
+	GetShareFinancialAssetTransitions(ctx context.Context, request GetShareFinancialAssetTransitionsRequestObject) (GetShareFinancialAssetTransitionsResponseObject, error)
 	// GetShareQualifications 共有資格情報取得
 	// (GET /share/{token}/qualifications)
 	GetShareQualifications(ctx context.Context, request GetShareQualificationsRequestObject) (GetShareQualificationsResponseObject, error)
@@ -778,6 +1020,59 @@ func (sh *strictHandler) GetShareInfo(w http.ResponseWriter, r *http.Request, to
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetShareInfoResponseObject); ok {
 		if err := validResponse.VisitGetShareInfoResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetShareFinancialAssetHoldings operation middleware
+func (sh *strictHandler) GetShareFinancialAssetHoldings(w http.ResponseWriter, r *http.Request, token openapi_types.UUID, params GetShareFinancialAssetHoldingsParams) {
+	var request GetShareFinancialAssetHoldingsRequestObject
+
+	request.Token = token
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetShareFinancialAssetHoldings(ctx, request.(GetShareFinancialAssetHoldingsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetShareFinancialAssetHoldings")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetShareFinancialAssetHoldingsResponseObject); ok {
+		if err := validResponse.VisitGetShareFinancialAssetHoldingsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetShareFinancialAssetTransitions operation middleware
+func (sh *strictHandler) GetShareFinancialAssetTransitions(w http.ResponseWriter, r *http.Request, token openapi_types.UUID) {
+	var request GetShareFinancialAssetTransitionsRequestObject
+
+	request.Token = token
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetShareFinancialAssetTransitions(ctx, request.(GetShareFinancialAssetTransitionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetShareFinancialAssetTransitions")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetShareFinancialAssetTransitionsResponseObject); ok {
+		if err := validResponse.VisitGetShareFinancialAssetTransitionsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
