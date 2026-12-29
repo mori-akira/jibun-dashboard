@@ -1,165 +1,173 @@
 ## ダッシュボード
 
 ```mermaid
-graph LR
+usecase-beta
+    direction LR
 
-    subgraph "ダッシュボード"
-        user((ユーザ))
-        salary[給与を参照する]
-        financialAsset[金融資産を参照する]
-        qualification[資格を参照する]
-        vocabulary[ボキャブラリーを参照する]
+    actor user("ユーザ")
+
+    systemBoundary "ダッシュボード"
+        salary("給与を参照する")
+        financialAsset("金融資産を参照する")
+        qualification("資格を参照する")
+        vocabulary("ボキャブラリーを参照する")
     end
 
-    user --- salary
-    user --- financialAsset
-    user --- qualification
-    user --- vocabulary
+    user --> salary
+    user --> financialAsset
+    user --> qualification
+    user --> vocabulary
 ```
 
 ## 給与
 
 ```mermaid
-graph LR
+usecase-beta
+    direction LR
 
-    subgraph "給与"
-        user((ユーザ))
-        summary[給与サマリーを参照する]
-        payslip[給与明細を参照する]
-        edit[給与情報を更新する]
+    actor user("ユーザ")
 
-        yearIncomeSummary(年収サマリー)
-        overtimeSummary(残業サマリー)
-        structureSummary(構成サマリー)
-        compareSummary(比較サマリー)
-        payslipSummary(給与明細サマリー)
+    systemBoundary "給与"
+        summary("給与サマリーを参照する")
+        payslip("給与明細を参照する")
+        edit("給与情報を更新する")
 
-        formEdit(フォーム編集)
-        jsonEdit(JSON編集)
-        uploadOcrEdit(アップロード＆OCR)
+        yearIncomeSummary("年収サマリー")
+        overtimeSummary("残業サマリー")
+        structureSummary("構成サマリー")
+        compareSummary("比較サマリー")
+        payslipSummary("給与明細サマリー")
+        formEdit("フォーム編集")
+        jsonEdit("JSON編集")
+        uploadOcrEdit("アップロード＆OCR")
     end
 
-    user --- summary
-    user --- payslip
-    user --- edit
+    user --> summary
+    user --> payslip
+    user --> edit
 
-    summary -.- yearIncomeSummary
-    summary -.- overtimeSummary
-    summary -.- structureSummary
-    summary -.- compareSummary
-    summary -.- payslipSummary
+    summary ..> : include yearIncomeSummary
+    summary ..> : include overtimeSummary
+    summary ..> : include structureSummary
+    summary ..> : include compareSummary
+    summary ..> : include payslipSummary
 
-    edit -.- formEdit
-    edit -.- jsonEdit
-    edit -.- uploadOcrEdit
+    formEdit ..> : extend edit
+    jsonEdit ..> : extend edit
+    uploadOcrEdit ..> : extend edit
 ```
 
 ## 金融資産
 
 ```mermaid
-graph LR
+usecase-beta
+    direction LR
 
-    subgraph "金融資産"
-        user((ユーザ))
-        summary[金融資産サマリーを参照する]
-        holdings[保有銘柄を参照する]
-        updatePrices[価格を更新する]
-        edit[保有銘柄を更新する]
-        import[保有銘柄を取り込む]
+    actor user("ユーザ")
 
-        valuationSummary(評価額サマリー)
-        transitionSummary(推移サマリー)
-        compositionSummary(構成サマリー)
+    systemBoundary "金融資産"
+        summary("金融資産サマリーを参照する")
+        holdings("保有銘柄を参照する")
+        updatePrices("価格を更新する")
+        edit("保有銘柄を更新する")
+        import("保有銘柄を取り込む")
 
-        search(条件検索)
-        detail(銘柄詳細)
-
-        csvImport(CSVアップロード)
-        importHistory(取込履歴の管理)
+        valuationSummary("評価額サマリー")
+        transitionSummary("推移サマリー")
+        compositionSummary("構成サマリー")
+        search("条件検索")
+        detail("銘柄詳細")
+        csvImport("CSVアップロード")
+        importHistory("取込履歴の管理")
     end
 
-    user --- summary
-    user --- holdings
-    user --- updatePrices
-    user --- edit
-    user --- import
+    user --> summary
+    user --> holdings
+    user --> updatePrices
+    user --> edit
+    user --> import
 
-    summary -.- valuationSummary
-    summary -.- transitionSummary
-    summary -.- compositionSummary
+    summary ..> : include valuationSummary
+    summary ..> : include transitionSummary
+    summary ..> : include compositionSummary
 
-    holdings -.- search
-    holdings -.- detail
+    search ..> : extend holdings
+    detail ..> : extend holdings
 
-    import -.- csvImport
-    import -.- importHistory
+    import ..> : include csvImport
+    importHistory ..> : extend import
 ```
 
 ## 資格
 
 ```mermaid
-graph LR
+usecase-beta
+    direction LR
 
-    subgraph "資格"
-        user((ユーザ))
-        view[資格を参照する]
-        edit[資格情報を更新する]
+    actor user("ユーザ")
 
-        acquired(現在の資格)
-        planning(近い未来の資格)
-        dream(遠い未来の資格)
+    systemBoundary "資格"
+        view("資格を参照する")
+        edit("資格情報を更新する")
+
+        acquired("現在の資格")
+        planning("近い未来の資格")
+        dream("遠い未来の資格")
     end
 
-    user --- view
-    user --- edit
+    user --> view
+    user --> edit
 
-    view -.- acquired
-    view -.- planning
-    view -.- dream
+    view ..> : include acquired
+    view ..> : include planning
+    view ..> : include dream
 ```
 
 ## ボキャブラリー
 
 ```mermaid
-graph LR
+usecase-beta
+    direction LR
 
-    subgraph "ボキャブラリー"
-        user((ユーザ))
-        view[ボキャブラリーを参照する]
-        edit[ボキャブラリーを更新する]
-        quiz[クイズを出題する]
+    actor user("ユーザ")
+
+    systemBoundary "ボキャブラリー"
+        view("ボキャブラリーを参照する")
+        edit("ボキャブラリーを更新する")
+        quiz("クイズを出題する")
     end
 
-    user --- view
-    user --- edit
-    user --- quiz
+    user --> view
+    user --> edit
+    user --> quiz
 ```
 
 ## 単語帳
 
 ```mermaid
-graph LR
+usecase-beta
+    direction LR
 
-    subgraph "単語帳"
-        user((ユーザ))
-        view[単語帳を参照する]
-        edit[単語帳を更新する]
-        quiz[クイズを出題する]
-        check[チェック結果を確認する]
+    actor user("ユーザ")
 
-        bookEdit(単語帳の編集)
-        cardEdit(カードの編集)
+    systemBoundary "単語帳"
+        view("単語帳を参照する")
+        edit("単語帳を更新する")
+        quiz("クイズを出題する")
+        check("チェック結果を確認する")
 
-        quizHistory(クイズ履歴)
+        bookEdit("単語帳の編集")
+        cardEdit("カードの編集")
+        quizHistory("クイズ履歴")
     end
 
-    user --- view
-    user --- edit
-    user --- quiz
-    user --- check
+    user --> view
+    user --> edit
+    user --> quiz
+    user --> check
 
-    edit -.- bookEdit
-    edit -.- cardEdit
+    bookEdit ..> : extend edit
+    cardEdit ..> : extend edit
 
-    quiz -.- quizHistory
+    quizHistory ..> : extend quiz
 ```
