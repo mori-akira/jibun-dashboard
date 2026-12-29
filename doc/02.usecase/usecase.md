@@ -135,6 +135,7 @@ usecase-beta
         view("ボキャブラリーを参照する")
         edit("ボキャブラリーを更新する")
         quiz("クイズを出題する")
+        check("チェック結果を確認する")
 
         quizHistory("クイズ履歴")
     end
@@ -142,6 +143,7 @@ usecase-beta
     user --> view
     user --> edit
     user --> quiz
+    user --> check
 
     quizHistory ..> : extend quiz
 ```
