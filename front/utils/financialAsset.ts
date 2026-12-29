@@ -33,11 +33,14 @@ export const formatSignedYen = (value: number) =>
 export const formatSignedNumber = (value: number) =>
   `${sign(value)}${Math.abs(value).toLocaleString()}`;
 
-/** 割合を % にする。分母が0などで計算できない場合は「-」。 */
+/**
+ * 割合を % にする。分母が0などで計算できない場合は「-」。
+ * 符号付き（損益・増減の率）は小数第2位まで、符号なし（構成比）は小数第1位まで。
+ */
 export const formatRate = (value: number | undefined, signed = false) =>
   value === undefined
     ? "-"
-    : `${signed ? sign(value) : ""}${Math.abs(value * 100).toFixed(1)}%`;
+    : `${signed ? sign(value) : ""}${Math.abs(value * 100).toFixed(signed ? 2 : 1)}%`;
 
 export const getProfitClass = (value: number) =>
   value > 0 ? "text-green-700" : value < 0 ? "text-red-700" : "";

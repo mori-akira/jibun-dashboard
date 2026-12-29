@@ -40,7 +40,7 @@ test("test financial asset function", async ({ page }) => {
 
   // === holdings ===
   await clickToNavigate(page, "Holdings", "/financial-asset/holdings");
-  await checkSummary(page, "￥460,000", "+￥80,000 (+21.1%)");
+  await checkSummary(page, "￥460,000", "+￥80,000 (+21.05%)");
   await checkRow(page, "テスト食品", ["0001", "100", "1,200", "￥120,000"]);
   await checkRow(page, "テスト電機", ["0002", "200", "450", "-￥10,000"]);
   await checkRow(page, "テスト上場投信", ["0003", "10", "2,500", "￥25,000"]);
@@ -76,7 +76,7 @@ test("test financial asset function", async ({ page }) => {
 
   // === the edit is reflected ===
   const valuation = "￥635,000";
-  const profitLoss = "+￥135,000 (+27.0%)";
+  const profitLoss = "+￥135,000 (+27.00%)";
 
   await page
     .getByRole("main")
