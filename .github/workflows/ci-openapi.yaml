@@ -23,19 +23,17 @@ jobs:
         with:
           node-version: "26"
 
-      - name: Install redoc-cli
-        run: npm install -g redoc-cli
-
+      # Delete the previous output first so that pages of removed APIs and models do not remain
       - name: Generate Doc
         run: |
+          rm -rf doc/05.interface-api
           cd openapi
-          npx @redocly/cli build-docs openapi.yaml --output interface-api.html
-
-      - name: Copy Docs
-        run: |
-          mkdir -p doc/05.interface-api
-          cd openapi
-          cp interface-api.html ../doc/05.interface-api/interface-api.html
+          npx --yes @redocly/cli@2.97.0 bundle openapi.yaml -o "$RUNNER_TEMP/openapi.bundle.yaml"
+          npx --yes @openapitools/openapi-generator-cli@2.45.0 generate \
+            -g markdown \
+            -i "$RUNNER_TEMP/openapi.bundle.yaml" \
+            -o ../doc/05.interface-api
+          rm -rf ../doc/05.interface-api/.openapi-generator ../doc/05.interface-api/.openapi-generator-ignore
 
       - name: Commit And Push
         run: |
