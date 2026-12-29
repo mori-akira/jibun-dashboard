@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   selectQuizVocabularies,
+  getQuizStatusCounts,
   getScopeCount,
   getCountOptions,
   getRecentQuizResults,
@@ -215,6 +216,45 @@ describe("selectQuizVocabularies", () => {
 
   it("ボキャブラリーが空のとき空配列を返す", () => {
     expect(selectQuizVocabularies([], [], [], 5, "FRONT_TO_BACK")).toEqual([]);
+  });
+});
+
+// --- getQuizStatusCounts ---
+
+describe("getQuizStatusCounts", () => {
+  const vocabs = [
+    vocab("1", ["a"]),
+    vocab("2", ["a"]),
+    vocab("3", ["b"]),
+    vocab("4"),
+  ];
+  const histories = [
+    history("2024-01-01T00:00:00Z", "FRONT_TO_BACK", [
+      { vocabularyId: "1", result: "INCORRECT" },
+      { vocabularyId: "3", result: "INCORRECT" },
+    ]),
+    history("2024-06-01T00:00:00Z", "FRONT_TO_BACK", [
+      { vocabularyId: "1", result: "CORRECT" },
+      { vocabularyId: "deleted", result: "CORRECT" },
+    ]),
+    history("2024-07-01T00:00:00Z", "BACK_TO_FRONT", [
+      { vocabularyId: "2", result: "INCORRECT" },
+    ]),
+  ];
+
+  it("対象方向の最新の結果で数え、削除済みのボキャブラリーは含めない", () => {
+    expect(getQuizStatusCounts(vocabs, histories, [], "FRONT_TO_BACK")).toEqual(
+      { unanswered: 2, incorrect: 1, correct: 1 },
+    );
+    expect(getQuizStatusCounts(vocabs, histories, [], "BACK_TO_FRONT")).toEqual(
+      { unanswered: 3, incorrect: 1, correct: 0 },
+    );
+  });
+
+  it("tagIds 指定でスコープを絞る", () => {
+    expect(
+      getQuizStatusCounts(vocabs, histories, ["a"], "FRONT_TO_BACK"),
+    ).toEqual({ unanswered: 1, incorrect: 0, correct: 1 });
   });
 });
 

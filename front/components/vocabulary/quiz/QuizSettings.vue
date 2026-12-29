@@ -83,6 +83,23 @@
           >
         </div>
       </div>
+
+      <!-- Status -->
+      <div
+        v-if="statusCounts"
+        :class="
+          layout === 'vertical'
+            ? 'flex flex-col gap-2'
+            : 'flex items-center gap-4'
+        "
+      >
+        <span class="font-cursive w-32 shrink-0">Status</span>
+        <span class="text-sm text-gray-500"
+          >Unanswered {{ statusCounts.unanswered }} / Incorrect
+          {{ statusCounts.incorrect }} / Correct
+          {{ statusCounts.correct }}</span
+        >
+      </div>
     </div>
     <div class="flex justify-center mr-4 mt-4">
       <Button
@@ -105,7 +122,11 @@ import Panel from "~/components/common/Panel.vue";
 import Button from "~/components/common/Button.vue";
 import SelectBox from "~/components/common/SelectBox.vue";
 import MultiOptionSelector from "~/components/common/MultiOptionSelector.vue";
-import { type QuizDirection, getDirectionLabel } from "~/utils/vocabularyQuiz";
+import {
+  type QuizDirection,
+  type QuizStatusCounts,
+  getDirectionLabel,
+} from "~/utils/vocabularyQuiz";
 
 defineProps<{
   vocabularyTags: VocabularyTag[];
@@ -114,6 +135,7 @@ defineProps<{
   questionCount: number;
   countOptions: number[];
   scopeCount: number;
+  statusCounts: QuizStatusCounts | null;
   isLoading: boolean;
   layout?: "horizontal" | "vertical";
 }>();

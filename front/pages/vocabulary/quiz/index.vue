@@ -31,6 +31,7 @@
         :question-count="questionCount"
         :count-options="countOptions"
         :scope-count="scopeCount"
+        :status-counts="statusCounts"
         :is-loading="isLoading"
         @click:tag="onClickTag"
         @update:direction="direction = $event"
@@ -92,6 +93,7 @@ const {
   submitted,
   isLoading,
   scopeCount,
+  statusCounts,
   countOptions,
   currentCard,
   allAnswered,

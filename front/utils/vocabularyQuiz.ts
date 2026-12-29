@@ -7,13 +7,21 @@ import { shuffle } from "./rand";
 export type QuizDirection = "FRONT_TO_BACK" | "BACK_TO_FRONT";
 export type QuizResult = "CORRECT" | "INCORRECT";
 
-export function selectQuizVocabularies(
+export type QuizStatusCounts = {
+  unanswered: number;
+  incorrect: number;
+  correct: number;
+};
+
+/**
+ * タグで絞り込んだボキャブラリーを、対象方向の最新の回答結果で分類する。
+ */
+function classifyVocabularies(
   vocabularies: Vocabulary[],
   histories: VocabularyQuizHistory[],
   tagIds: string[],
-  questionCount: number,
   direction: QuizDirection,
-): Vocabulary[] {
+) {
   const scoped =
     tagIds.length === 0
       ? vocabularies
@@ -50,11 +58,46 @@ export function selectQuizVocabularies(
     else correct.push(vocab);
   }
 
+  return { neverAnswered, incorrect, correct };
+}
+
+export function selectQuizVocabularies(
+  vocabularies: Vocabulary[],
+  histories: VocabularyQuizHistory[],
+  tagIds: string[],
+  questionCount: number,
+  direction: QuizDirection,
+): Vocabulary[] {
+  const { neverAnswered, incorrect, correct } = classifyVocabularies(
+    vocabularies,
+    histories,
+    tagIds,
+    direction,
+  );
   return [
     ...shuffle(neverAnswered),
     ...shuffle(incorrect),
     ...shuffle(correct),
   ].slice(0, questionCount);
+}
+
+export function getQuizStatusCounts(
+  vocabularies: Vocabulary[],
+  histories: VocabularyQuizHistory[],
+  tagIds: string[],
+  direction: QuizDirection,
+): QuizStatusCounts {
+  const { neverAnswered, incorrect, correct } = classifyVocabularies(
+    vocabularies,
+    histories,
+    tagIds,
+    direction,
+  );
+  return {
+    unanswered: neverAnswered.length,
+    incorrect: incorrect.length,
+    correct: correct.length,
+  };
 }
 
 export function getScopeCount(

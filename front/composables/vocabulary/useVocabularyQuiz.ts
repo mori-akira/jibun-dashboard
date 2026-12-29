@@ -9,6 +9,7 @@ import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
 import { getErrorMessage } from "~/utils/error";
 import {
   selectQuizVocabularies,
+  getQuizStatusCounts,
   getScopeCount,
   getCountOptions,
   type QuizDirection,
@@ -37,6 +38,18 @@ export function useVocabularyQuiz(historyPath = "/vocabulary/quiz/history") {
 
   const scopeCount = computed(() =>
     getScopeCount(vocabularyStore.vocabularies ?? [], selectedTagIds.value),
+  );
+
+  // 履歴の取得前や取得失敗時に全件を未回答と表示しないよう、未取得なら null にする
+  const statusCounts = computed(() =>
+    vocabularyStore.vocabularies && vocabularyStore.quizHistories
+      ? getQuizStatusCounts(
+          vocabularyStore.vocabularies,
+          vocabularyStore.quizHistories,
+          selectedTagIds.value,
+          direction.value,
+        )
+      : null,
   );
 
   const countOptions = computed(() => getCountOptions(scopeCount.value));
@@ -172,6 +185,7 @@ export function useVocabularyQuiz(historyPath = "/vocabulary/quiz/history") {
     isLoading,
     // computed
     scopeCount,
+    statusCounts,
     countOptions,
     currentCard,
     allAnswered,
