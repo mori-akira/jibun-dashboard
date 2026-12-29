@@ -55,8 +55,18 @@
         </h3>
         <div class="flex items-center">
           <Button
+            type="navigation"
+            size="small"
+            :disabled="!filtered.length"
+            @click:button="onClickDownloadJson"
+          >
+            <Icon name="tabler:download" class="text-base translate-y-0.5" />
+            <span class="font-bold ml-2">Download</span>
+          </Button>
+          <Button
             type="action"
             size="small"
+            wrapper-class="ml-2"
             :disabled="isUpdatingPrices"
             @click:button="onUpdatePrices"
           >
@@ -70,16 +80,6 @@
             <span class="font-bold ml-2">{{
               isUpdatingPrices ? "Updating..." : "Update Prices"
             }}</span>
-          </Button>
-          <Button
-            type="action"
-            size="small"
-            wrapper-class="ml-2"
-            :disabled="!filtered.length"
-            @click:button="onClickDownloadJson"
-          >
-            <Icon name="tabler:download" class="text-base translate-y-0.5" />
-            <span class="font-bold ml-2">Download</span>
           </Button>
         </div>
       </div>
