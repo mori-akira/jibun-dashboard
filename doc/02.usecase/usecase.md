@@ -1,28 +1,26 @@
 ## ダッシュボード
 
 ```mermaid
-graph TB
+graph LR
 
     subgraph "ダッシュボード"
         user((ユーザ))
         salary[給与を参照する]
         financialAsset[金融資産を参照する]
         qualification[資格を参照する]
-        educationPlan[教育計画を参照する]
         vocabulary[ボキャブラリーを参照する]
     end
 
     user --- salary
     user --- financialAsset
     user --- qualification
-    user --- educationPlan
     user --- vocabulary
 ```
 
 ## 給与
 
 ```mermaid
-graph TB
+graph LR
 
     subgraph "給与"
         user((ユーザ))
@@ -59,7 +57,7 @@ graph TB
 ## 金融資産
 
 ```mermaid
-graph TB
+graph LR
 
     subgraph "金融資産"
         user((ユーザ))
@@ -100,7 +98,7 @@ graph TB
 ## 資格
 
 ```mermaid
-graph TB
+graph LR
 
     subgraph "資格"
         user((ユーザ))
@@ -123,7 +121,7 @@ graph TB
 ## ボキャブラリー
 
 ```mermaid
-graph TB
+graph LR
 
     subgraph "ボキャブラリー"
         user((ユーザ))
@@ -135,4 +133,33 @@ graph TB
     user --- view
     user --- edit
     user --- quiz
+```
+
+## 単語帳
+
+```mermaid
+graph LR
+
+    subgraph "単語帳"
+        user((ユーザ))
+        view[単語帳を参照する]
+        edit[単語帳を更新する]
+        quiz[クイズを出題する]
+        check[チェック結果を確認する]
+
+        bookEdit(単語帳の編集)
+        cardEdit(カードの編集)
+
+        quizHistory(クイズ履歴)
+    end
+
+    user --- view
+    user --- edit
+    user --- quiz
+    user --- check
+
+    edit -.- bookEdit
+    edit -.- cardEdit
+
+    quiz -.- quizHistory
 ```
