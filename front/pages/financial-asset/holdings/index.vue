@@ -53,23 +53,35 @@
           <Icon name="tabler:list" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Holdings</span>
         </h3>
-        <Button
-          type="action"
-          size="small"
-          :disabled="isUpdatingPrices"
-          @click:button="onUpdatePrices"
-        >
-          <Icon
-            name="tabler:refresh"
-            :class="[
-              'text-base translate-y-0.5',
-              { 'animate-spin': isUpdatingPrices },
-            ]"
-          />
-          <span class="font-bold ml-2">{{
-            isUpdatingPrices ? "Updating..." : "Update Prices"
-          }}</span>
-        </Button>
+        <div class="flex items-center">
+          <Button
+            type="action"
+            size="small"
+            :disabled="isUpdatingPrices"
+            @click:button="onUpdatePrices"
+          >
+            <Icon
+              name="tabler:refresh"
+              :class="[
+                'text-base translate-y-0.5',
+                { 'animate-spin': isUpdatingPrices },
+              ]"
+            />
+            <span class="font-bold ml-2">{{
+              isUpdatingPrices ? "Updating..." : "Update Prices"
+            }}</span>
+          </Button>
+          <Button
+            type="action"
+            size="small"
+            wrapper-class="ml-2"
+            :disabled="!filtered.length"
+            @click:button="onClickDownloadJson"
+          >
+            <Icon name="tabler:download" class="text-base translate-y-0.5" />
+            <span class="font-bold ml-2">Download</span>
+          </Button>
+        </div>
       </div>
 
       <div class="mt-4">
@@ -107,6 +119,8 @@ import ConditionPanel from "~/components/financial-asset/holdings/ConditionPanel
 import HoldingDetail from "~/components/financial-asset/holdings/HoldingDetail.vue";
 import HoldingsTable from "~/components/financial-asset/holdings/HoldingsTable.vue";
 import { useHoldings } from "~/composables/financial-asset/useHoldings";
+import { getTodayJST } from "~/utils/date";
+import { buildJsonFileName, downloadJson } from "~/utils/download";
 
 const {
   isLoading,
@@ -114,6 +128,7 @@ const {
   condition,
   onClickOption,
   totals,
+  filtered,
   securities,
   lastMonthValuation,
   selectedId,
@@ -124,4 +139,11 @@ const {
   infoDialogMessage,
   onInfoOk,
 } = useHoldings();
+
+const onClickDownloadJson = () => {
+  downloadJson(
+    filtered.value,
+    buildJsonFileName("financial-asset", getTodayJST()),
+  );
+};
 </script>

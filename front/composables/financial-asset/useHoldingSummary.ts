@@ -24,6 +24,7 @@ export function useHoldingSummary() {
   return {
     ...search,
     condition,
+    filtered,
     securities,
     totals,
     lastMonthValuation,
