@@ -24,6 +24,7 @@ describe("quizSettings", () => {
     const settings = {
       tagIds: ["a", "b"],
       direction: "BACK_TO_FRONT" as const,
+      statuses: ["INCORRECT" as const],
       questionCount: 20,
     };
     saveQuizSettings(KEY, settings);
@@ -37,7 +38,12 @@ describe("quizSettings", () => {
   it("不正な値の項目だけを除く", () => {
     store.set(
       KEY,
-      JSON.stringify({ tagIds: [1], direction: "X", questionCount: 10 }),
+      JSON.stringify({
+        tagIds: [1],
+        direction: "X",
+        statuses: ["X"],
+        questionCount: 10,
+      }),
     );
     expect(loadQuizSettings(KEY)).toEqual({ questionCount: 10 });
   });

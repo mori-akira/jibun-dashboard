@@ -35,8 +35,10 @@
         :count-options="countOptions"
         :scope-count="scopeCount"
         :status-counts="statusCounts"
+        :selected-statuses="selectedStatuses"
         :is-loading="isLoading"
         layout="vertical"
+        @click:status="onClickStatus"
         @update:direction="direction = $event"
         @update:question-count="questionCount = $event"
         @start="onStartQuiz"
@@ -113,6 +115,7 @@ const {
   isLoading,
   scopeCount,
   statusCounts,
+  selectedStatuses,
   countOptions,
   currentCard,
   allAnswered,
@@ -120,6 +123,7 @@ const {
   frontText,
   backText,
   init,
+  onClickStatus,
   onStartQuiz,
   onFlipCard,
   onAnswer,

@@ -1,8 +1,10 @@
+import { QUIZ_STATUSES, type QuizStatus } from "./quizStatus";
 import type { QuizDirection } from "./vocabularyQuiz";
 
 export type SavedQuizSettings = {
   tagIds: string[];
   direction: QuizDirection;
+  statuses: QuizStatus[];
   questionCount: number;
 };
 
@@ -28,6 +30,10 @@ export function loadQuizSettings(key: string): Partial<SavedQuizSettings> {
     }
     if (["FRONT_TO_BACK", "BACK_TO_FRONT"].includes(saved?.direction)) {
       settings.direction = saved.direction;
+    }
+    if (Array.isArray(saved?.statuses)) {
+      const statuses = QUIZ_STATUSES.filter((s) => saved.statuses.includes(s));
+      if (statuses.length > 0) settings.statuses = statuses;
     }
     if (Number.isInteger(saved?.questionCount) && saved.questionCount > 0) {
       settings.questionCount = saved.questionCount;

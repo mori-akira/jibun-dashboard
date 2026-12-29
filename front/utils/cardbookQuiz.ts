@@ -2,64 +2,39 @@ import type {
   CardbookCard,
   CardbookQuizHistory,
 } from "~/generated/api/client/api";
+import {
+  countQuizStatuses,
+  groupByQuizStatus,
+  type QuizStatus,
+  type QuizStatusCounts,
+} from "./quizStatus";
 import { shuffle } from "./rand";
-import type {
-  QuizDirection,
-  QuizResult,
-  QuizStatusCounts,
-} from "./vocabularyQuiz";
+import type { QuizDirection } from "./vocabularyQuiz";
 
-/** カードを、対象方向の最新の回答結果で分類する。 */
-function classifyCards(
+function groupCards(
   cards: CardbookCard[],
   histories: CardbookQuizHistory[],
   direction: QuizDirection,
 ) {
-  const latestResultMap = new Map<string, QuizResult>();
-  const sorted = [...histories].sort(
-    (a, b) =>
-      new Date(b.answeredAt!).getTime() - new Date(a.answeredAt!).getTime(),
+  return groupByQuizStatus(
+    cards,
+    histories,
+    direction,
+    (c) => c.cardId,
+    (a) => a.cardId,
   );
-  for (const h of sorted) {
-    if (h.direction !== direction) continue;
-    for (const answer of h.answers ?? []) {
-      const id = answer.cardId ?? "";
-      if (!latestResultMap.has(id)) {
-        latestResultMap.set(id, answer.result as QuizResult);
-      }
-    }
-  }
-
-  const neverAnswered: CardbookCard[] = [];
-  const incorrect: CardbookCard[] = [];
-  const correct: CardbookCard[] = [];
-
-  for (const card of cards) {
-    const latest = latestResultMap.get(card.cardId ?? "");
-    if (!latest) neverAnswered.push(card);
-    else if (latest === "INCORRECT") incorrect.push(card);
-    else correct.push(card);
-  }
-
-  return { neverAnswered, incorrect, correct };
 }
 
+/** 選択したグループの中からランダムに選ぶ。グループ間の優先順位はない。 */
 export function selectQuizCards(
   cards: CardbookCard[],
   histories: CardbookQuizHistory[],
   questionCount: number,
   direction: QuizDirection,
+  statuses: QuizStatus[],
 ): CardbookCard[] {
-  const { neverAnswered, incorrect, correct } = classifyCards(
-    cards,
-    histories,
-    direction,
-  );
-  return [
-    ...shuffle(neverAnswered),
-    ...shuffle(incorrect),
-    ...shuffle(correct),
-  ].slice(0, questionCount);
+  const groups = groupCards(cards, histories, direction);
+  return shuffle(statuses.flatMap((s) => groups[s])).slice(0, questionCount);
 }
 
 export function getCardbookQuizStatusCounts(
@@ -67,16 +42,7 @@ export function getCardbookQuizStatusCounts(
   histories: CardbookQuizHistory[],
   direction: QuizDirection,
 ): QuizStatusCounts {
-  const { neverAnswered, incorrect, correct } = classifyCards(
-    cards,
-    histories,
-    direction,
-  );
-  return {
-    unanswered: neverAnswered.length,
-    incorrect: incorrect.length,
-    correct: correct.length,
-  };
+  return countQuizStatuses(groupCards(cards, histories, direction));
 }
 
 export function getCardbookScopeCount(cards: CardbookCard[]): number {

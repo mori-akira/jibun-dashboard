@@ -57,6 +57,15 @@
         </div>
       </div>
 
+      <!-- Status -->
+      <QuizStatusSelector
+        v-if="statusCounts"
+        :status-counts="statusCounts"
+        :selected-statuses="selectedStatuses"
+        :layout="layout"
+        @click:status="$emit('click:status', $event)"
+      />
+
       <!-- Count -->
       <div
         :class="
@@ -83,23 +92,6 @@
           >
         </div>
       </div>
-
-      <!-- Status -->
-      <div
-        v-if="statusCounts"
-        :class="
-          layout === 'vertical'
-            ? 'flex flex-col gap-2'
-            : 'flex items-center gap-4'
-        "
-      >
-        <span class="font-cursive w-32 shrink-0">Status</span>
-        <span class="text-sm text-gray-500"
-          >Unanswered {{ statusCounts.unanswered }} / Incorrect
-          {{ statusCounts.incorrect }} / Correct
-          {{ statusCounts.correct }}</span
-        >
-      </div>
     </div>
     <div class="flex justify-center mr-4 mt-4">
       <Button
@@ -121,12 +113,13 @@ import type { VocabularyTag } from "~/generated/api/client/api";
 import Panel from "~/components/common/Panel.vue";
 import Button from "~/components/common/Button.vue";
 import SelectBox from "~/components/common/SelectBox.vue";
+import QuizStatusSelector from "~/components/common/QuizStatusSelector.vue";
 import MultiOptionSelector from "~/components/common/MultiOptionSelector.vue";
 import {
   type QuizDirection,
-  type QuizStatusCounts,
   getDirectionLabel,
 } from "~/utils/vocabularyQuiz";
+import type { QuizStatus, QuizStatusCounts } from "~/utils/quizStatus";
 
 defineProps<{
   vocabularyTags: VocabularyTag[];
@@ -136,12 +129,14 @@ defineProps<{
   countOptions: number[];
   scopeCount: number;
   statusCounts: QuizStatusCounts | null;
+  selectedStatuses: QuizStatus[];
   isLoading: boolean;
   layout?: "horizontal" | "vertical";
 }>();
 
 defineEmits<{
   (e: "click:tag", tagId: string): void;
+  (e: "click:status", status: QuizStatus): void;
   (e: "update:direction", value: QuizDirection): void;
   (e: "update:questionCount", value: number): void;
   (e: "start"): void;

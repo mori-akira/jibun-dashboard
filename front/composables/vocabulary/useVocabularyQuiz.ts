@@ -20,6 +20,12 @@ import {
   loadQuizSettings,
   saveQuizSettings,
 } from "~/utils/quizSettings";
+import {
+  QUIZ_STATUSES,
+  sumQuizStatusCounts,
+  toggleQuizStatus,
+  type QuizStatus,
+} from "~/utils/quizStatus";
 
 export type QuizPhase = "settings" | "quiz" | "complete";
 export type CardState = {
@@ -39,14 +45,13 @@ export function useVocabularyQuiz(historyPath = "/vocabulary/quiz/history") {
   const direction = ref<QuizDirection>(
     savedSettings.direction ?? "FRONT_TO_BACK",
   );
+  const selectedStatuses = ref<QuizStatus[]>(
+    savedSettings.statuses ?? [...QUIZ_STATUSES],
+  );
   const questionCount = ref(savedSettings.questionCount ?? 5);
   const cards = ref<CardState[]>([]);
   const currentIndex = ref(0);
   const submitted = ref(false);
-
-  const scopeCount = computed(() =>
-    getScopeCount(vocabularyStore.vocabularies ?? [], selectedTagIds.value),
-  );
 
   // 履歴の取得前や取得失敗時に全件を未回答と表示しないよう、未取得なら null にする
   const statusCounts = computed(() =>
@@ -58,6 +63,17 @@ export function useVocabularyQuiz(historyPath = "/vocabulary/quiz/history") {
           direction.value,
         )
       : null,
+  );
+
+  // 内訳が分からない間は絞り込みようがないため、全グループを対象にする
+  const targetStatuses = computed(() =>
+    statusCounts.value ? selectedStatuses.value : [...QUIZ_STATUSES],
+  );
+
+  const scopeCount = computed(() =>
+    statusCounts.value
+      ? sumQuizStatusCounts(statusCounts.value, targetStatuses.value)
+      : getScopeCount(vocabularyStore.vocabularies ?? [], selectedTagIds.value),
   );
 
   const countOptions = computed(() => getCountOptions(scopeCount.value));
@@ -118,10 +134,15 @@ export function useVocabularyQuiz(historyPath = "/vocabulary/quiz/history") {
     else selectedTagIds.value.push(tagId);
   }
 
+  function onClickStatus(status: QuizStatus) {
+    selectedStatuses.value = toggleQuizStatus(selectedStatuses.value, status);
+  }
+
   function onStartQuiz() {
     saveQuizSettings(VOCABULARY_QUIZ_SETTINGS_KEY, {
       tagIds: selectedTagIds.value,
       direction: direction.value,
+      statuses: selectedStatuses.value,
       questionCount: questionCount.value,
     });
     const selected = selectQuizVocabularies(
@@ -130,6 +151,7 @@ export function useVocabularyQuiz(historyPath = "/vocabulary/quiz/history") {
       selectedTagIds.value,
       questionCount.value,
       direction.value,
+      targetStatuses.value,
     );
     cards.value = selected.map((v) => ({
       vocabulary: v,
@@ -198,6 +220,7 @@ export function useVocabularyQuiz(historyPath = "/vocabulary/quiz/history") {
     phase,
     selectedTagIds,
     direction,
+    selectedStatuses,
     questionCount,
     cards,
     currentIndex,
@@ -215,6 +238,7 @@ export function useVocabularyQuiz(historyPath = "/vocabulary/quiz/history") {
     // methods
     init,
     onClickTag,
+    onClickStatus,
     onStartQuiz,
     onFlipCard,
     onAnswer,

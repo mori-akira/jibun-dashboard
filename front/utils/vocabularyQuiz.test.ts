@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { QUIZ_STATUSES, type QuizStatus } from "./quizStatus";
 import {
   selectQuizVocabularies,
   getQuizStatusCounts,
@@ -112,6 +113,7 @@ describe("selectQuizVocabularies", () => {
       [],
       2,
       "FRONT_TO_BACK",
+      [...QUIZ_STATUSES],
     );
     expect(result).toHaveLength(2);
   });
@@ -123,6 +125,7 @@ describe("selectQuizVocabularies", () => {
       ["a"],
       10,
       "FRONT_TO_BACK",
+      [...QUIZ_STATUSES],
     );
     expect(result.every((v) => ["1", "3"].includes(v.vocabularyId!))).toBe(
       true,
@@ -137,85 +140,66 @@ describe("selectQuizVocabularies", () => {
       [],
       100,
       "FRONT_TO_BACK",
+      [...QUIZ_STATUSES],
     );
     expect(result).toHaveLength(allVocabs.length);
   });
 
-  it("未回答のボキャブラリーが優先して含まれる", () => {
-    const hist = history("2024-01-01T00:00:00Z", "FRONT_TO_BACK", [
-      { vocabularyId: "1", result: "CORRECT" },
-      { vocabularyId: "2", result: "CORRECT" },
-      { vocabularyId: "3", result: "CORRECT" },
-    ]);
-    // v4 のみ未回答 → questionCount=1 なら v4 が選ばれる
-    const result = selectQuizVocabularies(
+  const hist = history("2024-01-01T00:00:00Z", "FRONT_TO_BACK", [
+    { vocabularyId: "1", result: "INCORRECT" },
+    { vocabularyId: "2", result: "CORRECT" },
+  ]);
+  const idsOf = (statuses: QuizStatus[], histories = [hist]) =>
+    selectQuizVocabularies(
       allVocabs,
-      [hist],
+      histories,
       [],
-      1,
+      10,
       "FRONT_TO_BACK",
-    );
-    expect(result[0]?.vocabularyId).toBe("4");
+      statuses,
+    )
+      .map((x) => x.vocabularyId)
+      .sort();
+
+  it("選択したグループだけを対象にする", () => {
+    expect(idsOf(["UNANSWERED"])).toEqual(["3", "4"]);
+    expect(idsOf(["INCORRECT"])).toEqual(["1"]);
+    expect(idsOf(["INCORRECT", "CORRECT"])).toEqual(["1", "2"]);
+    expect(idsOf([...QUIZ_STATUSES])).toEqual(["1", "2", "3", "4"]);
+    expect(idsOf([])).toEqual([]);
   });
 
-  it("INCORRECT が CORRECT より優先して含まれる", () => {
-    const hist = history("2024-01-01T00:00:00Z", "FRONT_TO_BACK", [
-      { vocabularyId: "1", result: "INCORRECT" },
-      { vocabularyId: "2", result: "CORRECT" },
-    ]);
-    // v3, v4 は未回答 → 優先順: v3/v4(未回答) > v1(INCORRECT) > v2(CORRECT)
-    // questionCount=2 なら v2 は含まれない
-    const result = selectQuizVocabularies(
-      [v1, v2, v3],
-      [hist],
-      [],
-      2,
-      "FRONT_TO_BACK",
+  it("グループ間に優先順位をつけない", () => {
+    // 1 問だけの出題を繰り返すと、どのグループからも選ばれる
+    const picked = new Set(
+      Array.from(
+        { length: 300 },
+        () =>
+          selectQuizVocabularies(allVocabs, [hist], [], 1, "FRONT_TO_BACK", [
+            ...QUIZ_STATUSES,
+          ])[0]?.vocabularyId,
+      ),
     );
-    const ids = result.map((v) => v.vocabularyId);
-    expect(ids).toContain("3");
-    expect(ids).toContain("1");
-    expect(ids).not.toContain("2");
+    expect([...picked].sort()).toEqual(["1", "2", "3", "4"]);
   });
 
-  it("direction が異なる履歴は無視する", () => {
-    const hist = history("2024-01-01T00:00:00Z", "BACK_TO_FRONT", [
-      { vocabularyId: "1", result: "CORRECT" },
-      { vocabularyId: "2", result: "CORRECT" },
-      { vocabularyId: "3", result: "CORRECT" },
-      { vocabularyId: "4", result: "CORRECT" },
-    ]);
-    // FRONT_TO_BACK の選択では全員未回答扱い
-    const result = selectQuizVocabularies(
-      allVocabs,
-      [hist],
-      [],
-      4,
-      "FRONT_TO_BACK",
-    );
-    expect(result).toHaveLength(4);
-  });
-
-  it("複数の履歴がある場合、最新の結果を使う", () => {
-    const older = history("2024-01-01T00:00:00Z", "FRONT_TO_BACK", [
-      { vocabularyId: "1", result: "INCORRECT" },
-    ]);
+  it("direction が異なる履歴は無視し、最新の結果を使う", () => {
     const newer = history("2024-06-01T00:00:00Z", "FRONT_TO_BACK", [
       { vocabularyId: "1", result: "CORRECT" },
     ]);
-    // 最新は CORRECT なので v1 は correct 扱い → v4(未回答) が優先
-    const result = selectQuizVocabularies(
-      [v1, v4],
-      [older, newer],
-      [],
-      1,
-      "FRONT_TO_BACK",
-    );
-    expect(result[0]?.vocabularyId).toBe("4");
+    const other = history("2024-07-01T00:00:00Z", "BACK_TO_FRONT", [
+      { vocabularyId: "3", result: "CORRECT" },
+    ]);
+    expect(idsOf(["CORRECT"], [hist, newer, other])).toEqual(["1", "2"]);
+    expect(idsOf(["UNANSWERED"], [hist, newer, other])).toEqual(["3", "4"]);
   });
 
   it("ボキャブラリーが空のとき空配列を返す", () => {
-    expect(selectQuizVocabularies([], [], [], 5, "FRONT_TO_BACK")).toEqual([]);
+    expect(
+      selectQuizVocabularies([], [], [], 5, "FRONT_TO_BACK", [
+        ...QUIZ_STATUSES,
+      ]),
+    ).toEqual([]);
   });
 });
 
@@ -244,17 +228,17 @@ describe("getQuizStatusCounts", () => {
 
   it("対象方向の最新の結果で数え、削除済みのボキャブラリーは含めない", () => {
     expect(getQuizStatusCounts(vocabs, histories, [], "FRONT_TO_BACK")).toEqual(
-      { unanswered: 2, incorrect: 1, correct: 1 },
+      { UNANSWERED: 2, INCORRECT: 1, CORRECT: 1 },
     );
     expect(getQuizStatusCounts(vocabs, histories, [], "BACK_TO_FRONT")).toEqual(
-      { unanswered: 3, incorrect: 1, correct: 0 },
+      { UNANSWERED: 3, INCORRECT: 1, CORRECT: 0 },
     );
   });
 
   it("tagIds 指定でスコープを絞る", () => {
     expect(
       getQuizStatusCounts(vocabs, histories, ["a"], "FRONT_TO_BACK"),
-    ).toEqual({ unanswered: 1, incorrect: 0, correct: 1 });
+    ).toEqual({ UNANSWERED: 1, INCORRECT: 0, CORRECT: 1 });
   });
 });
 

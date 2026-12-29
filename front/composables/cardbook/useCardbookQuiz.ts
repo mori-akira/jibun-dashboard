@@ -22,6 +22,12 @@ import {
   type QuizDirection,
   type QuizResult,
 } from "~/utils/vocabularyQuiz";
+import {
+  QUIZ_STATUSES,
+  sumQuizStatusCounts,
+  toggleQuizStatus,
+  type QuizStatus,
+} from "~/utils/quizStatus";
 
 export type QuizPhase = "settings" | "quiz" | "complete";
 export type CardState = {
@@ -44,15 +50,14 @@ export function useCardbookQuiz(cardbookId: string, historyPath?: string) {
   const direction = ref<QuizDirection>(
     savedSettings.direction ?? "FRONT_TO_BACK",
   );
+  const selectedStatuses = ref<QuizStatus[]>(
+    savedSettings.statuses ?? [...QUIZ_STATUSES],
+  );
   const questionCount = ref(savedSettings.questionCount ?? 5);
   const loaded = ref(false);
   const cards = ref<CardState[]>([]);
   const currentIndex = ref(0);
   const submitted = ref(false);
-
-  const scopeCount = computed(() =>
-    getCardbookScopeCount(cardbookStore.cardbookCards ?? []),
-  );
 
   // ストアに別のカードブックのデータが残っている場合があるため、取得が成功するまで null にする
   const statusCounts = computed(() =>
@@ -63,6 +68,17 @@ export function useCardbookQuiz(cardbookId: string, historyPath?: string) {
           direction.value,
         )
       : null,
+  );
+
+  // 内訳が分からない間は絞り込みようがないため、全グループを対象にする
+  const targetStatuses = computed(() =>
+    statusCounts.value ? selectedStatuses.value : [...QUIZ_STATUSES],
+  );
+
+  const scopeCount = computed(() =>
+    statusCounts.value
+      ? sumQuizStatusCounts(statusCounts.value, targetStatuses.value)
+      : getCardbookScopeCount(cardbookStore.cardbookCards ?? []),
   );
 
   const countOptions = computed(() => getCountOptions(scopeCount.value));
@@ -110,9 +126,14 @@ export function useCardbookQuiz(cardbookId: string, historyPath?: string) {
     });
   }
 
+  function onClickStatus(status: QuizStatus) {
+    selectedStatuses.value = toggleQuizStatus(selectedStatuses.value, status);
+  }
+
   function onStartQuiz() {
     saveQuizSettings(settingsKey, {
       direction: direction.value,
+      statuses: selectedStatuses.value,
       questionCount: questionCount.value,
     });
     const selected = selectQuizCards(
@@ -120,6 +141,7 @@ export function useCardbookQuiz(cardbookId: string, historyPath?: string) {
       cardbookStore.quizHistories ?? [],
       questionCount.value,
       direction.value,
+      targetStatuses.value,
     );
     cards.value = selected.map((c) => ({
       card: c,
@@ -186,6 +208,7 @@ export function useCardbookQuiz(cardbookId: string, historyPath?: string) {
     // state
     phase,
     direction,
+    selectedStatuses,
     questionCount,
     cards,
     currentIndex,
@@ -202,6 +225,7 @@ export function useCardbookQuiz(cardbookId: string, historyPath?: string) {
     backText,
     // methods
     init,
+    onClickStatus,
     onStartQuiz,
     onFlipCard,
     onAnswer,

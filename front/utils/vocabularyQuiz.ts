@@ -2,83 +2,43 @@ import type {
   Vocabulary,
   VocabularyQuizHistory,
 } from "~/generated/api/client/api";
+import {
+  countQuizStatuses,
+  groupByQuizStatus,
+  type QuizStatus,
+  type QuizStatusCounts,
+} from "./quizStatus";
 import { shuffle } from "./rand";
 
 export type QuizDirection = "FRONT_TO_BACK" | "BACK_TO_FRONT";
 export type QuizResult = "CORRECT" | "INCORRECT";
 
-export type QuizStatusCounts = {
-  unanswered: number;
-  incorrect: number;
-  correct: number;
-};
-
-/**
- * タグで絞り込んだボキャブラリーを、対象方向の最新の回答結果で分類する。
- */
-function classifyVocabularies(
+function groupVocabularies(
   vocabularies: Vocabulary[],
   histories: VocabularyQuizHistory[],
   tagIds: string[],
   direction: QuizDirection,
 ) {
-  const scoped =
-    tagIds.length === 0
-      ? vocabularies
-      : vocabularies.filter((v) =>
-          Array.from(v.tags ?? []).some((t) =>
-            tagIds.includes(t.vocabularyTagId ?? ""),
-          ),
-        );
-
-  // 対象方向の最新回答結果をボキャブラリーIDごとに取得
-  const latestResultMap = new Map<string, QuizResult>();
-  const sorted = [...histories].sort(
-    (a, b) =>
-      new Date(b.answeredAt!).getTime() - new Date(a.answeredAt!).getTime(),
+  return groupByQuizStatus(
+    filterByTags(vocabularies, tagIds),
+    histories,
+    direction,
+    (v) => v.vocabularyId,
+    (a) => a.vocabularyId,
   );
-  for (const h of sorted) {
-    if (h.direction !== direction) continue;
-    for (const answer of h.answers ?? []) {
-      const id = answer.vocabularyId ?? "";
-      if (!latestResultMap.has(id)) {
-        latestResultMap.set(id, answer.result as QuizResult);
-      }
-    }
-  }
-
-  const neverAnswered: Vocabulary[] = [];
-  const incorrect: Vocabulary[] = [];
-  const correct: Vocabulary[] = [];
-
-  for (const vocab of scoped) {
-    const latest = latestResultMap.get(vocab.vocabularyId ?? "");
-    if (!latest) neverAnswered.push(vocab);
-    else if (latest === "INCORRECT") incorrect.push(vocab);
-    else correct.push(vocab);
-  }
-
-  return { neverAnswered, incorrect, correct };
 }
 
+/** 選択したグループの中からランダムに選ぶ。グループ間の優先順位はない。 */
 export function selectQuizVocabularies(
   vocabularies: Vocabulary[],
   histories: VocabularyQuizHistory[],
   tagIds: string[],
   questionCount: number,
   direction: QuizDirection,
+  statuses: QuizStatus[],
 ): Vocabulary[] {
-  const { neverAnswered, incorrect, correct } = classifyVocabularies(
-    vocabularies,
-    histories,
-    tagIds,
-    direction,
-  );
-  return [
-    ...shuffle(neverAnswered),
-    ...shuffle(incorrect),
-    ...shuffle(correct),
-  ].slice(0, questionCount);
+  const groups = groupVocabularies(vocabularies, histories, tagIds, direction);
+  return shuffle(statuses.flatMap((s) => groups[s])).slice(0, questionCount);
 }
 
 export function getQuizStatusCounts(
@@ -87,29 +47,28 @@ export function getQuizStatusCounts(
   tagIds: string[],
   direction: QuizDirection,
 ): QuizStatusCounts {
-  const { neverAnswered, incorrect, correct } = classifyVocabularies(
-    vocabularies,
-    histories,
-    tagIds,
-    direction,
+  return countQuizStatuses(
+    groupVocabularies(vocabularies, histories, tagIds, direction),
   );
-  return {
-    unanswered: neverAnswered.length,
-    incorrect: incorrect.length,
-    correct: correct.length,
-  };
+}
+
+function filterByTags(
+  vocabularies: Vocabulary[],
+  tagIds: string[],
+): Vocabulary[] {
+  if (tagIds.length === 0) return vocabularies;
+  return vocabularies.filter((v) =>
+    Array.from(v.tags ?? []).some((t) =>
+      tagIds.includes(t.vocabularyTagId ?? ""),
+    ),
+  );
 }
 
 export function getScopeCount(
   vocabularies: Vocabulary[],
   tagIds: string[],
 ): number {
-  if (tagIds.length === 0) return vocabularies.length;
-  return vocabularies.filter((v) =>
-    Array.from(v.tags ?? []).some((t) =>
-      tagIds.includes(t.vocabularyTagId ?? ""),
-    ),
-  ).length;
+  return filterByTags(vocabularies, tagIds).length;
 }
 
 export function getCountOptions(scopeCount: number): number[] {
