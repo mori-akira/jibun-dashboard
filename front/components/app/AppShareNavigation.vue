@@ -33,6 +33,16 @@
             <span class="font-cursive ml-2">Salary</span>
           </NuxtLink>
         </li>
+        <li v-if="isShared('financialAsset')">
+          <NuxtLink
+            class="text-gray-900"
+            :class="{ active: isActive('financial-asset') }"
+            :to="`/share/${token}/financial-asset`"
+          >
+            <Icon name="tabler:chart-pie" class="nav-icon" />
+            <span class="font-cursive ml-2">Financial Asset</span>
+          </NuxtLink>
+        </li>
         <li v-if="isShared('qualification')">
           <NuxtLink
             class="text-gray-900"

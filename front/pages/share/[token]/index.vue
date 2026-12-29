@@ -35,6 +35,33 @@
             />
           </div>
         </Panel>
+        <Panel wrapper-class="w-full">
+          <h3>
+            <Icon name="tabler:chart-pie" class="adjust-icon-4" />
+            <span class="font-cursive font-bold ml-2">Financial Asset</span>
+          </h3>
+          <div class="h-36 flex items-center justify-center">
+            <div
+              v-if="financialAssetStatus === 'forbidden'"
+              class="flex flex-col items-center gap-2 text-gray-500"
+            >
+              <Icon name="tabler:lock" class="text-4xl" />
+              <p class="text-sm text-center">
+                This share link does not include financial asset data.
+              </p>
+            </div>
+            <SummaryFigures
+              v-else-if="asset"
+              :valuation="asset.valuationAmount"
+              :cost="asset.costAmount"
+              hide-last-month
+            />
+            <p v-else-if="financialAssetStore.transitions">No holdings yet.</p>
+          </div>
+        </Panel>
+      </div>
+
+      <div class="flex justify-between">
         <Panel wrapper-class="w-full items-center">
           <h3>
             <Icon name="tabler:certificate" class="adjust-icon-4" />
@@ -57,9 +84,6 @@
             />
           </div>
         </Panel>
-      </div>
-
-      <div class="flex justify-between">
         <Panel wrapper-class="w-full">
           <h3>
             <Icon name="tabler:book" class="adjust-icon-4" />
@@ -82,7 +106,6 @@
             />
           </div>
         </Panel>
-        <div class="w-full m-6" />
       </div>
     </template>
   </div>
@@ -94,11 +117,13 @@ import type { Ref } from "vue";
 import type { Salary } from "~/generated/api/client";
 import { useApiClient } from "~/composables/common/useApiClient";
 import { useSalaryStore } from "~/stores/salary";
+import { useFinancialAssetStore } from "~/stores/financialAsset";
 import { useQualificationStore } from "~/stores/qualification";
 import { useVocabularyStore } from "~/stores/vocabulary";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
 import AnnualComparer from "~/components/salary/AnnualComparer.vue";
+import SummaryFigures from "~/components/financial-asset/SummaryFigures.vue";
 import RankSummary from "~/components/qualification/RankSummary.vue";
 import TagCountSummary from "~/components/vocabulary/TagCountSummary.vue";
 
@@ -108,14 +133,19 @@ const route = useRoute();
 const token = route.params.token as string;
 const { getShareApi } = useApiClient();
 const salaryStore = useSalaryStore();
+const financialAssetStore = useFinancialAssetStore();
 const qualificationStore = useQualificationStore();
 const vocabularyStore = useVocabularyStore();
 
 const status = ref<"ok" | "gone">("ok");
 const salaryStatus = ref<"ok" | "forbidden">("ok");
+const financialAssetStatus = ref<"ok" | "forbidden">("ok");
 const qualificationStatus = ref<"ok" | "forbidden">("ok");
 const vocabularyStatus = ref<"ok" | "forbidden">("ok");
 const shareStatus = inject<Ref<"ok" | "gone">>("shareStatus")!;
+
+// 最後の月は当月で、現時点の値が入っている
+const asset = computed(() => financialAssetStore.transitions?.at(-1));
 
 const tryFetch = async (fn: () => Promise<void>, onForbidden?: () => void) => {
   try {
@@ -138,6 +168,15 @@ onMounted(async () => {
       },
       () => {
         salaryStatus.value = "forbidden";
+      },
+    ),
+    tryFetch(
+      async () => {
+        const res = await shareApi.getShareFinancialAssetTransitions(token);
+        financialAssetStore.transitions = res.data;
+      },
+      () => {
+        financialAssetStatus.value = "forbidden";
       },
     ),
     tryFetch(

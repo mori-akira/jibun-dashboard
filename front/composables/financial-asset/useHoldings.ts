@@ -3,13 +3,12 @@ import { useI18n } from "vue-i18n";
 import type { FinancialAssetPriceTaskStatus } from "~/generated/api/client";
 import { useInfoDialog } from "~/composables/common/useDialog";
 import { usePolling } from "~/composables/common/usePolling";
-import { useHoldingSearch } from "~/composables/financial-asset/useHoldingSearch";
+import { useHoldingSummary } from "~/composables/financial-asset/useHoldingSummary";
 import { useCommonStore } from "~/stores/common";
 import { useFinancialAssetStore } from "~/stores/financialAsset";
 import { getErrorMessage } from "~/utils/error";
-import { filterHoldings, sumHoldings } from "~/utils/financialAsset";
 
-/** 保有一覧の集計と価格の更新。PC とモバイルの画面で共有する。 */
+/** 保有一覧の取得と価格の更新。PC とモバイルの画面で共有する。 */
 export function useHoldings() {
   const { t } = useI18n();
   const commonStore = useCommonStore();
@@ -20,9 +19,12 @@ export function useHoldings() {
     selectors,
     condition,
     onClickOption,
-    filtered,
+    totals,
     securities,
-  } = useHoldingSearch();
+    lastMonthValuation,
+    selectedId,
+    selected,
+  } = useHoldingSummary();
   const { showInfoDialog, infoDialogMessage, openInfoDialog, onInfoOk } =
     useInfoDialog();
 
@@ -32,24 +34,6 @@ export function useHoldings() {
       fetchWithLoading(financialAssetStore.fetchLastMonthHoldings),
     ]);
   onMounted(fetchHoldings);
-
-  const totals = computed(() => sumHoldings(filtered.value));
-  const lastMonthValuation = computed(() => {
-    const lastMonth = financialAssetStore.lastMonthHoldings;
-    // 先月末までに取込がなければ、比べる対象がない
-    return lastMonth?.length
-      ? sumHoldings(filterHoldings(lastMonth, condition.value)).valuation
-      : undefined;
-  });
-
-  // ── Detail ───────────────────────────────────────────────────────────────────
-
-  const selectedId = ref<string>();
-  const selected = computed(() =>
-    securities.value.find((s) => s.securityId === selectedId.value),
-  );
-
-  // ── Price update ─────────────────────────────────────────────────────────────
 
   const isRequesting = ref(false);
   const taskId = ref<string>();

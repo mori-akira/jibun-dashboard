@@ -25,13 +25,14 @@ const COST_COLOR = "#777777";
 
 const props = defineProps<{
   transitions: FinancialAssetTransition[];
-  snapshots: FinancialAssetSnapshot[];
+  /** 取込履歴。省略すると、保有数量を引き継いだ月の注記を表示しない */
+  snapshots?: FinancialAssetSnapshot[];
 }>();
 
 const months = computed(() =>
   props.transitions.map((transition) => ({
     ...transition,
-    carried: getCarriedAccounts(transition.targetMonth, props.snapshots)
+    carried: getCarriedAccounts(transition.targetMonth, props.snapshots ?? [])
       .map((account) => accountLabels[account])
       .join(", "),
   })),

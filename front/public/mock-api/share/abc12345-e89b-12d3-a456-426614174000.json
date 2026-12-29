@@ -1,0 +1,4 @@
+{
+  "dataTypes": ["salary", "financialAsset", "qualification"],
+  "expiresAt": "2027-06-01"
+}

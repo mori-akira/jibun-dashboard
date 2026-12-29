@@ -58,7 +58,7 @@
           </div>
         </template>
         <template #cell-dataTypesBadges="{ row }">
-          <div class="flex flex-nowrap gap-1 overflow-hidden min-w-0">
+          <div class="flex flex-wrap gap-1 py-1 min-w-0">
             <span
               v-for="type in (row.dataTypesBadges as string[])"
               :key="type"
@@ -210,6 +210,7 @@ onMounted(async () => await fetchData());
 
 const dataTypeOptions = [
   { value: SharedLinkDataTypesEnum.Salary, label: "Salary" },
+  { value: SharedLinkDataTypesEnum.FinancialAsset, label: "Financial Asset" },
   { value: SharedLinkDataTypesEnum.Qualification, label: "Qualification" },
   { value: SharedLinkDataTypesEnum.Vocabulary, label: "Vocabulary" },
 ];
