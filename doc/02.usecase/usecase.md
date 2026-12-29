@@ -135,11 +135,15 @@ usecase-beta
         view("ボキャブラリーを参照する")
         edit("ボキャブラリーを更新する")
         quiz("クイズを出題する")
+
+        quizHistory("クイズ履歴")
     end
 
     user --> view
     user --> edit
     user --> quiz
+
+    quizHistory ..> : extend quiz
 ```
 
 ## 単語帳
