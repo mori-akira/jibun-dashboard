@@ -14,9 +14,6 @@ import { getTokenFromStorageState } from "./auth";
 // Bring the data of the test account back to the initial state, through the API.
 // The seed runs all of them before the tests. A test that writes data runs the one of its feature in `afterEach`,
 // so that a failure neither affects the other tests nor its own retry.
-//
-// Send the requests one by one: the AWS account runs at most 10 Lambda functions at a time, and the API returns 503
-// beyond that.
 
 export async function resetUser(baseURL: string) {
   const userName = process.env.E2E_USERNAME;

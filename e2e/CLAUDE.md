@@ -58,7 +58,7 @@ scripts/      # generate-api-client.mjs
 no-auth  (independent)
 setup    (independent)
 seed     → depends on setup
-auth     → depends on seed (2 tests in parallel in CI)
+auth     → depends on seed (3 tests in parallel in CI)
 profile  → depends on auth (changes the user name, so it runs alone)
 teardown → depends on setup
 ```

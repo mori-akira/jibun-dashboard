@@ -12,8 +12,8 @@ export default defineConfig({
   outputDir: path.resolve(__dirname, ".playwright/test-results"),
   timeout: 30000,
   expect: { timeout: 10000 },
-  // the AWS account runs at most 10 Lambda functions at a time, and a page calls up to 7 of them at once
-  workers: headless ? 2 : 1,
+  // CodeBuild has 2 vCPUs: the more tests run at once, the slower each of them gets
+  workers: headless ? 3 : 1,
   fullyParallel: headless ? true : false,
   retries: headless ? 2 : 0,
   use: {

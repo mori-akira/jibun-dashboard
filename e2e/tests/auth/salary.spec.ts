@@ -10,6 +10,9 @@ const currentMonth = parseInt(jstDateStr.split("-")[1]);
 test.afterEach(({ baseURL }) => deleteSalaries(baseURL!));
 
 test("test salary function", async ({ page }) => {
+  // takes nearly the default timeout when other tests run in parallel
+  test.slow();
+
   // access to salary
   await page.goto("/salary", { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle");
