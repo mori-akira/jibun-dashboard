@@ -7,7 +7,16 @@ import { useCommonStore } from "~/stores/common";
 import { useCardbookStore } from "~/stores/cardbook";
 import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
 import { getErrorMessage } from "~/utils/error";
-import { selectQuizCards, getCardbookScopeCount } from "~/utils/cardbookQuiz";
+import {
+  selectQuizCards,
+  getCardbookQuizStatusCounts,
+  getCardbookScopeCount,
+} from "~/utils/cardbookQuiz";
+import {
+  getCardbookQuizSettingsKey,
+  loadQuizSettings,
+  saveQuizSettings,
+} from "~/utils/quizSettings";
 import {
   getCountOptions,
   type QuizDirection,
@@ -30,14 +39,30 @@ export function useCardbookQuiz(cardbookId: string, historyPath?: string) {
     historyPath ?? `/cardbook/${cardbookId}/quiz/history`;
 
   const phase = ref<QuizPhase>("settings");
-  const direction = ref<QuizDirection>("FRONT_TO_BACK");
-  const questionCount = ref(5);
+  const settingsKey = getCardbookQuizSettingsKey(cardbookId);
+  const savedSettings = loadQuizSettings(settingsKey);
+  const direction = ref<QuizDirection>(
+    savedSettings.direction ?? "FRONT_TO_BACK",
+  );
+  const questionCount = ref(savedSettings.questionCount ?? 5);
+  const loaded = ref(false);
   const cards = ref<CardState[]>([]);
   const currentIndex = ref(0);
   const submitted = ref(false);
 
   const scopeCount = computed(() =>
     getCardbookScopeCount(cardbookStore.cardbookCards ?? []),
+  );
+
+  // ストアに別のカードブックのデータが残っている場合があるため、取得が成功するまで null にする
+  const statusCounts = computed(() =>
+    loaded.value
+      ? getCardbookQuizStatusCounts(
+          cardbookStore.cardbookCards ?? [],
+          cardbookStore.quizHistories ?? [],
+          direction.value,
+        )
+      : null,
   );
 
   const countOptions = computed(() => getCountOptions(scopeCount.value));
@@ -77,6 +102,7 @@ export function useCardbookQuiz(cardbookId: string, historyPath?: string) {
           cardbookStore.fetchCardbookCards(cardbookId),
           cardbookStore.fetchQuizHistories(cardbookId),
         ]);
+        loaded.value = true;
       } catch (err) {
         console.error(err);
         commonStore.addErrorMessage(getErrorMessage(err));
@@ -85,6 +111,10 @@ export function useCardbookQuiz(cardbookId: string, historyPath?: string) {
   }
 
   function onStartQuiz() {
+    saveQuizSettings(settingsKey, {
+      direction: direction.value,
+      questionCount: questionCount.value,
+    });
     const selected = selectQuizCards(
       cardbookStore.cardbookCards ?? [],
       cardbookStore.quizHistories ?? [],
@@ -163,6 +193,7 @@ export function useCardbookQuiz(cardbookId: string, historyPath?: string) {
     isLoading,
     // computed
     scopeCount,
+    statusCounts,
     countOptions,
     currentCard,
     allAnswered,

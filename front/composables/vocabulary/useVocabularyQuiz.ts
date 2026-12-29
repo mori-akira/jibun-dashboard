@@ -15,6 +15,11 @@ import {
   type QuizDirection,
   type QuizResult,
 } from "~/utils/vocabularyQuiz";
+import {
+  VOCABULARY_QUIZ_SETTINGS_KEY,
+  loadQuizSettings,
+  saveQuizSettings,
+} from "~/utils/quizSettings";
 
 export type QuizPhase = "settings" | "quiz" | "complete";
 export type CardState = {
@@ -29,9 +34,12 @@ export function useVocabularyQuiz(historyPath = "/vocabulary/quiz/history") {
   const { isLoading, withLoading } = useLoadingQueue();
 
   const phase = ref<QuizPhase>("settings");
-  const selectedTagIds = ref<string[]>([]);
-  const direction = ref<QuizDirection>("FRONT_TO_BACK");
-  const questionCount = ref(5);
+  const savedSettings = loadQuizSettings(VOCABULARY_QUIZ_SETTINGS_KEY);
+  const selectedTagIds = ref<string[]>(savedSettings.tagIds ?? []);
+  const direction = ref<QuizDirection>(
+    savedSettings.direction ?? "FRONT_TO_BACK",
+  );
+  const questionCount = ref(savedSettings.questionCount ?? 5);
   const cards = ref<CardState[]>([]);
   const currentIndex = ref(0);
   const submitted = ref(false);
@@ -90,6 +98,13 @@ export function useVocabularyQuiz(historyPath = "/vocabulary/quiz/history") {
           vocabularyStore.fetchVocabularyTags(),
           vocabularyStore.fetchQuizHistories(),
         ]);
+        // 前回の設定に残っている削除済みのタグを外す
+        const tagIds = new Set(
+          vocabularyStore.vocabularyTags?.map((t) => t.vocabularyTagId),
+        );
+        selectedTagIds.value = selectedTagIds.value.filter((id) =>
+          tagIds.has(id),
+        );
       } catch (err) {
         console.error(err);
         commonStore.addErrorMessage(getErrorMessage(err));
@@ -104,6 +119,11 @@ export function useVocabularyQuiz(historyPath = "/vocabulary/quiz/history") {
   }
 
   function onStartQuiz() {
+    saveQuizSettings(VOCABULARY_QUIZ_SETTINGS_KEY, {
+      tagIds: selectedTagIds.value,
+      direction: direction.value,
+      questionCount: questionCount.value,
+    });
     const selected = selectQuizVocabularies(
       vocabularyStore.vocabularies ?? [],
       vocabularyStore.quizHistories ?? [],

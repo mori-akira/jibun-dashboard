@@ -3,14 +3,18 @@ import type {
   CardbookQuizHistory,
 } from "~/generated/api/client/api";
 import { shuffle } from "./rand";
-import type { QuizDirection, QuizResult } from "./vocabularyQuiz";
+import type {
+  QuizDirection,
+  QuizResult,
+  QuizStatusCounts,
+} from "./vocabularyQuiz";
 
-export function selectQuizCards(
+/** カードを、対象方向の最新の回答結果で分類する。 */
+function classifyCards(
   cards: CardbookCard[],
   histories: CardbookQuizHistory[],
-  questionCount: number,
   direction: QuizDirection,
-): CardbookCard[] {
+) {
   const latestResultMap = new Map<string, QuizResult>();
   const sorted = [...histories].sort(
     (a, b) =>
@@ -37,11 +41,42 @@ export function selectQuizCards(
     else correct.push(card);
   }
 
+  return { neverAnswered, incorrect, correct };
+}
+
+export function selectQuizCards(
+  cards: CardbookCard[],
+  histories: CardbookQuizHistory[],
+  questionCount: number,
+  direction: QuizDirection,
+): CardbookCard[] {
+  const { neverAnswered, incorrect, correct } = classifyCards(
+    cards,
+    histories,
+    direction,
+  );
   return [
     ...shuffle(neverAnswered),
     ...shuffle(incorrect),
     ...shuffle(correct),
   ].slice(0, questionCount);
+}
+
+export function getCardbookQuizStatusCounts(
+  cards: CardbookCard[],
+  histories: CardbookQuizHistory[],
+  direction: QuizDirection,
+): QuizStatusCounts {
+  const { neverAnswered, incorrect, correct } = classifyCards(
+    cards,
+    histories,
+    direction,
+  );
+  return {
+    unanswered: neverAnswered.length,
+    incorrect: incorrect.length,
+    correct: correct.length,
+  };
 }
 
 export function getCardbookScopeCount(cards: CardbookCard[]): number {

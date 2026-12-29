@@ -34,6 +34,7 @@
         :question-count="questionCount"
         :count-options="countOptions"
         :scope-count="scopeCount"
+        :status-counts="statusCounts"
         :is-loading="isLoading"
         layout="vertical"
         @update:direction="direction = $event"
@@ -111,6 +112,7 @@ const {
   submitted,
   isLoading,
   scopeCount,
+  statusCounts,
   countOptions,
   currentCard,
   allAnswered,

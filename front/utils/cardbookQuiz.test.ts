@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { selectQuizCards, getCardbookScopeCount } from "./cardbookQuiz";
+import {
+  selectQuizCards,
+  getCardbookQuizStatusCounts,
+  getCardbookScopeCount,
+} from "./cardbookQuiz";
 import { getCountOptions } from "./vocabularyQuiz";
 import type {
   CardbookCard,
@@ -29,6 +33,30 @@ const history = (
   correctCount: answers.filter((a) => a.result === "CORRECT").length,
   incorrectCount: answers.filter((a) => a.result === "INCORRECT").length,
   answers,
+});
+
+// --- getCardbookQuizStatusCounts ---
+
+describe("getCardbookQuizStatusCounts", () => {
+  it("対象方向の最新の結果で数え、削除済みのカードは含めない", () => {
+    const cards = [card("1"), card("2"), card("3")];
+    const histories = [
+      history("2024-01-01T00:00:00Z", "FRONT_TO_BACK", [
+        { cardId: "1", result: "INCORRECT" },
+        { cardId: "2", result: "INCORRECT" },
+      ]),
+      history("2024-06-01T00:00:00Z", "FRONT_TO_BACK", [
+        { cardId: "1", result: "CORRECT" },
+        { cardId: "deleted", result: "CORRECT" },
+      ]),
+    ];
+    expect(
+      getCardbookQuizStatusCounts(cards, histories, "FRONT_TO_BACK"),
+    ).toEqual({ unanswered: 1, incorrect: 1, correct: 1 });
+    expect(
+      getCardbookQuizStatusCounts(cards, histories, "BACK_TO_FRONT"),
+    ).toEqual({ unanswered: 3, incorrect: 0, correct: 0 });
+  });
 });
 
 // --- getCardbookScopeCount ---
