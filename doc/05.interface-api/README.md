@@ -33,6 +33,8 @@ All URIs are relative to *http://localhost:4011*
 *FinancialAssetApi* | [**putFinancialAssetHoldingsById**](Apis/FinancialAssetApi.md#putFinancialAssetHoldingsById) | **PUT** /financial-assets/holdings/{securityId} | 保有更新(銘柄ID) |
 *FinancialAssetApi* | [**putFinancialAssetSecuritiesById**](Apis/FinancialAssetApi.md#putFinancialAssetSecuritiesById) | **PUT** /financial-assets/securities/{securityId} | 銘柄更新(ID) |
 *FinancialAssetApi* | [**putFinancialAssetSnapshots**](Apis/FinancialAssetApi.md#putFinancialAssetSnapshots) | **PUT** /financial-assets/snapshots/{account}/{baseDate} | 取込登録 |
+| *NotificationApi* | [**deleteNotificationSubscriptions**](Apis/NotificationApi.md#deleteNotificationSubscriptions) | **DELETE** /notifications/subscriptions/{subscriptionId} | プッシュ通知購読解除 |
+*NotificationApi* | [**putNotificationSubscriptions**](Apis/NotificationApi.md#putNotificationSubscriptions) | **PUT** /notifications/subscriptions | プッシュ通知購読登録 |
 | *QualificationApi* | [**deleteQualificationsById**](Apis/QualificationApi.md#deleteQualificationsById) | **DELETE** /qualifications/{qualificationId} | 資格情報削除(ID) |
 *QualificationApi* | [**getQualifications**](Apis/QualificationApi.md#getQualifications) | **GET** /qualifications | 資格情報取得 |
 *QualificationApi* | [**getQualificationsById**](Apis/QualificationApi.md#getQualificationsById) | **GET** /qualifications/{qualificationId} | 資格情報取得(ID) |
@@ -131,6 +133,9 @@ All URIs are relative to *http://localhost:4011*
  - [postSalaryOcrTasks_request](./Models/postSalaryOcrTasks_request.md)
  - [postUploadUrl_request](./Models/postUploadUrl_request.md)
  - [postVocabularies_request](./Models/postVocabularies_request.md)
+ - [pushSubscriptionBase](./Models/pushSubscriptionBase.md)
+ - [pushSubscriptionBase_keys](./Models/pushSubscriptionBase_keys.md)
+ - [pushSubscriptionId](./Models/pushSubscriptionId.md)
  - [qualification](./Models/qualification.md)
  - [qualificationBase](./Models/qualificationBase.md)
  - [qualificationId](./Models/qualificationId.md)
@@ -144,6 +149,7 @@ All URIs are relative to *http://localhost:4011*
  - [setting_financialAsset](./Models/setting_financialAsset.md)
  - [setting_qualification](./Models/setting_qualification.md)
  - [setting_salary](./Models/setting_salary.md)
+ - [setting_weight](./Models/setting_weight.md)
  - [sharedLink](./Models/sharedLink.md)
  - [sharedLinkBase](./Models/sharedLinkBase.md)
  - [sharedLinkToken](./Models/sharedLinkToken.md)
