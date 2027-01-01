@@ -78,29 +78,28 @@
         />
       </div>
       <h3 class="font-cursive font-bold text-center mb-2">Add Card</h3>
-      <TextBox
-        v-model="newFront"
-        label="Term"
-        required
-        wrapper-class="mt-4 w-full justify-center"
-        label-class="ml-2 font-cursive"
-        input-wrapper-class="flex-1 mr-4"
-      />
-      <Button
-        type="action"
-        wrapper-class="flex justify-center mt-6 mb-2"
-        :disabled="!newFront.trim() || isLoading"
-        @click:button="onAddCard"
-      >
-        <Icon name="tabler:plus" class="adjust-icon-4" />
-        <span class="ml-2">Add</span>
-      </Button>
+      <CardForm mobile @submit="onAddCard">
+        <template #button="{ disabled, submit }">
+          <Button
+            type="action"
+            wrapper-class="flex justify-center mt-6 mb-2"
+            :disabled="disabled || isLoading"
+            @click:button="submit"
+          >
+            <Icon name="tabler:plus" class="adjust-icon-4" />
+            <span class="ml-2">Add</span>
+          </Button>
+        </template>
+      </CardForm>
     </ModalWindow>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { CardbookCard } from "~/generated/api/client/api";
+import type {
+  CardbookCard,
+  CardbookCardBase,
+} from "~/generated/api/client/api";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
 import DataTable from "~/components/common/DataTable.vue";
@@ -110,7 +109,7 @@ import InformationForm from "~/components/common/InformationForm.vue";
 import type { ItemDef } from "~/components/common/InformationForm.vue";
 import Button from "~/components/common/Button.vue";
 import IconButton from "~/components/common/IconButton.vue";
-import TextBox from "~/components/common/TextBox.vue";
+import CardForm from "~/components/cardbook/CardForm.vue";
 import { useCommonStore } from "~/stores/common";
 import { useCardbookStore } from "~/stores/cardbook";
 import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
@@ -198,19 +197,15 @@ function onClickRow(row: CardRow) {
 
 // Add modal
 const showAddModal = ref(false);
-const newFront = ref("");
 
 function onCloseAddModal() {
   showAddModal.value = false;
-  newFront.value = "";
 }
 
-async function onAddCard() {
+async function onAddCard(card: CardbookCardBase) {
   await withLoading(async () => {
     try {
-      await cardbookStore.postCardbookCard(cardbookId, {
-        front: newFront.value.trim(),
-      });
+      await cardbookStore.postCardbookCard(cardbookId, card);
       await cardbookStore.fetchCardbookCards(cardbookId);
       onCloseAddModal();
     } catch (err) {

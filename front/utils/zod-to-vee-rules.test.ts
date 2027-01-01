@@ -63,6 +63,29 @@ describe("zodToVeeRules", () => {
     );
   });
 
+  it("URL チェック", () => {
+    const rules = zodToVeeRules(z.string().url());
+
+    for (const value of [
+      "example.com",
+      "https://",
+      "https://example.com/a b",
+      "ftp://example.com",
+      "javascript:alert(1)",
+    ]) {
+      expect(rules[1]?.(value, {} as FieldValidationMetaInfo)).toBe(
+        "Please enter a valid URL.",
+      );
+    }
+    for (const value of [
+      "https://example.com",
+      "http://localhost:3000/a?b=c#d",
+      "https://ja.wikipedia.org/wiki/資格",
+    ]) {
+      expect(rules[1]?.(value, {} as FieldValidationMetaInfo)).toBe(true);
+    }
+  });
+
   it("正規表現チェック", () => {
     const schema = z.string().regex(/^[a-z]+$/);
     const rules = zodToVeeRules(schema);

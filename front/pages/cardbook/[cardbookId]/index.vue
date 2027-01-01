@@ -68,31 +68,19 @@
       <div class="flex justify-end">
         <IconButton type="cancel" icon-class="w-6 h-6" @click:button="onCloseAddModal" />
       </div>
-      <TextBox
-        v-model="newFront"
-        label="Term"
-        required
-        wrapper-class="mt-4 w-full justify-center"
-        label-class="w-40 ml-4 font-cursive"
-        input-wrapper-class="w-1/2"
-      />
-      <TextArea
-        v-model="newBack"
-        label="Description"
-        :rows="4"
-        wrapper-class="mt-4 w-full justify-center items-start"
-        label-class="w-40 ml-4 font-cursive mt-1"
-        input-wrapper-class="w-1/2"
-      />
-      <Button
-        type="action"
-        wrapper-class="flex justify-center mt-8 mb-4"
-        :disabled="!newFront.trim() || isLoading"
-        @click:button="onAddCard"
-      >
-        <Icon name="tabler:plus" class="adjust-icon-4" />
-        <span class="ml-2">Add</span>
-      </Button>
+      <CardForm @submit="onAddCard">
+        <template #button="{ disabled, submit }">
+          <Button
+            type="action"
+            wrapper-class="flex justify-center mt-8 mb-4"
+            :disabled="disabled || isLoading"
+            @click:button="submit"
+          >
+            <Icon name="tabler:plus" class="adjust-icon-4" />
+            <span class="ml-2">Add</span>
+          </Button>
+        </template>
+      </CardForm>
     </ModalWindow>
 
     <!-- Edit Card Modal -->
@@ -104,34 +92,26 @@
       <div class="flex justify-end">
         <IconButton type="cancel" icon-class="w-6 h-6" @click:button="onCloseEditCardModal" />
       </div>
-      <TextBox
-        v-model="editFront"
-        label="Term"
-        required
-        wrapper-class="mt-4 w-full justify-center"
-        label-class="w-40 ml-4 font-cursive"
-        input-wrapper-class="w-1/2"
-      />
-      <TextArea
-        v-model="editBack"
-        label="Description"
-        :rows="4"
-        wrapper-class="mt-4 w-full justify-center items-start"
-        label-class="w-40 ml-4 font-cursive mt-1"
-        input-wrapper-class="w-1/2"
-      />
-      <div class="mt-8 mb-4 flex justify-center">
-        <Button
-          type="action"
-          size="small"
-          button-class="w-28"
-          :disabled="!editFront.trim() || isLoading"
-          @click:button="onUpdateCard"
-        >
-          <Icon name="tabler:database-share" class="text-base translate-y-0.5" />
-          <span class="font-bold ml-2">Save</span>
-        </Button>
-      </div>
+      <CardForm
+        v-if="editCard"
+        :card="editCard"
+        @submit="onUpdateCard"
+      >
+        <template #button="{ disabled, submit }">
+          <div class="mt-8 mb-4 flex justify-center">
+            <Button
+              type="action"
+              size="small"
+              button-class="w-28"
+              :disabled="disabled || isLoading"
+              @click:button="submit"
+            >
+              <Icon name="tabler:database-share" class="text-base translate-y-0.5" />
+              <span class="font-bold ml-2">Save</span>
+            </Button>
+          </div>
+        </template>
+      </CardForm>
     </ModalWindow>
 
     <!-- Confirm Dialog -->
@@ -148,7 +128,10 @@
 </template>
 
 <script setup lang="ts">
-import type { CardbookCard } from "~/generated/api/client/api";
+import type {
+  CardbookCard,
+  CardbookCardBase,
+} from "~/generated/api/client/api";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
 import Button from "~/components/common/Button.vue";
@@ -156,9 +139,8 @@ import DataTable from "~/components/common/DataTable.vue";
 import type { ColumnDef, SortDef } from "~/components/common/DataTable.vue";
 import ModalWindow from "~/components/common/ModalWindow.vue";
 import IconButton from "~/components/common/IconButton.vue";
-import TextBox from "~/components/common/TextBox.vue";
-import TextArea from "~/components/common/TextArea.vue";
 import Dialog from "~/components/common/Dialog.vue";
+import CardForm from "~/components/cardbook/CardForm.vue";
 import { useCommonStore } from "~/stores/common";
 import { useCardbookStore } from "~/stores/cardbook";
 import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
@@ -272,8 +254,6 @@ const columnDefs: ColumnDef<CardRow>[] = [
       );
       if (!card) return;
       editCard.value = card;
-      editFront.value = card.front;
-      editBack.value = card.back ?? "";
     },
     headerClass: "w-20",
     bodyClass: "h-12",
@@ -296,22 +276,15 @@ const cardRows = computed<CardRow[]>(() =>
 
 // Add card
 const showAddModal = ref(false);
-const newFront = ref("");
-const newBack = ref("");
 
 function onCloseAddModal() {
   showAddModal.value = false;
-  newFront.value = "";
-  newBack.value = "";
 }
 
-async function onAddCard() {
+async function onAddCard(card: CardbookCardBase) {
   await withLoading(async () => {
     try {
-      await cardbookStore.postCardbookCard(cardbookId, {
-        front: newFront.value.trim(),
-        back: newBack.value.trim() || undefined,
-      });
+      await cardbookStore.postCardbookCard(cardbookId, card);
       await cardbookStore.fetchCardbookCards(cardbookId);
       onCloseAddModal();
     } catch (err) {
@@ -323,26 +296,19 @@ async function onAddCard() {
 
 // Edit card
 const editCard = ref<CardbookCard | null>(null);
-const editFront = ref("");
-const editBack = ref("");
 
 function onCloseEditCardModal() {
   editCard.value = null;
-  editFront.value = "";
-  editBack.value = "";
 }
 
-async function onUpdateCard() {
+async function onUpdateCard(card: CardbookCardBase) {
   if (!editCard.value) return;
   await withLoading(async () => {
     try {
       await cardbookStore.putCardbookCard(
         cardbookId,
         editCard.value!.cardId!,
-        {
-          front: editFront.value.trim(),
-          back: editBack.value.trim() || undefined,
-        },
+        card,
       );
       await cardbookStore.fetchCardbookCards(cardbookId);
       onCloseEditCardModal();

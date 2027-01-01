@@ -74,6 +74,14 @@ export function zodToVeeRules(schema: ZodType): GenericValidateFunction[] {
             ? true
             : t("message.validation.email"),
         );
+      } else if (check.format === "url") {
+        // 画面ではリンクとして開くため、http と https に限る
+        rules.push((value) =>
+          /^https?:\/\/\S+$/i.test(value as string) &&
+          URL.canParse(value as string)
+            ? true
+            : "Please enter a valid URL.",
+        );
       }
     }
   }
