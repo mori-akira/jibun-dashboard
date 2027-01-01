@@ -48,6 +48,15 @@ test("test navigation", async ({ page }) => {
     page.getByRole("main").getByText("Vocabulary", { exact: true })
   ).toBeVisible();
 
+  // weight
+  await Promise.all([
+    page.waitForURL("**/weight"),
+    page.getByRole("link", { name: "Weight" }).click(),
+  ]);
+  await expect(
+    page.getByRole("main").getByText("Weight", { exact: true })
+  ).toBeVisible();
+
   // home
   await Promise.all([
     page.waitForURL(""),
@@ -148,6 +157,16 @@ test("test navigation", async ({ page }) => {
   ]);
   await expect(
     page.getByRole("main").getByText("Vocabulary", { exact: true })
+  ).toBeVisible();
+
+  // weight
+  await openMobileMenu(page);
+  await Promise.all([
+    page.waitForURL("**/weight"),
+    page.getByRole("link", { name: "Weight" }).click(),
+  ]);
+  await expect(
+    page.getByRole("main").getByText("Weight", { exact: true })
   ).toBeVisible();
 
   // home

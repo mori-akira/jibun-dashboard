@@ -6,6 +6,7 @@ import {
   SharedLinkApi,
   UserApi,
   VocabularyApi,
+  WeightApi,
 } from "../../generated/api/client/api";
 import { Configuration } from "../../generated/api/client/configuration";
 
@@ -73,6 +74,14 @@ export async function deleteCardbooks(baseURL: string) {
   const { data: cardbooks } = await api.getCardbooks();
   for (const { cardbookId } of cardbooks) {
     await api.deleteCardbooksById(cardbookId!);
+  }
+}
+
+export async function deleteWeights(baseURL: string) {
+  const api = new WeightApi(createConfig(baseURL));
+  const { data: weights } = await api.getWeights();
+  for (const { targetDate } of weights) {
+    await api.deleteWeights(targetDate);
   }
 }
 

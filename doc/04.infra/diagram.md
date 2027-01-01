@@ -31,6 +31,7 @@ flowchart LR
     DDBV["Vocabulary<br>vocabularies / vocabulary-tags<br>vocabulary-quiz-histories / vocabulary-check-results"]
     DDBCB["Cardbook<br>cardbooks / cardbook-cards<br>cardbook-quiz-histories / cardbook-check-results"]
     DDBFA["Financial Asset<br>financial-asset-snapshots / financial-asset-securities<br>financial-asset-prices / financial-asset-price-tasks"]
+    DDBW["Weight<br>weights"]
   end
 
   subgraph BATCH["Batch Processing"]
@@ -68,6 +69,7 @@ flowchart LR
   ARS --> DDBV
   ARS --> DDBCB
   ARS --> DDBFA
+  ARS --> DDBW
   ARS --> S3_UP
 
   %% 給与OCRバッチフロー

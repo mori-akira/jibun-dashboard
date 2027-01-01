@@ -177,3 +177,31 @@ usecase-beta
 
     quizHistory ..> : extend quiz
 ```
+
+## 体重
+
+```mermaid
+usecase-beta
+    direction LR
+
+    actor user("ユーザ")
+
+    systemBoundary "体重"
+        view("体重を参照する")
+        edit("体重を更新する")
+
+        calendar("カレンダー")
+        transition("推移グラフ")
+        record("体重の記録・修正")
+        delete("体重の削除")
+    end
+
+    user --> view
+    user --> edit
+
+    view ..> : include calendar
+    view ..> : include transition
+
+    record ..> : extend edit
+    delete ..> : extend edit
+```

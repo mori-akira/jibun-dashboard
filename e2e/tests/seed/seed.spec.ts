@@ -9,5 +9,6 @@ test("seed data", async ({ baseURL }) => {
   await cleanup.deleteQualifications(baseURL!);
   await cleanup.deleteVocabularies(baseURL!);
   await cleanup.deleteCardbooks(baseURL!);
+  await cleanup.deleteWeights(baseURL!);
   await cleanup.deleteSharedLinks(baseURL!);
 });
