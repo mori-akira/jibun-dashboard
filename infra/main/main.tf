@@ -556,6 +556,24 @@ module "api_financialasset" {
   ]
 }
 
+module "api_weight" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "weight"
+
+  dynamodb_actions = [
+    "dynamodb:GetItem",
+    "dynamodb:Query",
+    "dynamodb:PutItem",
+    "dynamodb:DeleteItem",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["weights"].table_arn,
+  ]
+}
+
 module "apigateway" {
   source               = "./modules/apigateway"
   region               = var.region
@@ -685,6 +703,16 @@ module "apigateway" {
         "PUT /api/v1/financial-assets/securities/{securityId}",
         "POST /api/v1/financial-assets/price-tasks",
         "GET /api/v1/financial-assets/price-tasks/{taskId}",
+      ]
+      authorization = "JWT"
+    }
+    weight = {
+      function_name = module.api_weight.function_name
+      invoke_arn    = module.api_weight.invoke_arn
+      route_keys = [
+        "GET /api/v1/weights",
+        "PUT /api/v1/weights/{targetDate}",
+        "DELETE /api/v1/weights/{targetDate}",
       ]
       authorization = "JWT"
     }
