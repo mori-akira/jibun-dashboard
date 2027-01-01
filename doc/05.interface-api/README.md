@@ -78,6 +78,9 @@ All URIs are relative to *http://localhost:4011*
 *VocabularyApi* | [**putVocabulariesById**](Apis/VocabularyApi.md#putVocabulariesById) | **PUT** /vocabularies/{vocabularyId} | ボキャブラリー更新(ID) |
 *VocabularyApi* | [**putVocabularyCheckResultStatusById**](Apis/VocabularyApi.md#putVocabularyCheckResultStatusById) | **PUT** /vocabulary-check-results/{checkResultId}/status | ボキャブラリーチェック結果ステータス更新(ID) |
 *VocabularyApi* | [**putVocabularyTagsById**](Apis/VocabularyApi.md#putVocabularyTagsById) | **PUT** /vocabulary-tags/{vocabularyTagId} | ボキャブラリータグ更新(ID) |
+| *WeightApi* | [**deleteWeights**](Apis/WeightApi.md#deleteWeights) | **DELETE** /weights/{targetDate} | 体重記録削除 |
+*WeightApi* | [**getWeights**](Apis/WeightApi.md#getWeights) | **GET** /weights | 体重記録取得 |
+*WeightApi* | [**putWeights**](Apis/WeightApi.md#putWeights) | **PUT** /weights/{targetDate} | 体重記録登録 |
 
 
 <a name="documentation-for-models"></a>
@@ -163,6 +166,9 @@ All URIs are relative to *http://localhost:4011*
  - [vocabularyTag](./Models/vocabularyTag.md)
  - [vocabularyTagBase](./Models/vocabularyTagBase.md)
  - [vocabularyTagId](./Models/vocabularyTagId.md)
+ - [weight](./Models/weight.md)
+ - [weightBase](./Models/weightBase.md)
+ - [weightId](./Models/weightId.md)
 
 
 <a name="documentation-for-authorization"></a>
