@@ -202,6 +202,8 @@ func TestGetShareSetting(t *testing.T) {
 				UserID:        userID,
 				Salary:        &repository.SalarySetting{FinancialYearStartMonth: ptr(1)},
 				Qualification: &repository.QualificationSetting{RankAColor: ptr("#000000")},
+				// must not be in the response
+				Weight: &repository.WeightSetting{ReminderTimes: []string{"07:00"}},
 			},
 		}
 		rec := testutil.Do(newServer(t, repo), http.MethodGet, "/api/v1/share/"+token+"/setting", "", "")

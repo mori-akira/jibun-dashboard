@@ -45,7 +45,8 @@ func SettingItem(userID string) repository.SettingItem {
 }
 
 // Setting converts a stored setting to the API model, filling in the default of each missing value.
-// A nil item gives the default setting. The result has no userId; callers set it when they need it.
+// A nil item gives the default setting. The result has neither userId nor weight, because the public Share API
+// returns it as it is; the Setting API adds them.
 func Setting(item *repository.SettingItem) openapi.Setting {
 	var salary repository.SalarySetting
 	var financialAsset repository.FinancialAssetSetting

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -58,7 +59,7 @@ func do(h http.Handler, method, user, body string) *httptest.ResponseRecorder {
 	return testutil.Do(h, method, "/api/v1/settings", user, body)
 }
 
-const defaultJSON = `{"userId":"user-1","salary":{"financialYearStartMonth":4,"transitionItemCount":5,"compareDataColors":["#EEBB44","#EE88EE","#44DDDD"]},"financialAsset":{"stockColor":"#2A78D6","etfColor":"#EB6834","fundColor":"#1BAF7A"},"qualification":{"rankAColor":"#2B7FFF","rankBColor":"#18CB56","rankCColor":"#FF6900","rankDColor":"#F0B100"}}`
+const defaultJSON = `{"userId":"user-1","salary":{"financialYearStartMonth":4,"transitionItemCount":5,"compareDataColors":["#EEBB44","#EE88EE","#44DDDD"]},"financialAsset":{"stockColor":"#2A78D6","etfColor":"#EB6834","fundColor":"#1BAF7A"},"qualification":{"rankAColor":"#2B7FFF","rankBColor":"#18CB56","rankCColor":"#FF6900","rankDColor":"#F0B100"},"weight":{"reminderTimes":[]}}`
 
 func TestGetSettings(t *testing.T) {
 	t.Run("saves and returns the default for a new user", func(t *testing.T) {
@@ -76,6 +77,14 @@ func TestGetSettings(t *testing.T) {
 		}}
 		rec := do(newServer(t, store), http.MethodGet, "user-1", "")
 		testutil.AssertJSON(t, rec, http.StatusOK, strings.Replace(defaultJSON, `"financialYearStartMonth":4`, `"financialYearStartMonth":1`, 1))
+	})
+
+	t.Run("returns the reminder times", func(t *testing.T) {
+		store := &fakeStore{items: map[string]repository.SettingItem{
+			"user-1": {UserID: "user-1", Weight: &repository.WeightSetting{ReminderTimes: []string{"07:00", "23:00"}}},
+		}}
+		rec := do(newServer(t, store), http.MethodGet, "user-1", "")
+		testutil.AssertJSON(t, rec, http.StatusOK, strings.Replace(defaultJSON, `"reminderTimes":[]`, `"reminderTimes":["07:00","23:00"]`, 1))
 	})
 
 	t.Run("returns the setting saved by a concurrent request", func(t *testing.T) {
@@ -122,6 +131,33 @@ func TestPutSettings(t *testing.T) {
 		}
 		if _, ok := store.items["someone-else"]; ok {
 			t.Error("saved the setting of the userId in the body")
+		}
+	})
+
+	t.Run("reminder times", func(t *testing.T) {
+		for _, tt := range []struct {
+			name, times string
+			status      int
+			want        []string
+		}{
+			{"are saved in order", `"23:00","07:00"`, http.StatusNoContent, []string{"07:00", "23:00"}},
+			{"can be empty", ``, http.StatusNoContent, nil},
+			{"must be unique", `"07:00","23:00","07:00"`, http.StatusBadRequest, nil},
+			{"must be a time", `"24:00"`, http.StatusBadRequest, nil},
+			{"are at most 5", `"01:00","02:00","03:00","04:00","05:00","06:00"`, http.StatusBadRequest, nil},
+		} {
+			t.Run(tt.name, func(t *testing.T) {
+				store := &fakeStore{items: map[string]repository.SettingItem{}}
+				rec := do(newServer(t, store), http.MethodPut, "user-1", strings.TrimSuffix(body, "}")+`,"weight":{"reminderTimes":[`+tt.times+`]}}`)
+				testutil.AssertStatus(t, rec, tt.status)
+				item, saved := store.items["user-1"]
+				if saved != (tt.status == http.StatusNoContent) {
+					t.Fatalf("saved = %v", saved)
+				}
+				if saved && !slices.Equal(item.Weight.ReminderTimes, tt.want) {
+					t.Errorf("saved %v, want %v", item.Weight.ReminderTimes, tt.want)
+				}
+			})
 		}
 	})
 

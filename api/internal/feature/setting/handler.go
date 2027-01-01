@@ -4,6 +4,7 @@ package setting
 import (
 	"context"
 	"net/http"
+	"slices"
 
 	"github.com/mori-akira/jibun-dashboard/api/internal/app"
 	"github.com/mori-akira/jibun-dashboard/api/internal/apperror"
@@ -84,7 +85,21 @@ func (h *Handler) GetSettings(ctx context.Context, _ gen.GetSettingsRequestObjec
 	}
 	s := defaults.Setting(item)
 	s.UserId = &userID
+	s.Weight = toWeight(item)
 	return gen.GetSettings200JSONResponse(s), nil
+}
+
+// toWeight returns the weight setting, without reminders when the user has not set any.
+func toWeight(item *repository.SettingItem) *struct {
+	ReminderTimes []string `json:"reminderTimes"`
+} {
+	times := []string{}
+	if item != nil && item.Weight != nil && item.Weight.ReminderTimes != nil {
+		times = item.Weight.ReminderTimes
+	}
+	return &struct {
+		ReminderTimes []string `json:"reminderTimes"`
+	}{times}
 }
 
 // PutSettings replaces the user's setting. The userId in the body is ignored.
@@ -115,6 +130,13 @@ func (h *Handler) PutSettings(ctx context.Context, req gen.PutSettingsRequestObj
 			RankCColor: &b.Qualification.RankCColor,
 			RankDColor: &b.Qualification.RankDColor,
 		},
+	}
+	if b.Weight != nil {
+		times := slices.Sorted(slices.Values(b.Weight.ReminderTimes))
+		if len(slices.Compact(slices.Clone(times))) != len(times) {
+			return nil, apperror.BadRequest("Reminder times must not be duplicated.")
+		}
+		item.Weight = &repository.WeightSetting{ReminderTimes: times}
 	}
 	if err := h.Settings.Put(ctx, item); err != nil {
 		return nil, err

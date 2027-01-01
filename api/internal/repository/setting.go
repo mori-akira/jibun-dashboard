@@ -13,6 +13,7 @@ type SettingItem struct {
 	Salary         *SalarySetting         `dynamodbav:"salary"`
 	FinancialAsset *FinancialAssetSetting `dynamodbav:"financialAsset"`
 	Qualification  *QualificationSetting  `dynamodbav:"qualification"`
+	Weight         *WeightSetting         `dynamodbav:"weight,omitempty"`
 }
 
 type SalarySetting struct {
@@ -32,6 +33,11 @@ type QualificationSetting struct {
 	RankBColor *string `dynamodbav:"rankBColor"`
 	RankCColor *string `dynamodbav:"rankCColor"`
 	RankDColor *string `dynamodbav:"rankDColor"`
+}
+
+// WeightSetting is also read by the weight-reminder batch.
+type WeightSetting struct {
+	ReminderTimes []string `dynamodbav:"reminderTimes"` // HH:mm in JST
 }
 
 type SettingRepository struct {

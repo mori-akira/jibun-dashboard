@@ -16,6 +16,7 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/cardbook"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/file"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/financialasset"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/notification"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/qualification"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/resource"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/salary"
@@ -33,6 +34,7 @@ func main() {
 		cardbook.Mount,
 		file.Mount,
 		financialasset.Mount,
+		notification.Mount,
 		qualification.Mount,
 		resource.Mount,
 		salary.Mount,

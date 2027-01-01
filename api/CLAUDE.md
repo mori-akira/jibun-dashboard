@@ -39,7 +39,7 @@ local/                    — Local environment (Docker Compose, Terraform for t
 ```
 
 `<resource>` is the OpenAPI tag in lower case without separators:
-cardbook, file, financialasset, qualification, resource, salary, setting, share, sharedlink, user, vocabulary, weight.
+cardbook, file, financialasset, notification, qualification, resource, salary, setting, share, sharedlink, user, vocabulary, weight.
 
 - Package by feature, not by layer. The only layer shared across features is `repository/`,
   because some features read other features' tables (e.g. share reads salaries and qualifications).
