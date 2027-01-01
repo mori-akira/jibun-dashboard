@@ -21,7 +21,9 @@ Monorepo containing frontend, backend, batch jobs, infrastructure, and supportin
 │   ├ vocabulary-check/         — Vocabulary quiz batch
 │   ├ qualification-expiry-check/ — Qualification expiry notifications
 │   ├ cardbook-check/           — Cardbook check batch
-│   └ financial-asset-price-update/ — Fund price update (daily and on request)
+│   ├ financial-asset-price-update/ — Fund price update (daily and on request)
+│   ├ push-notification/        — Send push notifications (Web Push) for the other features
+│   └ weight-reminder/          — Remind users to record their weight
 ├ e2e/      — Playwright end-to-end tests (TypeScript)
 └ tool/     — Go development utilities
     ├ dev-jwt/               — Generate a local JWT for api/cmd/local

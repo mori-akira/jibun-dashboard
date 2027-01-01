@@ -24,6 +24,10 @@ jobs:
             filter: cardbook-check
           - name: financial-asset-price-update
             filter: financial-asset-price-update
+          - name: push-notification
+            filter: push-notification
+          - name: weight-reminder
+            filter: weight-reminder
 
     steps:
       - name: Checkout
@@ -44,6 +48,10 @@ jobs:
               - "batch/cardbook-check/**"
             financial-asset-price-update:
               - "batch/financial-asset-price-update/**"
+            push-notification:
+              - "batch/push-notification/**"
+            weight-reminder:
+              - "batch/weight-reminder/**"
 
       - name: No Changes Notification
         if: steps.filter_changes.outputs[matrix.batch.filter] != 'true'

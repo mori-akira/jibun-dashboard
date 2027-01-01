@@ -334,6 +334,10 @@ jobs:
             filter: cardbook-check
           - name: financial-asset-price-update
             filter: financial-asset-price-update
+          - name: push-notification
+            filter: push-notification
+          - name: weight-reminder
+            filter: weight-reminder
 
     env:
       ROLE_ARN: arn:aws:iam::${{ secrets.AWS_ID }}:role/${{ secrets.ROLE_NAME }}
@@ -366,6 +370,12 @@ jobs:
             financial-asset-price-update:
               - ".github/workflows/cd.yaml"
               - "batch/financial-asset-price-update/**"
+            push-notification:
+              - ".github/workflows/cd.yaml"
+              - "batch/push-notification/**"
+            weight-reminder:
+              - ".github/workflows/cd.yaml"
+              - "batch/weight-reminder/**"
 
       - name: No Changes Notification
         if: steps.filter_changes.outputs[matrix.batch.filter] != 'true'

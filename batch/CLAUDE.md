@@ -11,6 +11,8 @@ Python AWS Lambda functions. Each job is self-contained under its own subdirecto
 | `cardbook-check/` | Scheduled (EventBridge) | Scan all users' cardbook cards → check quality via Bedrock (duplicates scoped per cardbook) → save results to `cardbook_check_results` |
 | `qualification-expiry-check/` | Scheduled (EventBridge) | Scan `qualifications` table for `expirationDate < today` → set `status = "expired"` |
 | `financial-asset-price-update/` | Scheduled (EventBridge) and SQS (ReportBatchItemFailures) | Fetch the latest fund prices from the Mitsubishi UFJ Asset Management API → save those of the eMAXIS funds to `financial_asset_prices`: of every user on schedule, or of the requesting user for a task in `financial_asset_price_tasks` |
+| `push-notification/` | SQS (ReportBatchItemFailures) | Send a message `{"userId", "title", "body", "url", "tag"}` of the queue to every device of the user in `push_subscriptions` by Web Push → delete the subscriptions that have expired. To send a notification from another feature, put a message in this queue |
+| `weight-reminder/` | Scheduled (EventBridge, every minute) | Find the users whose `weight.reminderTimes` in `settings` has the scheduled time → put a message in the queue of `push-notification` for those without a weight of the day |
 
 ## Deployment
 
@@ -25,7 +27,7 @@ Python AWS Lambda functions. Each job is self-contained under its own subdirecto
 <job>/
   index.py          # lambda_handler entry point
   test_index.py     # unit tests (pytest)
-  requirements.in   # direct dependencies (boto3)
+  requirements.in   # direct dependencies (boto3; pywebpush in push-notification)
   requirements.txt  # pinned with uv pip compile from requirements.in
   prompts/          # Bedrock prompt files (salary-ocr, vocabulary-check only)
 ```
