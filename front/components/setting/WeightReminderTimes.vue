@@ -44,10 +44,6 @@
     <p v-if="errorMessage" class="mt-2 text-center text-[0.8rem] text-[#f33]">
       {{ errorMessage }}
     </p>
-    <p class="mt-2 text-center text-[0.8rem] text-[#666]">
-      Notifies you at these times (JST) if the day's weight is not recorded. Up
-      to {{ MAX_REMINDER_TIMES }} times.
-    </p>
   </div>
 </template>
 

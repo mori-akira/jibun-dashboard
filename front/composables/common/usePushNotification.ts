@@ -5,7 +5,8 @@ import { sleep } from "~/utils/sleep";
 /** この端末のプッシュ通知の状態。denied は、ブラウザや OS の設定で拒否されていることを表す。 */
 export type PushNotificationStatus = "on" | "off" | "denied" | "unsupported";
 
-const SERVICE_WORKER_TIMEOUT_MS = 5000;
+// 初回は全画面のファイルをキャッシュし終えるまで使えず、通信が速くても8秒ほどかかる
+const SERVICE_WORKER_TIMEOUT_MS = 60000;
 const LOGOUT_API_TIMEOUT_MS = 3000;
 
 export const usePushNotification = () => {
@@ -20,7 +21,7 @@ export const usePushNotification = () => {
     "PushManager" in window &&
     "Notification" in window;
 
-  /** Service Worker の登録を取得する。初回の表示では登録が終わっていないことがあるため、少し待つ。 */
+  /** Service Worker の登録を取得する。初回の表示では準備が終わっていないため、終わるまで待つ。 */
   const getRegistration = async () => {
     if (import.meta.dev) {
       // 開発サーバーは sw.js を作らないため、通知の処理だけを登録する

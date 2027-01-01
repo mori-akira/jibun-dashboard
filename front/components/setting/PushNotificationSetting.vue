@@ -30,6 +30,8 @@ const { getStatus, enable, disable } = usePushNotification();
 const status = ref<PushNotificationStatus>();
 const note = computed(() => {
   switch (status.value) {
+    case undefined:
+      return "Preparing...";
     case "unsupported":
       return "Not available in this browser. On iPhone, add this app to the Home Screen and open it from there.";
     case "denied":
