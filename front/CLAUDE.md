@@ -45,6 +45,7 @@ components/
   mobile/       # Mobile-specific header / navigation
   qualification/# Qualification feature components
   salary/       # Salary feature components
+  weight/       # Weight feature components
 composables/    # Vue composables (auth, API client, dialogs, polling, etc.)
 generated/api/  # Auto-generated API client (do NOT edit manually)
 layouts/        # default.vue (desktop), mobile.vue (mobile)

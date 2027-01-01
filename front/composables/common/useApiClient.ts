@@ -10,6 +10,7 @@ import {
   SharedLinkApi,
   UserApi,
   VocabularyApi,
+  WeightApi,
 } from "~/generated/api/client/api";
 import { useAuth } from "~/composables/common/useAuth";
 
@@ -37,6 +38,7 @@ export const useApiClient = () => {
   const getSharedLinkApi = () => new SharedLinkApi(getConfiguration());
   const getUserApi = () => new UserApi(getConfiguration());
   const getVocabularyApi = () => new VocabularyApi(getConfiguration());
+  const getWeightApi = () => new WeightApi(getConfiguration());
 
   return {
     getConfiguration,
@@ -50,5 +52,6 @@ export const useApiClient = () => {
     getSharedLinkApi,
     getUserApi,
     getVocabularyApi,
+    getWeightApi,
   };
 };

@@ -73,6 +73,16 @@
             <span class="font-cursive ml-2">Cardbook</span>
           </NuxtLink>
         </li>
+        <li>
+          <NuxtLink
+            class="text-gray-900"
+            :class="{ active: isActive('/weight') }"
+            to="/weight"
+          >
+            <Icon name="tabler:scale" class="nav-icon" />
+            <span class="font-cursive ml-2">Weight</span>
+          </NuxtLink>
+        </li>
       </ul>
     </div>
   </nav>
