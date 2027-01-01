@@ -1,0 +1,11 @@
+type: object
+description: 体重記録の識別情報（対象年月日で一意）
+
+required:
+  - targetDate
+
+properties:
+  targetDate:
+    description: 対象年月日
+    type: string
+    format: date

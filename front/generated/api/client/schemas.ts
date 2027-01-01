@@ -491,6 +491,11 @@ const FinancialAssetPriceTaskBase = z
 const FinancialAssetPriceTask = FinancialAssetPriceTaskId.and(
   FinancialAssetPriceTaskBase,
 );
+const WeightId = z.object({ targetDate: z.string() }).passthrough();
+const WeightBase = z
+  .object({ weight: z.number().gte(1).lte(500).multipleOf(0.1) })
+  .passthrough();
+const Weight = WeightId.and(WeightBase);
 const SharedLinkToken = z
   .object({ token: z.string().uuid() })
   .partial()
@@ -579,6 +584,9 @@ export const schemas = {
   FinancialAssetPriceTaskStatus,
   FinancialAssetPriceTaskBase,
   FinancialAssetPriceTask,
+  WeightId,
+  WeightBase,
+  Weight,
   SharedLinkToken,
   SharedLinkBase,
   SharedLink,

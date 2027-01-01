@@ -1,0 +1,5 @@
+type: object
+description: 体重記録
+allOf:
+  - $ref: "./weightId.yaml"
+  - $ref: "./weightBase.yaml"

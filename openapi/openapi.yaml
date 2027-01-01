@@ -23,6 +23,8 @@ tags:
     description: カード帳API
   - name: FinancialAsset
     description: 金融資産API
+  - name: Weight
+    description: 体重API
   - name: SharedLink
     description: 共有リンクAPI
   - name: Share
@@ -109,6 +111,10 @@ paths:
     $ref: "paths/financial-assets/price-tasks/index.yaml"
   /financial-assets/price-tasks/{taskId}:
     $ref: "paths/financial-assets/price-tasks/taskId.yaml"
+  /weights:
+    $ref: "paths/weights/index.yaml"
+  /weights/{targetDate}:
+    $ref: "paths/weights/targetDate.yaml"
   /shared-links:
     $ref: "paths/shared-links/index.yaml"
   /shared-links/{token}:
@@ -265,6 +271,12 @@ components:
       $ref: "schemas/financial-asset/financialAssetType.yaml"
     FinancialAssetPriceSource:
       $ref: "schemas/financial-asset/financialAssetPriceSource.yaml"
+    Weight:
+      $ref: "schemas/weight/weight.yaml"
+    WeightId:
+      $ref: "schemas/weight/weightId.yaml"
+    WeightBase:
+      $ref: "schemas/weight/weightBase.yaml"
     SharedLink:
       $ref: "schemas/shared-link/sharedLink.yaml"
     SharedLinkToken:

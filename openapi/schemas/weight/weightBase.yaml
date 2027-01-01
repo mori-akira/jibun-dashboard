@@ -1,0 +1,14 @@
+type: object
+description: 体重記録基本情報
+
+required:
+  - weight
+
+properties:
+  weight:
+    description: 体重（kg、小数第1位まで）
+    type: number
+    format: double
+    minimum: 1
+    maximum: 500
+    multipleOf: 0.1

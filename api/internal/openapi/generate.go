@@ -23,3 +23,4 @@ package openapi
 //go:generate go tool oapi-codegen -config config/sharedlink.yaml openapi.bundle.yaml
 //go:generate go tool oapi-codegen -config config/user.yaml openapi.bundle.yaml
 //go:generate go tool oapi-codegen -config config/vocabulary.yaml openapi.bundle.yaml
+//go:generate go tool oapi-codegen -config config/weight.yaml openapi.bundle.yaml

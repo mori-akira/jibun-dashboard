@@ -1,0 +1,11 @@
+# Strict server for the operations tagged "Weight". Models come from the parent package via a dot import.
+package: weight
+generate:
+  std-http-server: true
+  strict-server: true
+output: weight/server.gen.go
+output-options:
+  include-tags: [Weight]
+additional-imports:
+  - package: github.com/mori-akira/jibun-dashboard/api/internal/openapi
+    alias: .

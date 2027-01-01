@@ -1607,6 +1607,37 @@ export interface VocabularyTagId {
    */
   vocabularyTagId?: string;
 }
+/**
+ * 体重記録
+ */
+export interface Weight {
+  /**
+   * 対象年月日
+   */
+  targetDate: string;
+  /**
+   * 体重（kg、小数第1位まで）
+   */
+  weight: number;
+}
+/**
+ * 体重記録基本情報
+ */
+export interface WeightBase {
+  /**
+   * 体重（kg、小数第1位まで）
+   */
+  weight: number;
+}
+/**
+ * 体重記録の識別情報（対象年月日で一意）
+ */
+export interface WeightId {
+  /**
+   * 対象年月日
+   */
+  targetDate: string;
+}
 
 /**
  * CardbookApi - axios parameter creator
@@ -11642,5 +11673,415 @@ export const GetVocabularyCheckResultsStatusesEnum = {
 } as const;
 export type GetVocabularyCheckResultsStatusesEnum =
   (typeof GetVocabularyCheckResultsStatusesEnum)[keyof typeof GetVocabularyCheckResultsStatusesEnum];
+
+/**
+ * WeightApi - axios parameter creator
+ */
+export const WeightApiAxiosParamCreator = function (
+  configuration?: Configuration,
+) {
+  return {
+    /**
+     * 対象年月日を指定して体重記録を削除する
+     * @summary 体重記録削除
+     * @param {string} targetDate 対象年月日
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    deleteWeights: async (
+      targetDate: string,
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'targetDate' is not null or undefined
+      assertParamExists("deleteWeights", "targetDate", targetDate);
+      const localVarPath = `/weights/{targetDate}`.replace(
+        "{targetDate}",
+        encodeURIComponent(String(targetDate)),
+      );
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "DELETE",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication CognitoJwtAuth required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     * 体重記録を、対象年月日の昇順ですべて取得する
+     * @summary 体重記録取得
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getWeights: async (
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      const localVarPath = `/weights`;
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "GET",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication CognitoJwtAuth required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     * 体重を記録する。同じ対象年月日の記録がある場合は置き換える
+     * @summary 体重記録登録
+     * @param {string} targetDate 対象年月日
+     * @param {WeightBase} body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    putWeights: async (
+      targetDate: string,
+      body: WeightBase,
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'targetDate' is not null or undefined
+      assertParamExists("putWeights", "targetDate", targetDate);
+      // verify required parameter 'body' is not null or undefined
+      assertParamExists("putWeights", "body", body);
+      const localVarPath = `/weights/{targetDate}`.replace(
+        "{targetDate}",
+        encodeURIComponent(String(targetDate)),
+      );
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "PUT",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication CognitoJwtAuth required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+      localVarRequestOptions.data = serializeDataIfNeeded(
+        body,
+        localVarRequestOptions,
+        configuration,
+      );
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+  };
+};
+
+/**
+ * WeightApi - functional programming interface
+ */
+export const WeightApiFp = function (configuration?: Configuration) {
+  const localVarAxiosParamCreator = WeightApiAxiosParamCreator(configuration);
+  return {
+    /**
+     * 対象年月日を指定して体重記録を削除する
+     * @summary 体重記録削除
+     * @param {string} targetDate 対象年月日
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async deleteWeights(
+      targetDate: string,
+      options?: RawAxiosRequestConfig,
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
+    > {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.deleteWeights(
+        targetDate,
+        options,
+      );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap["WeightApi.deleteWeights"]?.[
+          localVarOperationServerIndex
+        ]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
+     * 体重記録を、対象年月日の昇順ですべて取得する
+     * @summary 体重記録取得
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async getWeights(
+      options?: RawAxiosRequestConfig,
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<Weight>>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.getWeights(options);
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap["WeightApi.getWeights"]?.[
+          localVarOperationServerIndex
+        ]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
+     * 体重を記録する。同じ対象年月日の記録がある場合は置き換える
+     * @summary 体重記録登録
+     * @param {string} targetDate 対象年月日
+     * @param {WeightBase} body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async putWeights(
+      targetDate: string,
+      body: WeightBase,
+      options?: RawAxiosRequestConfig,
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<WeightId>
+    > {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.putWeights(
+        targetDate,
+        body,
+        options,
+      );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap["WeightApi.putWeights"]?.[
+          localVarOperationServerIndex
+        ]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+  };
+};
+
+/**
+ * WeightApi - factory interface
+ */
+export const WeightApiFactory = function (
+  configuration?: Configuration,
+  basePath?: string,
+  axios?: AxiosInstance,
+) {
+  const localVarFp = WeightApiFp(configuration);
+  return {
+    /**
+     * 対象年月日を指定して体重記録を削除する
+     * @summary 体重記録削除
+     * @param {string} targetDate 対象年月日
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    deleteWeights(
+      targetDate: string,
+      options?: RawAxiosRequestConfig,
+    ): AxiosPromise<void> {
+      return localVarFp
+        .deleteWeights(targetDate, options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
+     * 体重記録を、対象年月日の昇順ですべて取得する
+     * @summary 体重記録取得
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getWeights(options?: RawAxiosRequestConfig): AxiosPromise<Array<Weight>> {
+      return localVarFp
+        .getWeights(options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
+     * 体重を記録する。同じ対象年月日の記録がある場合は置き換える
+     * @summary 体重記録登録
+     * @param {string} targetDate 対象年月日
+     * @param {WeightBase} body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    putWeights(
+      targetDate: string,
+      body: WeightBase,
+      options?: RawAxiosRequestConfig,
+    ): AxiosPromise<WeightId> {
+      return localVarFp
+        .putWeights(targetDate, body, options)
+        .then((request) => request(axios, basePath));
+    },
+  };
+};
+
+/**
+ * WeightApi - interface
+ */
+export interface WeightApiInterface {
+  /**
+   * 対象年月日を指定して体重記録を削除する
+   * @summary 体重記録削除
+   * @param {string} targetDate 対象年月日
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  deleteWeights(
+    targetDate: string,
+    options?: RawAxiosRequestConfig,
+  ): AxiosPromise<void>;
+
+  /**
+   * 体重記録を、対象年月日の昇順ですべて取得する
+   * @summary 体重記録取得
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  getWeights(options?: RawAxiosRequestConfig): AxiosPromise<Array<Weight>>;
+
+  /**
+   * 体重を記録する。同じ対象年月日の記録がある場合は置き換える
+   * @summary 体重記録登録
+   * @param {string} targetDate 対象年月日
+   * @param {WeightBase} body
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  putWeights(
+    targetDate: string,
+    body: WeightBase,
+    options?: RawAxiosRequestConfig,
+  ): AxiosPromise<WeightId>;
+}
+
+/**
+ * WeightApi - object-oriented interface
+ */
+export class WeightApi extends BaseAPI implements WeightApiInterface {
+  /**
+   * 対象年月日を指定して体重記録を削除する
+   * @summary 体重記録削除
+   * @param {string} targetDate 対象年月日
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public deleteWeights(targetDate: string, options?: RawAxiosRequestConfig) {
+    return WeightApiFp(this.configuration)
+      .deleteWeights(targetDate, options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   * 体重記録を、対象年月日の昇順ですべて取得する
+   * @summary 体重記録取得
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public getWeights(options?: RawAxiosRequestConfig) {
+    return WeightApiFp(this.configuration)
+      .getWeights(options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   * 体重を記録する。同じ対象年月日の記録がある場合は置き換える
+   * @summary 体重記録登録
+   * @param {string} targetDate 対象年月日
+   * @param {WeightBase} body
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public putWeights(
+    targetDate: string,
+    body: WeightBase,
+    options?: RawAxiosRequestConfig,
+  ) {
+    return WeightApiFp(this.configuration)
+      .putWeights(targetDate, body, options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+}
 
 export type LocaleCode = I18n;

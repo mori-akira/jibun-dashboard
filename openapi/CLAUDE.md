@@ -20,6 +20,7 @@ paths/              # One file per resource group
   vocabulary-check-results/
   vocabulary-quiz-histories/
   vocabulary-tags/
+  weights/
 schemas/            # Reusable schema objects
   common/           # Schemas shared across resources (e.g. enums)
   error/
@@ -32,6 +33,7 @@ schemas/            # Reusable schema objects
   shared-link/
   user/
   vocabulary/
+  weight/
 ```
 
 ## How Consumers Use This Spec
