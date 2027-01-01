@@ -17,9 +17,16 @@ export const useSettingStore = defineStore("setting", () => {
     await getSettingApi().putSettings(newSetting);
   }
 
+  /** 一部の項目だけを変更する。ほかの項目は、別の端末で変更されていても最新の値を保つ。 */
+  async function patchSetting(changes: Partial<Setting>) {
+    const latest = (await getSettingApi().getSettings()).data;
+    await putSetting({ ...latest, ...changes });
+  }
+
   return {
     setting,
     fetchSetting,
     putSetting,
+    patchSetting,
   };
 });

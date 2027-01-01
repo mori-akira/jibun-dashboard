@@ -5,6 +5,14 @@
     <Form v-slot="{ meta, handleSubmit }">
       <Panel class="w-2/3 flex-col items-center" centered>
         <Accordion
+          title="General"
+          title-class="font-cursive"
+          wrapper-class="m-4"
+        >
+          <PushNotificationSetting />
+        </Accordion>
+
+        <Accordion
           title="Salary"
           title-class="font-cursive"
           wrapper-class="m-4"
@@ -277,6 +285,14 @@
           </Field>
         </Accordion>
 
+        <Accordion
+          title="Weight"
+          title-class="font-cursive"
+          wrapper-class="m-4"
+        >
+          <WeightReminderTimesField />
+        </Accordion>
+
         <div class="m-4">
           <Button
             :disabled="!meta.valid"
@@ -316,6 +332,8 @@ import TextBox from "~/components/common/TextBox.vue";
 import ColorPicker from "~/components/common/ColorPicker.vue";
 import Button from "~/components/common/Button.vue";
 import Dialog from "~/components/common/Dialog.vue";
+import PushNotificationSetting from "~/components/setting/PushNotificationSetting.vue";
+import WeightReminderTimesField from "~/components/setting/WeightReminderTimesField.vue";
 import { useInfoDialog } from "~/composables/common/useDialog";
 import { useCommonStore } from "~/stores/common";
 import { useSettingStore } from "~/stores/setting";
@@ -334,6 +352,10 @@ const setting = computed<Setting>(
 );
 const { showInfoDialog, infoDialogMessage, openInfoDialog, onInfoOk } =
   useInfoDialog();
+
+// 別の端末で変更された設定を、古い値で上書きしないようにする
+onMounted(() => withErrorHandling(settingStore.fetchSetting, commonStore));
+
 const validationRules = {
   salary: {
     financialYearStartMonth: zodToVeeRules(
@@ -406,6 +428,7 @@ const onSubmit: SubmissionHandler<GenericObject> = async (values) => {
         rankCColor: values.qualification.rankCColor,
         rankDColor: values.qualification.rankDColor,
       },
+      weight: { reminderTimes: values.weight.reminderTimes },
     });
   }, commonStore);
   if (result) {

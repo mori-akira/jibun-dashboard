@@ -45,6 +45,7 @@ components/
   mobile/       # Mobile-specific header / navigation
   qualification/# Qualification feature components
   salary/       # Salary feature components
+  setting/      # Setting feature components
   weight/       # Weight feature components
 composables/    # Vue composables (auth, API client, dialogs, polling, etc.)
 generated/api/  # Auto-generated API client (do NOT edit manually)
@@ -53,6 +54,7 @@ middleware/     # Global route middleware (auth, i18n)
 pages/          # File-based routing
   m/            # Mobile versions of pages (mirrors desktop structure)
 plugins/        # Nuxt plugins (axios, chart.js, i18n, pinia, veeValidate)
+public/         # Static files (push-sw.js: push notification handlers imported by the service worker)
 server/         # Server middleware
 stores/         # Pinia stores (common, qualification, salary, setting, user)
 utils/          # Pure utility functions (+ *.test.ts co-located tests)
@@ -123,3 +125,4 @@ All public runtime config keys are prefixed `NUXT_PUBLIC_`:
 - `NUXT_PUBLIC_REQUIRE_AUTH` — set to `on` to enforce login
 - `NUXT_PUBLIC_REGION` — AWS region
 - `NUXT_PUBLIC_COGNITO_CLIENT_ID` / `NUXT_PUBLIC_COGNITO_DOMAIN` — Cognito config
+- `NUXT_PUBLIC_VAPID_PUBLIC_KEY` — public key for Web Push. Push notifications are unavailable when it is empty

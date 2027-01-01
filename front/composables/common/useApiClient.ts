@@ -3,6 +3,7 @@ import {
   CardbookApi,
   FileApi,
   FinancialAssetApi,
+  NotificationApi,
   QualificationApi,
   SalaryApi,
   SettingApi,
@@ -31,6 +32,7 @@ export const useApiClient = () => {
   const getFileApi = () => new FileApi(getConfiguration());
   const getFinancialAssetApi = () =>
     new FinancialAssetApi(getConfiguration());
+  const getNotificationApi = () => new NotificationApi(getConfiguration());
   const getQualificationApi = () => new QualificationApi(getConfiguration());
   const getSalaryApi = () => new SalaryApi(getConfiguration());
   const getSettingApi = () => new SettingApi(getConfiguration());
@@ -45,6 +47,7 @@ export const useApiClient = () => {
     getCardbookApi,
     getFileApi,
     getFinancialAssetApi,
+    getNotificationApi,
     getQualificationApi,
     getSalaryApi,
     getSettingApi,

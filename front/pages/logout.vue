@@ -9,10 +9,12 @@ import { onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useRuntimeConfig } from "#imports";
 import { useAuth } from "~/composables/common/useAuth";
+import { usePushNotification } from "~/composables/common/usePushNotification";
 
 const router = useRouter();
 const config = useRuntimeConfig();
 const { clearLocalSession } = useAuth();
+const { disableOnLogout } = usePushNotification();
 
 // Marks the round-trip back from Cognito's /logout so we don't redirect again.
 const RETURN_FLAG = "post_logout_redirect";
@@ -38,6 +40,8 @@ onMounted(async () => {
   if (!import.meta.client) {
     return;
   }
+  // API の呼び出しにトークンが必要なため、消す前に通知を止める
+  await disableOnLogout();
   await clearLocalSession();
 
   const authDisabled = ["off", "false"].includes(

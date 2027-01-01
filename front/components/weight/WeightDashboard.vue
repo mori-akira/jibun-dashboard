@@ -85,10 +85,24 @@ const {
   onConfirmNo,
 } = useConfirmDialog();
 
-const today = getTodayJST();
+const today = ref(getTodayJST());
 const weights = computed(() => weightStore.weights ?? []);
 
 onMounted(() => withErrorHandling(weightStore.fetchWeights, commonStore));
+
+// 開いたまま日付が変わった後に、通知などから戻ってきたら、今日の日付に合わせる
+const onVisibilityChange = async () => {
+  if (!document.hidden && today.value !== getTodayJST()) {
+    today.value = getTodayJST();
+    await withErrorHandling(weightStore.fetchWeights, commonStore);
+  }
+};
+onMounted(() =>
+  document.addEventListener("visibilitychange", onVisibilityChange),
+);
+onUnmounted(() =>
+  document.removeEventListener("visibilitychange", onVisibilityChange),
+);
 
 const editDate = ref<string>();
 const editWeight = computed(

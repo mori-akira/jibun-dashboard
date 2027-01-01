@@ -61,6 +61,7 @@ export default defineNuxtConfig({
       requireAuth: process.env.NUXT_PUBLIC_REQUIRE_AUTH || "off",
       region: process.env.NUXT_PUBLIC_REGION || "",
       cognitoClientId: process.env.NUXT_PUBLIC_COGNITO_CLIENT_ID || "",
+      vapidPublicKey: process.env.NUXT_PUBLIC_VAPID_PUBLIC_KEY || "",
       cognitoDomain: process.env.NUXT_PUBLIC_COGNITO_DOMAIN || "",
       cognitoUserPoolId: process.env.NUXT_PUBLIC_COGNITO_USER_POOL_ID || "",
     },
@@ -141,10 +142,12 @@ export default defineNuxtConfig({
         },
       ],
     },
-    generateSW: {
-      navigateFallback: process.env.NUXT_PUBLIC_BASE_URL || "/",
-      // S3 は拡張子なしの /200 と /404 を返せず、事前キャッシュ全体が失敗するため除く
-      globIgnores: ["200.html", "404.html"],
+    strategies: "buildSW",
+    buildSW: {
+      swSrc: "service-worker/sw.js",
+      // S3 は拡張子なしの /200 と /404 を返せず、事前キャッシュ全体が失敗するため除く。
+      // push-sw.js は sw.js の一部として読み込むため、キャッシュは要らない
+      globIgnores: ["200.html", "404.html", "push-sw.js"],
     },
   },
 });
