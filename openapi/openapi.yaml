@@ -25,6 +25,8 @@ tags:
     description: 金融資産API
   - name: Weight
     description: 体重API
+  - name: Notification
+    description: 通知API
   - name: SharedLink
     description: 共有リンクAPI
   - name: Share
@@ -115,6 +117,10 @@ paths:
     $ref: "paths/weights/index.yaml"
   /weights/{targetDate}:
     $ref: "paths/weights/targetDate.yaml"
+  /notifications/subscriptions:
+    $ref: "paths/notifications/subscriptions/index.yaml"
+  /notifications/subscriptions/{subscriptionId}:
+    $ref: "paths/notifications/subscriptions/subscriptionId.yaml"
   /shared-links:
     $ref: "paths/shared-links/index.yaml"
   /shared-links/{token}:
@@ -277,6 +283,10 @@ components:
       $ref: "schemas/weight/weightId.yaml"
     WeightBase:
       $ref: "schemas/weight/weightBase.yaml"
+    PushSubscriptionId:
+      $ref: "schemas/notification/pushSubscriptionId.yaml"
+    PushSubscriptionBase:
+      $ref: "schemas/notification/pushSubscriptionBase.yaml"
     SharedLink:
       $ref: "schemas/shared-link/sharedLink.yaml"
     SharedLinkToken:

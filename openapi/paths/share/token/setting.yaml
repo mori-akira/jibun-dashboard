@@ -1,7 +1,7 @@
 get:
   operationId: getShareSetting
   summary: 共有リンク発行者の設定情報取得
-  description: トークンを指定して、共有リンクを発行したユーザの設定情報を取得する
+  description: トークンを指定して、共有リンクを発行したユーザの設定情報を取得する。体重設定は含めない
   tags:
     - Share
   security: []
@@ -21,7 +21,7 @@ get:
           schema:
             $ref: "../../../openapi.yaml#/components/schemas/Setting"
           example:
-            $ref: "../../../examples/setting/get.yaml"
+            $ref: "../../../examples/share/setting.yaml"
     "404":
       $ref: "../../../openapi.yaml#/components/responses/NotFound"
     "410":

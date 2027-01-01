@@ -1,0 +1,33 @@
+type: object
+description: プッシュ通知購読の基本情報（ブラウザの PushSubscription を JSON にしたもの）
+
+required:
+  - endpoint
+  - keys
+
+properties:
+  endpoint:
+    description: 配信サービスが発行した、この端末宛ての送信先URL
+    type: string
+    format: uri
+    maxLength: 2048
+    pattern: "^https://"
+
+  keys:
+    description: 通知の本文の暗号化に使う鍵（base64url、パディングなし）
+    type: object
+
+    required:
+      - p256dh
+      - auth
+
+    properties:
+      p256dh:
+        description: 端末の公開鍵
+        type: string
+        pattern: "^[A-Za-z0-9_-]{87}$"
+
+      auth:
+        description: 認証用の共有鍵
+        type: string
+        pattern: "^[A-Za-z0-9_-]{22}$"

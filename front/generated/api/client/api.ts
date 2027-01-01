@@ -852,6 +852,38 @@ export interface PostVocabulariesRequest {
   tagIds?: Set<string>;
 }
 /**
+ * プッシュ通知購読の基本情報（ブラウザの PushSubscription を JSON にしたもの）
+ */
+export interface PushSubscriptionBase {
+  /**
+   * 配信サービスが発行した、この端末宛ての送信先URL
+   */
+  endpoint: string;
+  keys: PushSubscriptionBaseKeys;
+}
+/**
+ * 通知の本文の暗号化に使う鍵（base64url、パディングなし）
+ */
+export interface PushSubscriptionBaseKeys {
+  /**
+   * 端末の公開鍵
+   */
+  p256dh: string;
+  /**
+   * 認証用の共有鍵
+   */
+  auth: string;
+}
+/**
+ * プッシュ通知購読の識別情報
+ */
+export interface PushSubscriptionId {
+  /**
+   * 購読ID（endpoint の SHA-256 を16進数で表したもの）
+   */
+  subscriptionId: string;
+}
+/**
  * 資格情報
  */
 export interface Qualification {
@@ -1143,6 +1175,7 @@ export interface Setting {
   salary: SettingSalary;
   financialAsset: SettingFinancialAsset;
   qualification: SettingQualification;
+  weight?: SettingWeight;
 }
 /**
  * 金融資産設定
@@ -1168,6 +1201,15 @@ export interface SettingSalary {
   financialYearStartMonth: number;
   transitionItemCount: number;
   compareDataColors: Array<string>;
+}
+/**
+ * 体重設定（省略した場合は、リマインダーの時刻がないものとして扱う）
+ */
+export interface SettingWeight {
+  /**
+   * その日の体重が未記録のときに通知する時刻（日本時間の HH:mm、重複不可）
+   */
+  reminderTimes: Array<string>;
 }
 /**
  * 共有リンク情報
@@ -5359,6 +5401,315 @@ export class FinancialAssetApi
 }
 
 /**
+ * NotificationApi - axios parameter creator
+ */
+export const NotificationApiAxiosParamCreator = function (
+  configuration?: Configuration,
+) {
+  return {
+    /**
+     * 端末をプッシュ通知の宛先から外す。無効な購読は送信時にも消えるため、購読がない場合も正常とする
+     * @summary プッシュ通知購読解除
+     * @param {string} subscriptionId 購読ID
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    deleteNotificationSubscriptions: async (
+      subscriptionId: string,
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'subscriptionId' is not null or undefined
+      assertParamExists(
+        "deleteNotificationSubscriptions",
+        "subscriptionId",
+        subscriptionId,
+      );
+      const localVarPath =
+        `/notifications/subscriptions/{subscriptionId}`.replace(
+          "{subscriptionId}",
+          encodeURIComponent(String(subscriptionId)),
+        );
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "DELETE",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication CognitoJwtAuth required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     * この端末をプッシュ通知の宛先に登録する。同じ endpoint の購読がある場合は置き換える。 endpoint のホストが、ブラウザのプッシュ通知の配信サービスのものでない場合は 400 を返す
+     * @summary プッシュ通知購読登録
+     * @param {PushSubscriptionBase} body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    putNotificationSubscriptions: async (
+      body: PushSubscriptionBase,
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'body' is not null or undefined
+      assertParamExists("putNotificationSubscriptions", "body", body);
+      const localVarPath = `/notifications/subscriptions`;
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "PUT",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication CognitoJwtAuth required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+      localVarRequestOptions.data = serializeDataIfNeeded(
+        body,
+        localVarRequestOptions,
+        configuration,
+      );
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+  };
+};
+
+/**
+ * NotificationApi - functional programming interface
+ */
+export const NotificationApiFp = function (configuration?: Configuration) {
+  const localVarAxiosParamCreator =
+    NotificationApiAxiosParamCreator(configuration);
+  return {
+    /**
+     * 端末をプッシュ通知の宛先から外す。無効な購読は送信時にも消えるため、購読がない場合も正常とする
+     * @summary プッシュ通知購読解除
+     * @param {string} subscriptionId 購読ID
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async deleteNotificationSubscriptions(
+      subscriptionId: string,
+      options?: RawAxiosRequestConfig,
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.deleteNotificationSubscriptions(
+          subscriptionId,
+          options,
+        );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap["NotificationApi.deleteNotificationSubscriptions"]?.[
+          localVarOperationServerIndex
+        ]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
+     * この端末をプッシュ通知の宛先に登録する。同じ endpoint の購読がある場合は置き換える。 endpoint のホストが、ブラウザのプッシュ通知の配信サービスのものでない場合は 400 を返す
+     * @summary プッシュ通知購読登録
+     * @param {PushSubscriptionBase} body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async putNotificationSubscriptions(
+      body: PushSubscriptionBase,
+      options?: RawAxiosRequestConfig,
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<PushSubscriptionId>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.putNotificationSubscriptions(
+          body,
+          options,
+        );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap["NotificationApi.putNotificationSubscriptions"]?.[
+          localVarOperationServerIndex
+        ]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+  };
+};
+
+/**
+ * NotificationApi - factory interface
+ */
+export const NotificationApiFactory = function (
+  configuration?: Configuration,
+  basePath?: string,
+  axios?: AxiosInstance,
+) {
+  const localVarFp = NotificationApiFp(configuration);
+  return {
+    /**
+     * 端末をプッシュ通知の宛先から外す。無効な購読は送信時にも消えるため、購読がない場合も正常とする
+     * @summary プッシュ通知購読解除
+     * @param {string} subscriptionId 購読ID
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    deleteNotificationSubscriptions(
+      subscriptionId: string,
+      options?: RawAxiosRequestConfig,
+    ): AxiosPromise<void> {
+      return localVarFp
+        .deleteNotificationSubscriptions(subscriptionId, options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
+     * この端末をプッシュ通知の宛先に登録する。同じ endpoint の購読がある場合は置き換える。 endpoint のホストが、ブラウザのプッシュ通知の配信サービスのものでない場合は 400 を返す
+     * @summary プッシュ通知購読登録
+     * @param {PushSubscriptionBase} body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    putNotificationSubscriptions(
+      body: PushSubscriptionBase,
+      options?: RawAxiosRequestConfig,
+    ): AxiosPromise<PushSubscriptionId> {
+      return localVarFp
+        .putNotificationSubscriptions(body, options)
+        .then((request) => request(axios, basePath));
+    },
+  };
+};
+
+/**
+ * NotificationApi - interface
+ */
+export interface NotificationApiInterface {
+  /**
+   * 端末をプッシュ通知の宛先から外す。無効な購読は送信時にも消えるため、購読がない場合も正常とする
+   * @summary プッシュ通知購読解除
+   * @param {string} subscriptionId 購読ID
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  deleteNotificationSubscriptions(
+    subscriptionId: string,
+    options?: RawAxiosRequestConfig,
+  ): AxiosPromise<void>;
+
+  /**
+   * この端末をプッシュ通知の宛先に登録する。同じ endpoint の購読がある場合は置き換える。 endpoint のホストが、ブラウザのプッシュ通知の配信サービスのものでない場合は 400 を返す
+   * @summary プッシュ通知購読登録
+   * @param {PushSubscriptionBase} body
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  putNotificationSubscriptions(
+    body: PushSubscriptionBase,
+    options?: RawAxiosRequestConfig,
+  ): AxiosPromise<PushSubscriptionId>;
+}
+
+/**
+ * NotificationApi - object-oriented interface
+ */
+export class NotificationApi
+  extends BaseAPI
+  implements NotificationApiInterface
+{
+  /**
+   * 端末をプッシュ通知の宛先から外す。無効な購読は送信時にも消えるため、購読がない場合も正常とする
+   * @summary プッシュ通知購読解除
+   * @param {string} subscriptionId 購読ID
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public deleteNotificationSubscriptions(
+    subscriptionId: string,
+    options?: RawAxiosRequestConfig,
+  ) {
+    return NotificationApiFp(this.configuration)
+      .deleteNotificationSubscriptions(subscriptionId, options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   * この端末をプッシュ通知の宛先に登録する。同じ endpoint の購読がある場合は置き換える。 endpoint のホストが、ブラウザのプッシュ通知の配信サービスのものでない場合は 400 を返す
+   * @summary プッシュ通知購読登録
+   * @param {PushSubscriptionBase} body
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public putNotificationSubscriptions(
+    body: PushSubscriptionBase,
+    options?: RawAxiosRequestConfig,
+  ) {
+    return NotificationApiFp(this.configuration)
+      .putNotificationSubscriptions(body, options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+}
+
+/**
  * QualificationApi - axios parameter creator
  */
 export const QualificationApiAxiosParamCreator = function (
@@ -8007,7 +8358,7 @@ export const ShareApiAxiosParamCreator = function (
       };
     },
     /**
-     * トークンを指定して、共有リンクを発行したユーザの設定情報を取得する
+     * トークンを指定して、共有リンクを発行したユーザの設定情報を取得する。体重設定は含めない
      * @summary 共有リンク発行者の設定情報取得
      * @param {string} token トークン
      * @param {*} [options] Override http request option.
@@ -8320,7 +8671,7 @@ export const ShareApiFp = function (configuration?: Configuration) {
         )(axios, localVarOperationServerBasePath || basePath);
     },
     /**
-     * トークンを指定して、共有リンクを発行したユーザの設定情報を取得する
+     * トークンを指定して、共有リンクを発行したユーザの設定情報を取得する。体重設定は含めない
      * @summary 共有リンク発行者の設定情報取得
      * @param {string} token トークン
      * @param {*} [options] Override http request option.
@@ -8502,7 +8853,7 @@ export const ShareApiFactory = function (
         .then((request) => request(axios, basePath));
     },
     /**
-     * トークンを指定して、共有リンクを発行したユーザの設定情報を取得する
+     * トークンを指定して、共有リンクを発行したユーザの設定情報を取得する。体重設定は含めない
      * @summary 共有リンク発行者の設定情報取得
      * @param {string} token トークン
      * @param {*} [options] Override http request option.
@@ -8616,7 +8967,7 @@ export interface ShareApiInterface {
   ): AxiosPromise<Array<Salary>>;
 
   /**
-   * トークンを指定して、共有リンクを発行したユーザの設定情報を取得する
+   * トークンを指定して、共有リンクを発行したユーザの設定情報を取得する。体重設定は含めない
    * @summary 共有リンク発行者の設定情報取得
    * @param {string} token トークン
    * @param {*} [options] Override http request option.
@@ -8733,7 +9084,7 @@ export class ShareApi extends BaseAPI implements ShareApiInterface {
   }
 
   /**
-   * トークンを指定して、共有リンクを発行したユーザの設定情報を取得する
+   * トークンを指定して、共有リンクを発行したユーザの設定情報を取得する。体重設定は含めない
    * @summary 共有リンク発行者の設定情報取得
    * @param {string} token トークン
    * @param {*} [options] Override http request option.

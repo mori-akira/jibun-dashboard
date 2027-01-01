@@ -15,3 +15,7 @@ qualification:
   rankBColor: "#18CB56"
   rankCColor: "#FF6900"
   rankDColor: "#F0B100"
+weight:
+  reminderTimes:
+    - "07:00"
+    - "23:00"

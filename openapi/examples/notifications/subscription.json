@@ -1,0 +1,7 @@
+{
+  "endpoint": "https://web.push.apple.com/example",
+  "keys": {
+    "p256dh": "BAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+    "auth": "AAECAwQFBgcICQoLDA0ODw"
+  }
+}

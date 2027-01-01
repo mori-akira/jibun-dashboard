@@ -1,0 +1,11 @@
+# Strict server for the operations tagged "Notification". Models come from the parent package via a dot import.
+package: notification
+generate:
+  std-http-server: true
+  strict-server: true
+output: notification/server.gen.go
+output-options:
+  include-tags: [Notification]
+additional-imports:
+  - package: github.com/mori-akira/jibun-dashboard/api/internal/openapi
+    alias: .

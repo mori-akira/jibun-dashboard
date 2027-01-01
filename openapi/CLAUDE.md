@@ -9,6 +9,7 @@ openapi.yaml        # Root spec (references paths/ and schemas/ via $ref)
 paths/              # One file per resource group
   files/
   financial-assets/
+  notifications/
   qualifications/
   resources/
   salaries/
@@ -26,6 +27,7 @@ schemas/            # Reusable schema objects
   error/
   file/
   financial-asset/
+  notification/
   qualification/
   resource/
   salary/

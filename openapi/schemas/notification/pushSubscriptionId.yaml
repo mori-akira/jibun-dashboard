@@ -1,0 +1,11 @@
+type: object
+description: プッシュ通知購読の識別情報
+
+required:
+  - subscriptionId
+
+properties:
+  subscriptionId:
+    description: 購読ID（endpoint の SHA-256 を16進数で表したもの）
+    type: string
+    pattern: "^[0-9a-f]{64}$"

@@ -1,0 +1,21 @@
+delete:
+  operationId: deleteNotificationSubscriptions
+  summary: プッシュ通知購読解除
+  description: 端末をプッシュ通知の宛先から外す。無効な購読は送信時にも消えるため、購読がない場合も正常とする
+  tags:
+    - Notification
+
+  parameters:
+    - in: path
+      name: subscriptionId
+      description: 購読ID
+      required: true
+      schema:
+        type: string
+        pattern: "^[0-9a-f]{64}$"
+
+  responses:
+    "204":
+      description: 正常時
+    "400":
+      $ref: "../../../openapi.yaml#/components/responses/BadRequest"

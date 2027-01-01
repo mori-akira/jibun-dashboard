@@ -96,6 +96,14 @@ const Setting = z
           .regex(/#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})/),
       })
       .passthrough(),
+    weight: z
+      .object({
+        reminderTimes: z
+          .array(z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/))
+          .max(5),
+      })
+      .passthrough()
+      .optional(),
   })
   .passthrough();
 const postUploadUrl_Body = z
@@ -496,6 +504,24 @@ const WeightBase = z
   .object({ weight: z.number().gte(1).lte(500).multipleOf(0.1) })
   .passthrough();
 const Weight = WeightId.and(WeightBase);
+const PushSubscriptionBase = z
+  .object({
+    endpoint: z
+      .string()
+      .max(2048)
+      .regex(/^https:\/\//)
+      .url(),
+    keys: z
+      .object({
+        p256dh: z.string().regex(/^[A-Za-z0-9_-]{87}$/),
+        auth: z.string().regex(/^[A-Za-z0-9_-]{22}$/),
+      })
+      .passthrough(),
+  })
+  .passthrough();
+const PushSubscriptionId = z
+  .object({ subscriptionId: z.string().regex(/^[0-9a-f]{64}$/) })
+  .passthrough();
 const SharedLinkToken = z
   .object({ token: z.string().uuid() })
   .partial()
@@ -587,6 +613,8 @@ export const schemas = {
   WeightId,
   WeightBase,
   Weight,
+  PushSubscriptionBase,
+  PushSubscriptionId,
   SharedLinkToken,
   SharedLinkBase,
   SharedLink,
