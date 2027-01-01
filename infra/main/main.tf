@@ -346,8 +346,6 @@ module "batch_weight_reminder" {
   schedule = {
     expression  = "cron(* * * * ? *)"
     description = "Remind users to record their weight at the times they set"
-    # 仮のコードが毎分失敗しないよう、batch/weight-reminder をデプロイするまで止めておく
-    enabled = false
     # 起動が遅れても設定時刻を逃さないよう、予定の時刻を渡す。jsonencode は < と > を置き換えるので使わない
     input = "{\"scheduledTime\":\"<aws.scheduler.scheduled-time>\"}"
   }
