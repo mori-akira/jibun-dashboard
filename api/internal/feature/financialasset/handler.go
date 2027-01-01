@@ -262,7 +262,7 @@ func (h *Handler) PutFinancialAssetSecuritiesById(ctx context.Context, req gen.P
 	return gen.PutFinancialAssetSecuritiesById200JSONResponse(openapi.FinancialAssetSecurityId{SecurityId: &req.SecurityId}), nil
 }
 
-func (h *Handler) today() string { return portfolio.Today(h.Now()) }
+func (h *Handler) today() string { return convert.Today(h.Now()) }
 
 func (h *Handler) loadPortfolio(ctx context.Context) (*portfolio.Portfolio, error) {
 	userID, err := auth.UserID(ctx)

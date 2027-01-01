@@ -1,0 +1,109 @@
+{
+  "jibun-dashboard-local-weights": [
+    {
+      "PutRequest": {
+        "Item": {
+          "userId": {
+            "S": "test-user1"
+          },
+          "targetDate": {
+            "S": "2026-11-02"
+          },
+          "weight": {
+            "N": "67.4"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "userId": {
+            "S": "test-user1"
+          },
+          "targetDate": {
+            "S": "2026-11-16"
+          },
+          "weight": {
+            "N": "67.1"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "userId": {
+            "S": "test-user1"
+          },
+          "targetDate": {
+            "S": "2026-12-01"
+          },
+          "weight": {
+            "N": "66.8"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "userId": {
+            "S": "test-user1"
+          },
+          "targetDate": {
+            "S": "2026-12-14"
+          },
+          "weight": {
+            "N": "66.3"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "userId": {
+            "S": "test-user1"
+          },
+          "targetDate": {
+            "S": "2026-12-28"
+          },
+          "weight": {
+            "N": "65.8"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "userId": {
+            "S": "test-user1"
+          },
+          "targetDate": {
+            "S": "2026-12-29"
+          },
+          "weight": {
+            "N": "65.5"
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "userId": {
+            "S": "test-user1"
+          },
+          "targetDate": {
+            "S": "2026-12-31"
+          },
+          "weight": {
+            "N": "65.9"
+          }
+        }
+      }
+    }
+  ]
+}

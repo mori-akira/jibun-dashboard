@@ -46,12 +46,6 @@ type Reader interface {
 	FindPrices(ctx context.Context, userID string) ([]repository.FinancialAssetPriceItem, error)
 }
 
-// jst decides what today is. It is fixed, so it does not need the time zone database in the Lambda.
-var jst = time.FixedZone("JST", 9*60*60)
-
-// Today returns the date in Japan.
-func Today(now time.Time) string { return now.In(jst).Format(convert.DateLayout) }
-
 // Read reads the snapshots first: an import running at the same time writes them last,
 // so the securities and the prices of every snapshot read are there.
 func Read(ctx context.Context, r Reader, userID string) (

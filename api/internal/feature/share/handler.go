@@ -140,7 +140,7 @@ func (h *Handler) GetShareFinancialAssetHoldings(ctx context.Context, req gen.Ge
 	if err != nil {
 		return nil, err
 	}
-	date := portfolio.Today(h.Now())
+	date := convert.Today(h.Now())
 	if req.Params.BaseDate != nil {
 		date = req.Params.BaseDate.Format(convert.DateLayout)
 	}
@@ -156,7 +156,7 @@ func (h *Handler) GetShareFinancialAssetTransitions(ctx context.Context, req gen
 	if err != nil {
 		return nil, err
 	}
-	list, err := p.Transitions("", "", "", portfolio.Today(h.Now()))
+	list, err := p.Transitions("", "", "", convert.Today(h.Now()))
 	if err != nil {
 		return nil, err
 	}

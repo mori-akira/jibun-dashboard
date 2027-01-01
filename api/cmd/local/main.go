@@ -24,6 +24,7 @@ import (
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/sharedlink"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/user"
 	"github.com/mori-akira/jibun-dashboard/api/internal/feature/vocabulary"
+	"github.com/mori-akira/jibun-dashboard/api/internal/feature/weight"
 )
 
 func main() {
@@ -40,6 +41,7 @@ func main() {
 		sharedlink.Mount,
 		user.Mount,
 		vocabulary.Mount,
+		weight.Mount,
 	)
 
 	addr := ":" + getenv("PORT", "8081")

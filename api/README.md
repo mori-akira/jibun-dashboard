@@ -22,7 +22,7 @@ App Runner 上の `back/` (Kotlin / Spring Boot) からリソース単位で移�
 - `local/`: ローカル環境。Docker Compose、テーブル等を作る Terraform、シードデータ
 
 リソースは OpenAPI のタグに対応する。
-cardbook、file、financialasset、qualification、resource、salary、setting、share、sharedlink、user、vocabulary の11個。
+cardbook、file、financialasset、qualification、resource、salary、setting、share、sharedlink、user、vocabulary、weight の12個。
 
 ## コード生成
 

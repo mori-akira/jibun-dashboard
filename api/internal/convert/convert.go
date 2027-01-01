@@ -160,6 +160,12 @@ func parseOptionalUUID(s *string) (*uuid.UUID, error) {
 // DateLayout is the format of a date stored as a string (yyyy-MM-dd).
 const DateLayout = "2006-01-02"
 
+// jst decides what today is. It is fixed, so it does not need the time zone database in the Lambda.
+var jst = time.FixedZone("JST", 9*60*60)
+
+// Today returns the date in Japan.
+func Today(now time.Time) string { return now.In(jst).Format(DateLayout) }
+
 func ParseDate(s string) (openapi_types.Date, error) {
 	t, err := time.Parse(DateLayout, s)
 	if err != nil {
