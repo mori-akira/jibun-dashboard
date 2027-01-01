@@ -37,6 +37,7 @@ resource "aws_scheduler_schedule" "this" {
   description                  = var.schedule.description
   schedule_expression          = var.schedule.expression
   schedule_expression_timezone = var.schedule.timezone
+  state                        = var.schedule.enabled ? "ENABLED" : "DISABLED"
 
   flexible_time_window {
     mode = "OFF"
@@ -45,5 +46,6 @@ resource "aws_scheduler_schedule" "this" {
   target {
     arn      = aws_lambda_function.this.arn
     role_arn = aws_iam_role.scheduler[0].arn
+    input    = var.schedule.input
   }
 }

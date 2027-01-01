@@ -185,6 +185,11 @@ locals {
       hash_key   = { name = "userId", type = "S" }
       sort_key   = { name = "targetDate", type = "S" }
     }
+    push_subscriptions = {
+      table_name = "${var.app_name}-${var.env_name}-push-subscriptions"
+      hash_key   = { name = "userId", type = "S" }
+      sort_key   = { name = "subscriptionId", type = "S" } # endpoint の SHA-256
+    }
     shared_links = {
       table_name = "${var.app_name}-${var.env_name}-shared-links"
       hash_key   = { name = "token", type = "S" }

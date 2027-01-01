@@ -291,6 +291,91 @@ module "batch_financial_asset_price_update" {
   ]
 }
 
+# プッシュ通知 (Web Push) の送信者を示す VAPID の秘密鍵。公開鍵は front のビルドに渡す。
+# 値は state に残さない。鍵を替えるときは value_wo_version を上げる (全端末で購読のやり直しが要る)
+resource "aws_ssm_parameter" "vapid_private_key" {
+  name             = "/${var.app_name}/${var.env_name}/push-notification/vapid-private-key"
+  description      = "プッシュ通知の VAPID 秘密鍵"
+  type             = "SecureString"
+  value_wo         = var.vapid_private_key
+  value_wo_version = 1
+  tags             = module.application.application_tag
+}
+
+# キューのメッセージ (宛先のユーザー・件名・本文・開く画面) を、そのユーザーの全端末にプッシュ通知で送る。
+# 通知を出したい機能は、このキューに送る。無効になった購読は消す
+module "batch_push_notification" {
+  source          = "./modules/batch-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  batch_name      = "push-notification"
+
+  lambda_timeout_seconds = 60
+  sqs_queue              = {}
+
+  environment_variables = {
+    PUSH_SUBSCRIPTIONS_TABLE_NAME    = module.dynamodb["push_subscriptions"].table_name
+    VAPID_PRIVATE_KEY_PARAMETER_NAME = aws_ssm_parameter.vapid_private_key.name
+    # 配信サービスに伝える送信者の連絡先。メールアドレスを渡さないよう、アプリの URL にする
+    VAPID_SUBJECT = var.api_gateway_origin
+  }
+  policy_statements = [
+    {
+      sid       = "ReadDeleteSubscriptions"
+      actions   = ["dynamodb:Query", "dynamodb:DeleteItem"]
+      resources = [module.dynamodb["push_subscriptions"].table_arn]
+    },
+    {
+      sid       = "ReadVapidPrivateKey"
+      actions   = ["ssm:GetParameter"]
+      resources = [aws_ssm_parameter.vapid_private_key.arn]
+    },
+  ]
+}
+
+# 設定した時刻に、その日の体重が未記録のユーザーへ通知する。時刻は1分単位で設定できるので、毎分動かす
+module "batch_weight_reminder" {
+  source          = "./modules/batch-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  batch_name      = "weight-reminder"
+
+  lambda_timeout_seconds = 60
+  schedule = {
+    expression  = "cron(* * * * ? *)"
+    description = "Remind users to record their weight at the times they set"
+    # 仮のコードが毎分失敗しないよう、batch/weight-reminder をデプロイするまで止めておく
+    enabled = false
+    # 起動が遅れても設定時刻を逃さないよう、予定の時刻を渡す。jsonencode は < と > を置き換えるので使わない
+    input = "{\"scheduledTime\":\"<aws.scheduler.scheduled-time>\"}"
+  }
+
+  environment_variables = {
+    SETTINGS_TABLE_NAME         = module.dynamodb["settings"].table_name
+    WEIGHTS_TABLE_NAME          = module.dynamodb["weights"].table_name
+    PUSH_NOTIFICATION_QUEUE_URL = module.batch_push_notification.sqs_queue_url
+  }
+  policy_statements = [
+    {
+      sid       = "ReadReminderTimes"
+      actions   = ["dynamodb:Scan"]
+      resources = [module.dynamodb["settings"].table_arn]
+    },
+    {
+      sid       = "ReadWeights"
+      actions   = ["dynamodb:GetItem"]
+      resources = [module.dynamodb["weights"].table_arn]
+    },
+    {
+      sid       = "SendPushNotificationQueue"
+      actions   = ["sqs:SendMessage"]
+      resources = [module.batch_push_notification.sqs_queue_arn]
+    },
+  ]
+}
+
 module "api_share" {
   source          = "./modules/api-lambda"
   application_tag = module.application.application_tag
@@ -574,6 +659,23 @@ module "api_weight" {
   ]
 }
 
+module "api_notification" {
+  source          = "./modules/api-lambda"
+  application_tag = module.application.application_tag
+  app_name        = var.app_name
+  env_name        = var.env_name
+  resource_name   = "notification"
+
+  dynamodb_actions = [
+    "dynamodb:GetItem",
+    "dynamodb:PutItem",
+    "dynamodb:DeleteItem",
+  ]
+  dynamodb_table_arns = [
+    module.dynamodb["push_subscriptions"].table_arn,
+  ]
+}
+
 module "apigateway" {
   source               = "./modules/apigateway"
   region               = var.region
@@ -713,6 +815,15 @@ module "apigateway" {
         "GET /api/v1/weights",
         "PUT /api/v1/weights/{targetDate}",
         "DELETE /api/v1/weights/{targetDate}",
+      ]
+      authorization = "JWT"
+    }
+    notification = {
+      function_name = module.api_notification.function_name
+      invoke_arn    = module.api_notification.invoke_arn
+      route_keys = [
+        "PUT /api/v1/notifications/subscriptions",
+        "DELETE /api/v1/notifications/subscriptions/{subscriptionId}",
       ]
       authorization = "JWT"
     }

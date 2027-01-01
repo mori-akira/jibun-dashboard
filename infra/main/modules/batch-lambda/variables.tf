@@ -38,6 +38,9 @@ variable "schedule" {
     expression  = string
     description = string
     timezone    = optional(string, "Asia/Tokyo")
+    enabled     = optional(bool, true)
+    # Lambda に渡す JSON。null なら EventBridge Scheduler の既定のイベントを渡す
+    input = optional(string)
   })
   default = null
 }

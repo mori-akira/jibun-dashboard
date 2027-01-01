@@ -84,3 +84,14 @@ variable "e2e_alert_email" {
   }
   default = null
 }
+
+variable "vapid_private_key" {
+  description = "プッシュ通知の VAPID 秘密鍵 (P-256 の秘密鍵 32 バイトを base64url で表したもの)"
+  type        = string
+  sensitive   = true
+  ephemeral   = true
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_-]{43}$", var.vapid_private_key))
+    error_message = "vapid_private_key must be 32 bytes in base64url without padding."
+  }
+}
