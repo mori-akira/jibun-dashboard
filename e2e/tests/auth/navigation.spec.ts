@@ -1,6 +1,6 @@
 import { test, expect } from "../_fixtures";
 
-import { openSubMenu, openMobileMenu } from "../helpers/ui";
+import { openSubMenu, openMobileMenu, openMobileSubMenu } from "../helpers/ui";
 
 test("test navigation", async ({ page }) => {
   const userName = process.env.E2E_USERNAME;
@@ -167,6 +167,16 @@ test("test navigation", async ({ page }) => {
   ]);
   await expect(
     page.getByRole("main").getByText("Weight", { exact: true })
+  ).toBeVisible();
+
+  // setting
+  await openMobileSubMenu(page);
+  await Promise.all([
+    page.waitForURL("**/m/profile/setting"),
+    page.getByRole("link", { name: "Setting" }).click(),
+  ]);
+  await expect(
+    page.getByRole("main").getByText("Setting", { exact: true })
   ).toBeVisible();
 
   // home

@@ -18,6 +18,7 @@ flowchart LR
   end
 
   MUFG["三菱UFJアセット<br>ファンド情報API (外部)"]
+  PUSH["ブラウザの配信サービス (外部)<br>Apple / Google / Mozilla / Microsoft"]
 
   subgraph API["API (Lambda)"]
     ARS["Lambda: api-&lt;resource&gt;<br>リソースごとに1つ"]
@@ -32,6 +33,7 @@ flowchart LR
     DDBCB["Cardbook<br>cardbooks / cardbook-cards<br>cardbook-quiz-histories / cardbook-check-results"]
     DDBFA["Financial Asset<br>financial-asset-snapshots / financial-asset-securities<br>financial-asset-prices / financial-asset-price-tasks"]
     DDBW["Weight<br>weights"]
+    DDBN["Notification<br>push-subscriptions"]
   end
 
   subgraph BATCH["Batch Processing"]
@@ -46,6 +48,12 @@ flowchart LR
     Q_PRICE_DLQ["SQS DLQ<br>financial-asset-price-update-dlq"]
     Q_PRICE["SQS Queue<br>financial-asset-price-update-queue"]
     L_PRICE["Lambda: financial-asset-price-update"]
+    SCH_REM["EventBridge Scheduler<br>cron: 毎分"]
+    L_REM["Lambda: weight-reminder"]
+    Q_PUSH_DLQ["SQS DLQ<br>push-notification-dlq"]
+    Q_PUSH["SQS Queue<br>push-notification-queue"]
+    L_PUSH["Lambda: push-notification"]
+    SSM_VAPID["SSM Parameter<br>VAPID 秘密鍵"]
     BED["Amazon Bedrock<br>(Claude)"]
   end
 
@@ -70,6 +78,7 @@ flowchart LR
   ARS --> DDBCB
   ARS --> DDBFA
   ARS --> DDBW
+  ARS --> DDBN
   ARS --> S3_UP
 
   %% 給与OCRバッチフロー
@@ -98,6 +107,18 @@ flowchart LR
   Q_PRICE_DLQ -. DLQ .- Q_PRICE
   L_PRICE --> DDBFA
   L_PRICE --> MUFG
+
+  %% 体重リマインダーとプッシュ通知のバッチフロー
+  SCH_REM --> L_REM
+  L_REM --> DDBC
+  L_REM --> DDBW
+  L_REM --> Q_PUSH
+  Q_PUSH --> L_PUSH
+  Q_PUSH_DLQ -. DLQ .- Q_PUSH
+  L_PUSH --> DDBN
+  L_PUSH --> SSM_VAPID
+  L_PUSH --> PUSH
+  PUSH --> U
 ```
 
 ## E2Eテスト

@@ -1,8 +1,12 @@
+import { createHash } from "crypto";
+
 import {
   CardbookApi,
   FinancialAssetApi,
+  NotificationApi,
   QualificationApi,
   SalaryApi,
+  SettingApi,
   SharedLinkApi,
   UserApi,
   VocabularyApi,
@@ -83,6 +87,25 @@ export async function deleteWeights(baseURL: string) {
   for (const { targetDate } of weights) {
     await api.deleteWeights(targetDate);
   }
+}
+
+export async function resetReminderTimes(baseURL: string) {
+  const api = new SettingApi(createConfig(baseURL));
+  const { data: setting } = await api.getSettings();
+  if (setting.weight?.reminderTimes.length) {
+    await api.putSettings({ ...setting, weight: { reminderTimes: [] } });
+  }
+}
+
+// The API only accepts the hosts of push services. Nothing is registered there under this path
+export const E2E_PUSH_ENDPOINT =
+  "https://fcm.googleapis.com/fcm/send/jibun-dashboard-e2e";
+
+export async function deletePushSubscription(baseURL: string) {
+  const api = new NotificationApi(createConfig(baseURL));
+  await api.deleteNotificationSubscriptions(
+    createHash("sha256").update(E2E_PUSH_ENDPOINT).digest("hex")
+  );
 }
 
 export async function deleteSharedLinks(baseURL: string) {

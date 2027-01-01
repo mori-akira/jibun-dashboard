@@ -194,6 +194,10 @@ usecase-beta
         transition("推移グラフ")
         record("体重の記録・修正")
         delete("体重の削除")
+
+        remind("未入力の通知を受け取る")
+        reminderTimes("通知時刻の設定")
+        pushSetting("端末ごとのプッシュ通知のオン・オフ")
     end
 
     user --> view
@@ -204,4 +208,8 @@ usecase-beta
 
     record ..> : extend edit
     delete ..> : extend edit
+
+    user --> remind
+    remind ..> : include reminderTimes
+    remind ..> : include pushSetting
 ```
