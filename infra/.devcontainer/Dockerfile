@@ -1,10 +1,10 @@
 # devcontainer用のベースイメージ
 FROM mcr.microsoft.com/vscode/devcontainers/python:3-bookworm
 
-# tfenv (Terraformのバージョン管理ツール) をgitからインストールし、最新のTerraformをインストール
+# tfenv (Terraformのバージョン管理ツール) をgitからインストールし、Terraform 1.17系の最新版をインストール
 RUN git clone --depth=1 https://github.com/tfutils/tfenv.git /opt/tfenv
 ENV PATH=$PATH:/opt/tfenv/bin
-RUN tfenv install latest && tfenv use latest:^1.11
+RUN tfenv install latest:^1.17 && tfenv use latest:^1.17
 
 # AWS CLIをインストール
 RUN apt-get update && \
