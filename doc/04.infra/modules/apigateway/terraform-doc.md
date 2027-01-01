@@ -31,7 +31,6 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_apigateway_logging_enabled"></a> [apigateway\_logging\_enabled](#input\_apigateway\_logging\_enabled) | n/a | `bool` | `false` | no |
 | <a name="input_application_tag"></a> [application\_tag](#input\_application\_tag) | 自分ダッシュボード用のアプリケーションタグ | `map(string)` | n/a | yes |
 | <a name="input_frontend_bucket_name"></a> [frontend\_bucket\_name](#input\_frontend\_bucket\_name) | フロントエンドのS3バケット名 | `string` | n/a | yes |
 | <a name="input_lambda_routes"></a> [lambda\_routes](#input\_lambda\_routes) | api/ の Lambda に振り分けるルート。キーはリソース名、authorization は JWT か NONE | <pre>map(object({<br/>    function_name = string<br/>    invoke_arn    = string<br/>    route_keys    = list(string)<br/>    authorization = string<br/>  }))</pre> | n/a | yes |

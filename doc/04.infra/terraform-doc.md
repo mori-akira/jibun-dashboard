@@ -27,6 +27,7 @@
 | <a name="module_api_sharedlink"></a> [api\_sharedlink](#module\_api\_sharedlink) | ./modules/api-lambda | n/a |
 | <a name="module_api_user"></a> [api\_user](#module\_api\_user) | ./modules/api-lambda | n/a |
 | <a name="module_api_vocabulary"></a> [api\_vocabulary](#module\_api\_vocabulary) | ./modules/api-lambda | n/a |
+| <a name="module_api_weight"></a> [api\_weight](#module\_api\_weight) | ./modules/api-lambda | n/a |
 | <a name="module_apigateway"></a> [apigateway](#module\_apigateway) | ./modules/apigateway | n/a |
 | <a name="module_application"></a> [application](#module\_application) | ./modules/application | n/a |
 | <a name="module_batch_cardbook_check"></a> [batch\_cardbook\_check](#module\_batch\_cardbook\_check) | ./modules/batch-lambda | n/a |
