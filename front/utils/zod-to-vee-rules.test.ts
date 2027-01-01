@@ -91,4 +91,36 @@ describe("zodToVeeRules", () => {
       named: undefined,
     });
   });
+
+  it("任意の文字列は、入力があるときだけチェックする", () => {
+    const schema = z.string().min(2).max(5).optional();
+    const rules = zodToVeeRules(schema);
+
+    expect(rules).toHaveLength(2);
+    for (const rule of rules) {
+      for (const value of ["", undefined, null, "abc"]) {
+        expect(rule(value, {} as FieldValidationMetaInfo)).toBe(true);
+      }
+    }
+    expect(rules[0]?.("a", {} as FieldValidationMetaInfo)).toEqual({
+      key: "message.validation.minCharacters",
+      named: { min: 2 },
+    });
+    expect(rules[1]?.("abcdef", {} as FieldValidationMetaInfo)).toEqual({
+      key: "message.validation.maxCharacters",
+      named: { max: 5 },
+    });
+  });
+
+  it("任意の数値は、入力があるときだけチェックする", () => {
+    const rules = zodToVeeRules(z.number().min(5).optional());
+
+    expect(rules).toHaveLength(1);
+    expect(rules[0]?.("", {} as FieldValidationMetaInfo)).toBe(true);
+    expect(rules[0]?.("5", {} as FieldValidationMetaInfo)).toBe(true);
+    expect(rules[0]?.("4", {} as FieldValidationMetaInfo)).toEqual({
+      key: "message.validation.minNumber",
+      named: { min: 5 },
+    });
+  });
 });

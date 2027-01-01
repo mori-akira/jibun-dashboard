@@ -35,6 +35,8 @@ export type GenericValidateFunction<TValue = unknown> = (
 ) => boolean | string;
 
 export function zodToVeeRules(schema: ZodType): GenericValidateFunction[] {
+  // optional() などで包まれている場合は、中のスキーマのチェックを使う
+  const inner = (schema.def as { innerType?: ZodType }).innerType ?? schema;
   const rules: ((value: unknown, ctx?: unknown) => true | string)[] = [];
 
   if (!schema.isOptional()) {
@@ -43,8 +45,8 @@ export function zodToVeeRules(schema: ZodType): GenericValidateFunction[] {
     );
   }
 
-  if (schema instanceof ZodString) {
-    for (const check of getCheckDefs(schema)) {
+  if (inner instanceof ZodString) {
+    for (const check of getCheckDefs(inner)) {
       if (check.check === "min_length") {
         const min = check.minimum!;
         rules.push((value) =>
@@ -76,12 +78,8 @@ export function zodToVeeRules(schema: ZodType): GenericValidateFunction[] {
     }
   }
 
-  const zNumber =
-    schema instanceof ZodNumber
-      ? schema
-      : (schema.def as { innerType?: unknown }).innerType;
-  if (zNumber instanceof ZodNumber) {
-    for (const check of getCheckDefs(zNumber)) {
+  if (inner instanceof ZodNumber) {
+    for (const check of getCheckDefs(inner)) {
       if (check.check === "greater_than") {
         const min = check.value!;
         rules.push((value) =>
@@ -106,5 +104,12 @@ export function zodToVeeRules(schema: ZodType): GenericValidateFunction[] {
     }
   }
 
+  if (schema.isOptional()) {
+    // 任意項目は、未入力ならチェックしない
+    return rules.map(
+      (rule) => (value) =>
+        value === undefined || value === null || value === "" || rule(value),
+    );
+  }
   return rules;
 }
