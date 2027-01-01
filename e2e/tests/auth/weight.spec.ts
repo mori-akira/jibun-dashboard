@@ -41,9 +41,9 @@ test("test weight function", async ({ page }) => {
     page.getByText("Please enter up to one decimal place.")
   ).toBeVisible();
   await expect(dialogButton(page, "Execute")).toBeDisabled();
-  // once an error is shown, the value is validated again on blur
+  // the error disappears as soon as the value is corrected, without leaving the input
   await weightInput(page).fill("66");
-  await weightInput(page).blur();
+  await expect(dialogButton(page, "Execute")).toBeEnabled();
   await submitWeight(page, "66");
   await checkWeight(page, day1, "66.0", BLACK);
 

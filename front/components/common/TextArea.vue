@@ -71,6 +71,10 @@ const onBlurValue = (e: Event): void => {
 };
 const onInputValue = (e: Event): void => {
   const target = e.target as HTMLTextAreaElement;
+  // エラーの表示中は、直した時点で消えるように、確定を待たず入力のたびに検証させる
+  if (props.errorMessage) {
+    emit("update:modelValue", target.value);
+  }
   emit("input:value", target.value);
   emit("input:event", e);
 };
