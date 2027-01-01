@@ -22,7 +22,7 @@
         v-if="weightStore.weights"
         :weights="weights"
         :today="today"
-        :hide-year="mobile"
+        :mobile="mobile"
         class="mt-4"
       />
     </Panel>

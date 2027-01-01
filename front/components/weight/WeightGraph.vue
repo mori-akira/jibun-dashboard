@@ -1,8 +1,8 @@
 <template>
   <div>
     <MultiOptionSelector
-      :options="[...weightPeriods]"
-      :values="[...weightPeriods]"
+      :options="periods"
+      :values="periods"
       :selected-options="[period]"
       wrapper-class="flex justify-end gap-2"
       option-class=""
@@ -34,14 +34,26 @@ const props = defineProps<{
   weights: Weight[];
   /** 今日の日付（yyyy-MM-dd）。グラフの右端になる */
   today: string;
-  /** 横軸の日付を、年を省いて MM-dd で表示する */
-  hideYear?: boolean;
+  /** 幅が狭い画面向けに、期間の選択肢と点を減らし、横軸の年を省く */
+  mobile?: boolean;
 }>();
 
-const period = ref<WeightPeriod>("3M");
+const periods: WeightPeriod[] = props.mobile ? ["1M", "All"] : [...weightPeriods];
+const period = ref<WeightPeriod>(props.mobile ? "1M" : "3M");
 const series = computed(() =>
   getWeightSeries(props.weights, period.value, props.today),
 );
+
+// 幅が狭い画面の全期間の表示では、線だけを描く
+const isLineOnly = computed(() => props.mobile && period.value === "All");
+
+const pointRadius = computed(() => {
+  const { dates, values } = series.value;
+  // 記録が1件だけのときは線が引けないため、点を残す
+  const hasLine = values.filter((value) => value !== null).length > 1;
+  if (isLineOnly.value && hasLine) return 0;
+  return dates.length > 100 ? 2 : 4;
+});
 
 const chartData = computed(() => ({
   labels: series.value.dates,
@@ -54,7 +66,7 @@ const chartData = computed(() => ({
       borderColor: LINE_COLOR,
       borderWidth: 2,
       backgroundColor: LINE_COLOR,
-      pointRadius: series.value.dates.length > 100 ? 2 : 4,
+      pointRadius: pointRadius.value,
       pointHoverRadius: 6,
     },
   ],
@@ -70,11 +82,12 @@ const chartOptions = computed(() => ({
     x: {
       grid: { display: false },
       ticks: {
+        display: !isLineOnly.value,
         maxTicksLimit: 8,
         maxRotation: 0,
         callback: (_: number | string, index: number, ticks: Tick[]) => {
           const date = series.value.dates[ticks[index]?.value ?? -1] ?? "";
-          return props.hideYear ? date.slice(5) : date;
+          return props.mobile ? date.slice(5) : date;
         },
       },
     },
