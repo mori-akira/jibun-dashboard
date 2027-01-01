@@ -19,6 +19,7 @@
 | <a name="module_api_cardbook"></a> [api\_cardbook](#module\_api\_cardbook) | ./modules/api-lambda | n/a |
 | <a name="module_api_file"></a> [api\_file](#module\_api\_file) | ./modules/api-lambda | n/a |
 | <a name="module_api_financialasset"></a> [api\_financialasset](#module\_api\_financialasset) | ./modules/api-lambda | n/a |
+| <a name="module_api_notification"></a> [api\_notification](#module\_api\_notification) | ./modules/api-lambda | n/a |
 | <a name="module_api_qualification"></a> [api\_qualification](#module\_api\_qualification) | ./modules/api-lambda | n/a |
 | <a name="module_api_resource"></a> [api\_resource](#module\_api\_resource) | ./modules/api-lambda | n/a |
 | <a name="module_api_salary"></a> [api\_salary](#module\_api\_salary) | ./modules/api-lambda | n/a |
@@ -32,9 +33,11 @@
 | <a name="module_application"></a> [application](#module\_application) | ./modules/application | n/a |
 | <a name="module_batch_cardbook_check"></a> [batch\_cardbook\_check](#module\_batch\_cardbook\_check) | ./modules/batch-lambda | n/a |
 | <a name="module_batch_financial_asset_price_update"></a> [batch\_financial\_asset\_price\_update](#module\_batch\_financial\_asset\_price\_update) | ./modules/batch-lambda | n/a |
+| <a name="module_batch_push_notification"></a> [batch\_push\_notification](#module\_batch\_push\_notification) | ./modules/batch-lambda | n/a |
 | <a name="module_batch_qualification_expiry_check"></a> [batch\_qualification\_expiry\_check](#module\_batch\_qualification\_expiry\_check) | ./modules/batch-lambda | n/a |
 | <a name="module_batch_salary_ocr"></a> [batch\_salary\_ocr](#module\_batch\_salary\_ocr) | ./modules/batch-lambda | n/a |
 | <a name="module_batch_vocabulary_check"></a> [batch\_vocabulary\_check](#module\_batch\_vocabulary\_check) | ./modules/batch-lambda | n/a |
+| <a name="module_batch_weight_reminder"></a> [batch\_weight\_reminder](#module\_batch\_weight\_reminder) | ./modules/batch-lambda | n/a |
 | <a name="module_codebuild"></a> [codebuild](#module\_codebuild) | ./modules/codebuild | n/a |
 | <a name="module_cognito"></a> [cognito](#module\_cognito) | ./modules/cognito | n/a |
 | <a name="module_dynamodb"></a> [dynamodb](#module\_dynamodb) | ./modules/dynamodb | n/a |
@@ -46,6 +49,7 @@
 
 | Name | Type |
 |------|------|
+| [aws_ssm_parameter.vapid_private_key](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
 | [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
 
 ## Inputs
@@ -63,6 +67,7 @@
 | <a name="input_env_name"></a> [env\_name](#input\_env\_name) | 環境名 | `string` | n/a | yes |
 | <a name="input_github_url"></a> [github\_url](#input\_github\_url) | GitHubリポジトリURL | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | リージョン | `string` | n/a | yes |
+| <a name="input_vapid_private_key"></a> [vapid\_private\_key](#input\_vapid\_private\_key) | プッシュ通知の VAPID 秘密鍵 (P-256 の秘密鍵 32 バイトを base64url で表したもの) | `string` | n/a | yes |
 
 ## Outputs
 

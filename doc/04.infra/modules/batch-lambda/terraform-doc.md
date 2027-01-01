@@ -51,7 +51,7 @@ No modules.
 | <a name="input_log_retention_in_days"></a> [log\_retention\_in\_days](#input\_log\_retention\_in\_days) | n/a | `number` | `14` | no |
 | <a name="input_policy_statements"></a> [policy\_statements](#input\_policy\_statements) | Lambda に許可する権限 (DynamoDB・S3・Bedrock など)。キューの受信権限は sqs\_queue からモジュールが付ける | <pre>list(object({<br/>    sid       = string<br/>    actions   = list(string)<br/>    resources = list(string)<br/>  }))</pre> | `[]` | no |
 | <a name="input_runtime"></a> [runtime](#input\_runtime) | n/a | `string` | `"python3.12"` | no |
-| <a name="input_schedule"></a> [schedule](#input\_schedule) | 定期的に起動するときのスケジュール。null なら作らない | <pre>object({<br/>    expression  = string<br/>    description = string<br/>    timezone    = optional(string, "Asia/Tokyo")<br/>  })</pre> | `null` | no |
+| <a name="input_schedule"></a> [schedule](#input\_schedule) | 定期的に起動するときのスケジュール。null なら作らない | <pre>object({<br/>    expression  = string<br/>    description = string<br/>    timezone    = optional(string, "Asia/Tokyo")<br/>    enabled     = optional(bool, true)<br/>    # Lambda に渡す JSON。null なら EventBridge Scheduler の既定のイベントを渡す<br/>    input = optional(string)<br/>  })</pre> | `null` | no |
 | <a name="input_sqs_queue"></a> [sqs\_queue](#input\_sqs\_queue) | キューのメッセージで起動するときの設定。null ならキューを作らない | <pre>object({<br/>    batch_size        = optional(number, 1)<br/>    max_receive_count = optional(number, 3)<br/>    # ハンドラが {"batchItemFailures": [...]} を返すとき true<br/>    report_batch_item_failures = optional(bool, true)<br/>  })</pre> | `null` | no |
 
 ## Outputs
