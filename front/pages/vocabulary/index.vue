@@ -140,7 +140,7 @@ import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
 import { getErrorMessage } from "~/utils/error";
 import { formatToJST } from "~/utils/date";
 import { getRecentQuizResults } from "~/utils/vocabularyQuiz";
-import type { QuizResult } from "~/utils/vocabularyQuiz";
+import type { QuizResult } from "~/utils/quiz";
 
 const commonStore = useCommonStore();
 const vocabularyStore = useVocabularyStore();

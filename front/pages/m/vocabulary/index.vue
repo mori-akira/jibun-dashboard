@@ -167,7 +167,7 @@ import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
 import { getErrorMessage } from "~/utils/error";
 import { zodToVeeRules } from "~/utils/zod-to-vee-rules";
 import { getRecentQuizResults } from "~/utils/vocabularyQuiz";
-import type { QuizResult } from "~/utils/vocabularyQuiz";
+import type { QuizResult } from "~/utils/quiz";
 
 definePageMeta({
   layout: "mobile",

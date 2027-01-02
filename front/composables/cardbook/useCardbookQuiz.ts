@@ -21,7 +21,7 @@ import {
   getCountOptions,
   type QuizDirection,
   type QuizResult,
-} from "~/utils/vocabularyQuiz";
+} from "~/utils/quiz";
 import {
   QUIZ_STATUSES,
   sumQuizStatusCounts,

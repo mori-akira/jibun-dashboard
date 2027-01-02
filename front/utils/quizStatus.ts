@@ -1,4 +1,4 @@
-import type { QuizDirection, QuizResult } from "./vocabularyQuiz";
+import type { QuizDirection, QuizResult } from "./quiz";
 
 /** 対象方向の最新の回答結果による分類。 */
 export type QuizStatus = "UNANSWERED" | "INCORRECT" | "CORRECT";

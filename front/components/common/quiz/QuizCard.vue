@@ -128,7 +128,7 @@
 import Panel from "~/components/common/Panel.vue";
 import Button from "~/components/common/Button.vue";
 import Flashcard from "~/components/common/quiz/Flashcard.vue";
-import type { QuizDirection, QuizResult } from "~/utils/vocabularyQuiz";
+import type { QuizDirection, QuizResult } from "~/utils/quiz";
 
 const props = defineProps<{
   currentIndex: number;

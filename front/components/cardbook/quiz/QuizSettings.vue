@@ -85,8 +85,8 @@
 import Panel from "~/components/common/Panel.vue";
 import Button from "~/components/common/Button.vue";
 import SelectBox from "~/components/common/SelectBox.vue";
-import QuizStatusSelector from "~/components/common/QuizStatusSelector.vue";
-import type { QuizDirection } from "~/utils/vocabularyQuiz";
+import QuizStatusSelector from "~/components/common/quiz/QuizStatusSelector.vue";
+import type { QuizDirection } from "~/utils/quiz";
 import { getCardbookDirectionLabel } from "~/utils/cardbookQuiz";
 import type { QuizStatus, QuizStatusCounts } from "~/utils/quizStatus";
 

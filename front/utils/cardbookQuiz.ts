@@ -9,7 +9,7 @@ import {
   type QuizStatusCounts,
 } from "./quizStatus";
 import { shuffle } from "./rand";
-import type { QuizDirection } from "./vocabularyQuiz";
+import type { QuizDirection } from "./quiz";
 
 function groupCards(
   cards: CardbookCard[],

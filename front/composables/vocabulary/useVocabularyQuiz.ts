@@ -8,12 +8,14 @@ import { useVocabularyStore } from "~/stores/vocabulary";
 import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
 import { getErrorMessage } from "~/utils/error";
 import {
-  selectQuizVocabularies,
-  getQuizStatusCounts,
-  getScopeCount,
   getCountOptions,
   type QuizDirection,
   type QuizResult,
+} from "~/utils/quiz";
+import {
+  selectQuizVocabularies,
+  getQuizStatusCounts,
+  getScopeCount,
 } from "~/utils/vocabularyQuiz";
 import {
   VOCABULARY_QUIZ_SETTINGS_KEY,

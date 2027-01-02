@@ -109,12 +109,10 @@ import type { VocabularyTag } from "~/generated/api/client/api";
 import Panel from "~/components/common/Panel.vue";
 import Button from "~/components/common/Button.vue";
 import SelectBox from "~/components/common/SelectBox.vue";
-import QuizStatusSelector from "~/components/common/QuizStatusSelector.vue";
+import QuizStatusSelector from "~/components/common/quiz/QuizStatusSelector.vue";
 import MultiOptionSelector from "~/components/common/MultiOptionSelector.vue";
-import {
-  type QuizDirection,
-  getDirectionLabel,
-} from "~/utils/vocabularyQuiz";
+import type { QuizDirection } from "~/utils/quiz";
+import { getDirectionLabel } from "~/utils/vocabularyQuiz";
 import type { QuizStatus, QuizStatusCounts } from "~/utils/quizStatus";
 
 defineProps<{

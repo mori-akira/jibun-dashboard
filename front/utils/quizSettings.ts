@@ -1,5 +1,5 @@
 import { QUIZ_STATUSES, type QuizStatus } from "./quizStatus";
-import type { QuizDirection } from "./vocabularyQuiz";
+import type { QuizDirection } from "./quiz";
 
 export type SavedQuizSettings = {
   tagIds: string[];

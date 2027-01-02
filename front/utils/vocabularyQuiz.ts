@@ -2,6 +2,7 @@ import type {
   Vocabulary,
   VocabularyQuizHistory,
 } from "~/generated/api/client/api";
+import type { QuizDirection, QuizResult } from "./quiz";
 import {
   countQuizStatuses,
   groupByQuizStatus,
@@ -9,9 +10,6 @@ import {
   type QuizStatusCounts,
 } from "./quizStatus";
 import { shuffle } from "./rand";
-
-export type QuizDirection = "FRONT_TO_BACK" | "BACK_TO_FRONT";
-export type QuizResult = "CORRECT" | "INCORRECT";
 
 function groupVocabularies(
   vocabularies: Vocabulary[],
@@ -69,14 +67,6 @@ export function getScopeCount(
   tagIds: string[],
 ): number {
   return filterByTags(vocabularies, tagIds).length;
-}
-
-export function getCountOptions(scopeCount: number): number[] {
-  const options: number[] = [];
-  for (let i = 5; i <= scopeCount; i += 5) options.push(i);
-  if (options.length === 0 && scopeCount > 0) options.push(scopeCount);
-  else if (scopeCount % 5 !== 0 && scopeCount > 0) options.push(scopeCount);
-  return options;
 }
 
 export function getDirectionLabel(direction: QuizDirection): string {
