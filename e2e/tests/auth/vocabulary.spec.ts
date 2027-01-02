@@ -31,6 +31,8 @@ test("test vocabulary function", async ({ page }) => {
   // === add vocabularies ===
   // access to edit
   await page.getByRole('main').getByRole('link', { name: 'Vocabulary' }).click();
+  // the rows of the tags page have "Edit" buttons too: wait until the page has changed
+  await expect(page.getByRole("button", { name: "Manage Tags" })).toBeVisible();
   await page.getByRole("button", { name: "Edit" }).click();
 
   // add vocabularies
