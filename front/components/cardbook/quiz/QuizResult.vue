@@ -37,7 +37,7 @@
         @click:button="$emit('submit')"
       >
         <Icon name="tabler:send" class="text-base translate-y-0.5" />
-        <span class="font-bold ml-2">{{
+        <span class="ml-2">{{
           submitted ? "Submitted" : "Submit"
         }}</span>
       </Button>

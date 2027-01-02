@@ -17,7 +17,7 @@
           @click:button="() => navigateTo('/vocabulary/quiz/history')"
         >
           <Icon name="tabler:history" class="text-base translate-y-0.5" />
-          <span class="font-bold ml-2">Quiz History</span>
+          <span class="font-cursive ml-2">Quiz History</span>
         </Button>
       </div>
     </div>

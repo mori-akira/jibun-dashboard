@@ -12,7 +12,7 @@
         @click:button="() => navigateTo('/m/vocabulary/quiz')"
       >
         <Icon name="tabler:cards" class="text-base translate-y-0.5" />
-        <span class="font-bold ml-2">Quiz</span>
+        <span class="font-cursive ml-2">Quiz</span>
       </Button>
       <Button
         type="add"
@@ -21,7 +21,7 @@
         @click:button="openAddModal"
       >
         <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-        <span class="font-bold ml-2">Add</span>
+        <span class="font-cursive ml-2">Add</span>
       </Button>
     </div>
 

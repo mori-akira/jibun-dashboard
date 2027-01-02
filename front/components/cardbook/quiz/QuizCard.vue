@@ -71,7 +71,7 @@
         @click:button="$emit('answer', 'CORRECT')"
       >
         <Icon name="tabler:circle-check" class="text-base translate-y-0.5" />
-        <span class="font-bold ml-2">Correct</span>
+        <span class="font-cursive ml-2">Correct</span>
       </Button>
       <Button
         :type="result === 'INCORRECT' ? 'error' : 'default'"
@@ -80,7 +80,7 @@
         @click:button="$emit('answer', 'INCORRECT')"
       >
         <Icon name="tabler:circle-x" class="text-base translate-y-0.5" />
-        <span class="font-bold ml-2">Incorrect</span>
+        <span class="font-cursive ml-2">Incorrect</span>
       </Button>
     </div>
 
@@ -94,7 +94,7 @@
         @click:button="$emit('prev')"
       >
         <Icon name="tabler:chevron-left" class="text-base translate-y-0.5" />
-        <span class="font-bold ml-1">Prev</span>
+        <span class="font-cursive ml-1">Prev</span>
       </Button>
       <Button
         v-if="currentIndex < totalCount - 1"
@@ -104,7 +104,7 @@
         :disabled="result === null"
         @click:button="$emit('next')"
       >
-        <span class="font-bold mr-1">Next</span>
+        <span class="font-cursive mr-1">Next</span>
         <Icon name="tabler:chevron-right" class="text-base translate-y-0.5" />
       </Button>
       <Button
@@ -116,7 +116,7 @@
         @click:button="$emit('complete')"
       >
         <Icon name="tabler:flag-check" class="text-base translate-y-0.5" />
-        <span class="font-bold ml-2">Complete</span>
+        <span class="font-cursive ml-2">Complete</span>
       </Button>
     </div>
   </Panel>

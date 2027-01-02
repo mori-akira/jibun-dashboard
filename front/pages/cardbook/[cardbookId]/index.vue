@@ -15,7 +15,7 @@
           @click:button="() => navigateTo(`/cardbook/${cardbookId}/quiz`)"
         >
           <Icon name="tabler:cards" class="text-base translate-y-0.5" />
-          <span class="font-bold ml-2">Quiz</span>
+          <span class="font-cursive ml-2">Quiz</span>
         </Button>
       </div>
     </div>
@@ -36,7 +36,7 @@
             @click:button="onDeleteSelected"
           >
             <Icon name="tabler:trash" class="text-base translate-y-0.5" />
-            <span class="font-bold ml-2">Delete All</span>
+            <span class="font-cursive ml-2">Delete All</span>
           </Button>
           <Button
             type="add"
@@ -45,7 +45,7 @@
             @click:button="showAddModal = true"
           >
             <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-            <span class="font-bold ml-2">Add Card</span>
+            <span class="font-cursive ml-2">Add Card</span>
           </Button>
         </div>
       </div>
@@ -107,7 +107,7 @@
               @click:button="submit"
             >
               <Icon name="tabler:database-share" class="text-base translate-y-0.5" />
-              <span class="font-bold ml-2">Save</span>
+              <span class="font-cursive ml-2">Save</span>
             </Button>
           </div>
         </template>

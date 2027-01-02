@@ -26,7 +26,7 @@
             @click:button="onDeleteSalary"
           >
             <Icon name="tabler:trash" class="text-base translate-y-0.5" />
-            <span class="font-bold ml-2">Delete</span>
+            <span class="font-cursive ml-2">Delete</span>
           </Button>
         </div>
       </Panel>

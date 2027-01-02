@@ -15,7 +15,7 @@
           @click:button="showCreateModal = true"
         >
           <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-          <span class="font-bold ml-2">Add New One</span>
+          <span class="font-cursive ml-2">Add New One</span>
         </Button>
       </div>
       <DataTable

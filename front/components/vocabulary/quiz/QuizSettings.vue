@@ -102,7 +102,7 @@
         @click:button="$emit('start')"
       >
         <Icon name="tabler:player-play" class="text-base translate-y-0.5" />
-        <span class="font-bold ml-2">Start Quiz</span>
+        <span class="ml-2">Start Quiz</span>
       </Button>
     </div>
   </Panel>

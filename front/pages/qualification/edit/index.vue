@@ -42,7 +42,7 @@
           @click:button="onDeleteAll"
         >
           <Icon name="tabler:trash" class="text-base translate-y-0.5" />
-          <span class="font-bold ml-2">Delete All</span>
+          <span class="font-cursive ml-2">Delete All</span>
         </Button>
         <div class="flex">
           <Button
@@ -52,7 +52,7 @@
             @click:button="onReorderItems"
           >
             <Icon name="tabler:menu-order" class="text-base translate-y-0.5" />
-            <span class="font-bold ml-2">Reorder Items</span>
+            <span class="font-cursive ml-2">Reorder Items</span>
           </Button>
           <Button
             type="add"
@@ -61,7 +61,7 @@
             @click:button="onAddNewOne"
           >
             <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-            <span class="font-bold ml-2">Add New One</span>
+            <span class="font-cursive ml-2">Add New One</span>
           </Button>
         </div>
       </div>

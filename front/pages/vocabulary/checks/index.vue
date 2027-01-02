@@ -133,7 +133,7 @@
                 name="tabler:circle-check"
                 class="text-base translate-y-0.5"
               />
-              <span class="font-bold ml-2">Mark as Checked</span>
+              <span class="font-cursive ml-2">Mark as Checked</span>
             </Button>
           </div>
         </div>

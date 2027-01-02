@@ -11,7 +11,7 @@
           @click:button="() => navigateTo('/vocabulary/checks')"
         >
           <Icon name="tabler:shield-check" class="text-base translate-y-0.5" />
-          <span class="font-bold ml-2">Checks</span>
+          <span class="font-cursive ml-2">Checks</span>
         </Button>
         <Button
           type="navigation"
@@ -21,7 +21,7 @@
           @click:button="() => navigateTo('/vocabulary/quiz')"
         >
           <Icon name="tabler:cards" class="text-base translate-y-0.5" />
-          <span class="font-bold ml-2">Quiz</span>
+          <span class="font-cursive ml-2">Quiz</span>
         </Button>
         <Button
           type="navigation"
@@ -31,7 +31,7 @@
           @click:button="() => navigateTo('/vocabulary/tags')"
         >
           <Icon name="tabler:tags" class="text-base translate-y-0.5" />
-          <span class="font-bold ml-2">Manage Tags</span>
+          <span class="font-cursive ml-2">Manage Tags</span>
         </Button>
         <Button
           type="navigation"
@@ -41,7 +41,7 @@
           @click:button="() => navigateTo('/vocabulary/edit')"
         >
           <Icon name="tabler:database-edit" class="text-base translate-y-0.5" />
-          <span class="font-bold ml-2">Edit</span>
+          <span class="font-cursive ml-2">Edit</span>
         </Button>
       </div>
     </div>

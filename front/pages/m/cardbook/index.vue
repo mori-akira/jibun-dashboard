@@ -11,7 +11,7 @@
         @click:button="openAddModal"
       >
         <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-        <span class="font-bold ml-2">New Book</span>
+        <span class="font-cursive ml-2">New Book</span>
       </Button>
     </div>
 

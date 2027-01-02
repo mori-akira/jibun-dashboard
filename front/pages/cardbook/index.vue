@@ -11,7 +11,7 @@
           @click:button="() => navigateTo('/cardbook/checks')"
         >
           <Icon name="tabler:shield-check" class="text-base translate-y-0.5" />
-          <span class="font-bold ml-2">Checks</span>
+          <span class="font-cursive ml-2">Checks</span>
         </Button>
         <Button
           type="add"
@@ -20,7 +20,7 @@
           @click:button="showCreateModal = true"
         >
           <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-          <span class="font-bold ml-2">New Book</span>
+          <span class="font-cursive ml-2">New Book</span>
         </Button>
       </div>
     </div>
@@ -49,7 +49,7 @@
               @click="navigateTo(`/cardbook/${row.cardbookId}/quiz`)"
             />
             <Icon
-              name="tabler:edit"
+              name="tabler:database-edit"
               class="text-xl text-indigo-700 hover:cursor-pointer hover:text-indigo-500"
               title="Edit Name"
               @click="openEditModal(row)"

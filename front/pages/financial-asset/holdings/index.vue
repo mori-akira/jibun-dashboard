@@ -61,7 +61,7 @@
             @click:button="onClickDownloadJson"
           >
             <Icon name="tabler:download" class="text-base translate-y-0.5" />
-            <span class="font-bold ml-2">Download</span>
+            <span class="font-cursive ml-2">Download</span>
           </Button>
           <Button
             type="action"
@@ -77,7 +77,7 @@
                 { 'animate-spin': isUpdatingPrices },
               ]"
             />
-            <span class="font-bold ml-2">{{
+            <span class="font-cursive ml-2">{{
               isUpdatingPrices ? "Updating..." : "Update Prices"
             }}</span>
           </Button>

@@ -69,7 +69,7 @@
                 { 'animate-spin': isUpdatingPrices },
               ]"
             />
-            <span class="font-bold ml-2">{{
+            <span class="font-cursive ml-2">{{
               isUpdatingPrices ? "Updating..." : "Update Prices"
             }}</span>
           </Button>
