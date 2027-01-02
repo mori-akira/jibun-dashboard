@@ -225,13 +225,15 @@ jobs:
           GOARCH: arm64
           CGO_ENABLED: "0"
         run: |
-          for dir in cmd/*/; do
-            name="$(basename "${dir}")"
-            [ "${name}" = "local" ] && continue
-            go build -tags lambda.norpc -trimpath -o "dist/${name}/bootstrap" "./cmd/${name}"
-            (cd "dist/${name}" && zip -q "../${name}.zip" bootstrap)
-            echo "built ${name}"
-          done
+          # 1回の go build にまとめ、リンクを並列に実行させる
+          mkdir -p dist/bin
+          go build -tags lambda.norpc -trimpath -o dist/bin/ $(ls -d ./cmd/*/ | grep -v '/local/$')
+          for bin in dist/bin/*; do
+            name="$(basename "${bin}")"
+            mkdir -p "dist/${name}"
+            mv "${bin}" "dist/${name}/bootstrap"
+            echo "${name}"
+          done | xargs -P 4 -I{} sh -c 'cd "dist/{}" && zip -q "../{}.zip" bootstrap && echo "built {}"'
 
       - name: Configure AWS Credentials
         if: steps.filter_changes.outputs.changes == 'true'
@@ -241,19 +243,19 @@ jobs:
           role-session-name: ${{ env.SESSION_NAME }}
           aws-region: ${{ vars.REGION }}
 
-      # 全関数の更新を先に始めてから、まとめて完了を待つ
+      # 関数ごとに更新して完了を待つ処理を、並列に実行する。1つでも失敗すれば xargs が 0 以外を返し、ステップも失敗する
       - name: Deploy Lambdas
         if: steps.filter_changes.outputs.changes == 'true'
         run: |
-          for zip in dist/*.zip; do
-            name="$(basename "${zip}" .zip)"
-            func="${APP_NAME}-${ENV_NAME}-api-${name}"
-            echo "${func}: $(aws lambda update-function-code --function-name "${func}" \
-              --zip-file "fileb://${zip}" --output text --query 'LastUpdateStatus')"
-          done
-          for zip in dist/*.zip; do
-            aws lambda wait function-updated-v2 --function-name "${APP_NAME}-${ENV_NAME}-api-$(basename "${zip}" .zip)"
-          done
+          deploy() {
+            func="${APP_NAME}-${ENV_NAME}-api-$1"
+            aws lambda update-function-code --function-name "${func}" \
+              --zip-file "fileb://dist/$1.zip" --output text --query 'LastUpdateStatus' > /dev/null &&
+              aws lambda wait function-updated-v2 --function-name "${func}" &&
+              echo "deployed ${func}" || { echo "::error::Failed to deploy ${func}"; return 1; }
+          }
+          export -f deploy
+          basename -s .zip dist/*.zip | xargs -P 8 -I{} bash -c 'deploy "$1"' _ {}
 
   # front・api・batch のデプロイが成功した後に1度だけ動き、E2E (CodeBuild) を起動するイベントを送る。
   # batch を待つのは、infra が作り直した batch の Lambda が仮のコードのまま E2E を始めないため。
