@@ -49,7 +49,7 @@ propcache==0.5.4
     #   yarl
 py-vapid==1.9.6
     # via pywebpush
-pycparser==3.12
+pycparser==3.13
     # via cffi
 python-dateutil==4.0.0
     # via botocore
