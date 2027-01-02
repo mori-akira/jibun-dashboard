@@ -1,9 +1,5 @@
 <template>
-  <Panel>
-    <h3>
-      <Icon name="tabler:settings" class="adjust-icon-4" />
-      <span class="font-cursive font-bold ml-2">Quiz Settings</span>
-    </h3>
+  <Panel title="Quiz Settings" icon="tabler:settings">
     <div class="flex flex-col gap-4 mt-4 ml-4">
       <!-- Direction -->
       <div

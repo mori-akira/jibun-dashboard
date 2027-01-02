@@ -13,17 +13,13 @@
           @click:button="() => navigateTo('/qualification/edit')"
         >
           <Icon name="tabler:database-edit" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Edit</span>
+          <span class="ml-2">Edit</span>
         </Button>
       </div>
     </div>
 
     <PanelStack>
-      <Panel>
-        <h3>
-          <Icon name="tabler:search" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Condition</span>
-        </h3>
+      <Panel title="Condition" icon="tabler:search">
         <SearchConditionForm
           v-model:selected-status="selectedStatus"
           v-model:selected-rank="selectedRank"
@@ -36,11 +32,7 @@
         />
       </Panel>
 
-      <Panel>
-        <h3>
-          <Icon name="tabler:chart-infographic" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Summary</span>
-        </h3>
+      <Panel title="Summary" icon="tabler:chart-infographic">
         <div class="flex justify-center">
           <RankSummary
             :qualifications="qualificationStore.qualifications ?? []"
@@ -49,11 +41,7 @@
         </div>
       </Panel>
 
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:list" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Result</span>
-        </h3>
+      <Panel title="Result" icon="tabler:list" wrapper-class="overflow-x-auto">
         <DataTable
           :rows="rows"
           :column-defs="columnDefs"

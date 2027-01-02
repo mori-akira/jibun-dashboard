@@ -15,19 +15,15 @@
           @click:button="() => navigateTo(`/cardbook/${cardbookId}/quiz`)"
         >
           <Icon name="tabler:cards" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Quiz</span>
+          <span class="ml-2">Quiz</span>
         </Button>
       </div>
     </div>
 
     <PanelStack>
       <!-- Card List -->
-      <Panel wrapper-class="overflow-x-auto">
-        <div class="flex justify-between items-center">
-          <h3>
-            <Icon name="tabler:list" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Cards</span>
-          </h3>
+      <Panel title="Cards" icon="tabler:list" wrapper-class="overflow-x-auto">
+        <template #action>
           <div class="flex items-center gap-4 mr-4">
             <Button
               type="delete"
@@ -37,7 +33,7 @@
               @click:button="onDeleteSelected"
             >
               <Icon name="tabler:trash" class="text-base translate-y-0.5" />
-              <span class="font-cursive ml-2">Delete All</span>
+              <span class="ml-2">Delete All</span>
             </Button>
             <Button
               type="add"
@@ -46,10 +42,10 @@
               @click:button="showAddModal = true"
             >
               <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-              <span class="font-cursive ml-2">Add Card</span>
+              <span class="ml-2">Add Card</span>
             </Button>
           </div>
-        </div>
+        </template>
         <DataTable
           :rows="cardRows"
           :column-defs="columnDefs"
@@ -109,7 +105,7 @@
               @click:button="submit"
             >
               <Icon name="tabler:database-share" class="text-base translate-y-0.5" />
-              <span class="font-cursive ml-2">Save</span>
+              <span class="ml-2">Save</span>
             </Button>
           </div>
         </template>

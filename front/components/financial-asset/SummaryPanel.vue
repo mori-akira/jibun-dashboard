@@ -1,9 +1,5 @@
 <template>
-  <Panel>
-    <h3>
-      <Icon name="tabler:coin-yen" class="adjust-icon-4" />
-      <span class="font-cursive font-bold ml-2">Summary</span>
-    </h3>
+  <Panel title="Summary" icon="tabler:coin-yen">
     <SummaryFigures
       :valuation="valuation"
       :cost="cost"

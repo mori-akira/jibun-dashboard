@@ -1,9 +1,5 @@
 <template>
-  <Panel>
-    <h3>
-      <Icon name="tabler:search" class="adjust-icon-4" />
-      <span class="font-cursive font-bold ml-2">Condition</span>
-    </h3>
+  <Panel title="Condition" icon="tabler:search">
     <TextBox
       v-model="keyword"
       label="Keyword"
@@ -18,7 +14,7 @@
       :options="Object.values(selector.labels)"
       :values="Object.keys(selector.labels)"
       :selected-options="condition[selector.key]"
-      wrapper-class="m-4 flex justify-start items-center"
+      wrapper-class="m-4 flex justify-start items-center gap-4"
       label-class="w-25 font-cursive"
       @click:value="(value) => emit('click:option', selector.key, value)"
     />

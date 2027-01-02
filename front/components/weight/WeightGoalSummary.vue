@@ -24,7 +24,7 @@
       @click:button="emit('click:edit')"
     >
       <Icon name="tabler:database-edit" class="text-base translate-y-0.5" />
-      <span class="font-cursive ml-2">Edit</span>
+      <span class="ml-2">Edit</span>
       <span class="sr-only">Goal</span>
     </Button>
   </div>

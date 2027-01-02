@@ -4,11 +4,7 @@
 
     <PanelStack>
       <div class="flex gap-4">
-        <Panel wrapper-class="w-full">
-          <h3>
-            <Icon name="tabler:report-money" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Salary</span>
-          </h3>
+        <Panel title="Salary" icon="tabler:report-money" wrapper-class="w-full">
           <div class="h-36 flex items-center">
             <AnnualComparer
               :selector="
@@ -20,11 +16,11 @@
             />
           </div>
         </Panel>
-        <Panel wrapper-class="w-full">
-          <h3>
-            <Icon name="tabler:chart-pie" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Financial Asset</span>
-          </h3>
+        <Panel
+          title="Financial Asset"
+          icon="tabler:chart-pie"
+          wrapper-class="w-full"
+        >
           <div class="h-36 flex justify-center items-center">
             <SummaryFigures
               v-if="asset"
@@ -38,11 +34,11 @@
       </div>
 
       <div class="flex gap-4">
-        <Panel wrapper-class="w-full items-center">
-          <h3>
-            <Icon name="tabler:certificate" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Qualification</span>
-          </h3>
+        <Panel
+          title="Qualification"
+          icon="tabler:certificate"
+          wrapper-class="w-full items-center"
+        >
           <div class="h-36 flex justify-center items-center">
             <RankSummary
               :qualifications="qualificationStore.qualifications ?? []"
@@ -52,11 +48,7 @@
             />
           </div>
         </Panel>
-        <Panel wrapper-class="w-full">
-          <h3>
-            <Icon name="tabler:book" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Vocabulary</span>
-          </h3>
+        <Panel title="Vocabulary" icon="tabler:book" wrapper-class="w-full">
           <div class="h-36 flex items-center">
             <TagCountSummary
               :vocabularies="vocabularyStore.vocabularies ?? []"

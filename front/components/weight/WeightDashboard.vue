@@ -1,11 +1,7 @@
 <template>
   <div>
     <PanelStack :mobile="mobile">
-      <Panel :wrapper-class="panelClass">
-        <h3>
-          <Icon name="tabler:target" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Goal</span>
-        </h3>
+      <Panel title="Goal" icon="tabler:target" :wrapper-class="panelClass">
         <WeightGoalSummary
           v-if="weightStore.goal !== undefined"
           :goal="weightStore.goal"
@@ -16,11 +12,11 @@
         />
       </Panel>
 
-      <Panel :wrapper-class="panelClass">
-        <h3>
-          <Icon name="tabler:calendar-month" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Calendar</span>
-        </h3>
+      <Panel
+        title="Calendar"
+        icon="tabler:calendar-month"
+        :wrapper-class="panelClass"
+      >
         <WeightCalendar
           :weights="weights"
           :today="today"
@@ -30,11 +26,7 @@
         />
       </Panel>
 
-      <Panel :wrapper-class="panelClass">
-        <h3>
-          <Icon name="tabler:graph" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Transition</span>
-        </h3>
+      <Panel title="Transition" icon="tabler:graph" :wrapper-class="panelClass">
         <WeightGraph
           v-if="weightStore.weights"
           :weights="weights"

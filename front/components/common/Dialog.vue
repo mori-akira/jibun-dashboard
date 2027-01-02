@@ -7,8 +7,8 @@
     <div class="relative">
       <IconButton
         type="cancel"
-        wrapper-class="absolute"
-        icon-class="w-8 h-8 text-white translate-x-[40vw] -translate-y-14"
+        wrapper-class="absolute translate-x-[40vw] -translate-y-14"
+        icon-class="w-8 h-8 text-white"
         @click:button="onClose"
       />
       <div class="flex items-center justify-center">

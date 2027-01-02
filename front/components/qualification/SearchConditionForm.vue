@@ -5,9 +5,8 @@
       :options="['acquired', 'planning', 'dream', 'expired']"
       :values="['acquired', 'planning', 'dream', 'expired']"
       :selected-options="selectedStatus"
-      :wrapper-class="`m-4 flex justify-start items-center ${statusWrapperClass}`"
+      :wrapper-class="`m-4 flex justify-start items-center ${statusWrapperClass ?? 'gap-4'}`"
       :label-class="`${statusLabelClass ?? 'w-25'} font-cursive`"
-      :option-class="statusOptionsClass"
       @click:value="onClickStatusOption"
     ></MultiOptionSelector>
     <MultiOptionSelector
@@ -15,7 +14,7 @@
       :options="['A', 'B', 'C', 'D']"
       :values="['A', 'B', 'C', 'D']"
       :selected-options="selectedRank"
-      wrapper-class="m-4 flex justify-start items-center"
+      wrapper-class="m-4 flex justify-start items-center gap-4"
       label-class="w-25 font-cursive"
       @click:value="onClickRankOption"
     ></MultiOptionSelector>
@@ -89,7 +88,6 @@ const props = defineProps<{
   expirationDateTo?: string;
   statusWrapperClass?: string;
   statusLabelClass?: string;
-  statusOptionsClass?: string;
 }>();
 const emits = defineEmits<{
   (

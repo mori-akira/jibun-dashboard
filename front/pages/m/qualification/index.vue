@@ -5,26 +5,17 @@
     />
 
     <PanelStack mobile>
-      <Panel>
-        <h3>
-          <Icon name="tabler:search" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Condition</span>
-        </h3>
+      <Panel title="Condition" icon="tabler:search">
         <SearchConditionForm
           v-model:selected-status="selectedStatus"
           v-model:selected-rank="selectedRank"
           hide-accordion
-          status-wrapper-class="flex-wrap"
+          status-wrapper-class="flex-wrap gap-2"
           status-label-class="w-50"
-          status-options-class="mt-2 ml-0 mr-2"
         />
       </Panel>
 
-      <Panel>
-        <h3>
-          <Icon name="tabler:chart-infographic" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Summary</span>
-        </h3>
+      <Panel title="Summary" icon="tabler:chart-infographic">
         <div class="flex justify-center">
           <RankSummary
             :qualifications="qualificationStore.qualifications ?? []"
@@ -33,11 +24,7 @@
         </div>
       </Panel>
 
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:list" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Result</span>
-        </h3>
+      <Panel title="Result" icon="tabler:list" wrapper-class="overflow-x-auto">
         <DataTable
           :rows="rows"
           :column-defs="columnDefs"

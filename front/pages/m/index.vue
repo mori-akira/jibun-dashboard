@@ -3,11 +3,7 @@
     <Breadcrumb :items="[{ text: 'Home', iconName: 'tabler:home' }]" />
 
     <PanelStack mobile>
-      <Panel>
-        <h3>
-          <Icon name="tabler:report-money" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Salary</span>
-        </h3>
+      <Panel title="Salary" icon="tabler:report-money">
         <div class="h-36 flex items-center">
           <AnnualComparer
             :selector="
@@ -20,11 +16,7 @@
         </div>
       </Panel>
 
-      <Panel>
-        <h3>
-          <Icon name="tabler:chart-pie" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Financial Asset</span>
-        </h3>
+      <Panel title="Financial Asset" icon="tabler:chart-pie">
         <div class="h-36 flex justify-center items-center">
           <SummaryFigures
             v-if="asset"
@@ -37,11 +29,11 @@
         </div>
       </Panel>
 
-      <Panel wrapper-class="items-center">
-        <h3>
-          <Icon name="tabler:certificate" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Qualification</span>
-        </h3>
+      <Panel
+        title="Qualification"
+        icon="tabler:certificate"
+        wrapper-class="items-center"
+      >
         <div class="h-36 flex justify-center items-center">
           <RankSummary
             :qualifications="qualificationStore.qualifications ?? []"
@@ -51,11 +43,7 @@
         </div>
       </Panel>
 
-      <Panel>
-        <h3>
-          <Icon name="tabler:book" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Vocabulary</span>
-        </h3>
+      <Panel title="Vocabulary" icon="tabler:book">
         <div class="h-36 flex items-center">
           <TagCountSummary
             :vocabularies="vocabularyStore.vocabularies ?? []"

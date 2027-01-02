@@ -1,9 +1,5 @@
 <template>
-  <Panel :wrapper-class="panelWrapperClass">
-    <h3>
-      <Icon name="tabler:list" class="adjust-icon-4" />
-      <span class="font-cursive font-bold ml-2">History</span>
-    </h3>
+  <Panel title="History" icon="tabler:list" :wrapper-class="panelWrapperClass">
     <DataTable
       :rows="rows"
       :column-defs="filteredColumnDefs"

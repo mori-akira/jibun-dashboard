@@ -14,7 +14,7 @@
           :options="['HIGH', 'MEDIUM', 'LOW']"
           :values="['HIGH', 'MEDIUM', 'LOW']"
           :selected-options="selectedSeverities"
-          wrapper-class="m-4 flex justify-start items-center"
+          wrapper-class="m-4 flex justify-start items-center gap-4"
           label-class="w-32 font-cursive"
           @click:value="onClickSeverity"
         />
@@ -23,7 +23,7 @@
           :options="['UNCHECKED', 'CHECKED']"
           :values="['UNCHECKED', 'CHECKED']"
           :selected-options="selectedStatuses"
-          wrapper-class="m-4 flex justify-start items-center"
+          wrapper-class="m-4 flex justify-start items-center gap-4"
           label-class="w-32 font-cursive"
           @click:value="onClickStatus"
         />
@@ -39,11 +39,11 @@
         />
       </Panel>
 
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:list" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Check Results</span>
-        </h3>
+      <Panel
+        title="Check Results"
+        icon="tabler:list"
+        wrapper-class="overflow-x-auto"
+      >
         <DataTable
           :rows="rows"
           :column-defs="columnDefs"
@@ -135,7 +135,7 @@
                 name="tabler:circle-check"
                 class="text-base translate-y-0.5"
               />
-              <span class="font-cursive ml-2">Mark as Checked</span>
+              <span class="ml-2">Mark as Checked</span>
             </Button>
           </div>
         </div>

@@ -48,10 +48,7 @@
           ).toReversed()"
           :key="`fy-${year}`"
         >
-          <Panel wrapper-class="overflow-x-auto">
-            <h3>
-              <span class="font-cursive font-bold ml-2">{{ `FY${year}` }}</span>
-            </h3>
+          <Panel :title="`FY${year}`" wrapper-class="overflow-x-auto">
             <template
               v-for="(chunk, i) in chunkArray(
                 filterSalaryByFinancialYear(

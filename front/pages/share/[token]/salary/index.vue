@@ -16,7 +16,7 @@
             name="tabler:align-box-left-top"
             class="text-base translate-y-0.5"
           />
-          <span class="font-cursive ml-2">Payslip</span>
+          <span class="ml-2">Payslip</span>
         </Button>
       </div>
     </div>
@@ -57,11 +57,11 @@
         </Panel>
 
         <div class="flex gap-4">
-          <Panel wrapper-class="w-5/12">
-            <h3>
-              <Icon name="tabler:coin-yen" class="adjust-icon-4" />
-              <span class="font-cursive font-bold ml-2">Annual Income</span>
-            </h3>
+          <Panel
+            title="Annual Income"
+            icon="tabler:coin-yen"
+            wrapper-class="w-5/12"
+          >
             <div class="h-36 flex items-center">
               <AnnualComparer
                 :selector="(salary: Salary) => salary.overview.grossIncome + salary.overview.bonus"
@@ -72,11 +72,7 @@
               />
             </div>
           </Panel>
-          <Panel wrapper-class="w-7/12">
-            <h3>
-              <Icon name="tabler:graph" class="adjust-icon-4" />
-              <span class="font-cursive font-bold ml-2">Transition</span>
-            </h3>
+          <Panel title="Transition" icon="tabler:graph" wrapper-class="w-7/12">
             <div class="h-36 flex items-center">
               <TransitionGraph
                 :labels="
@@ -96,11 +92,11 @@
         </div>
 
         <div class="flex gap-4">
-          <Panel wrapper-class="w-5/12">
-            <h3>
-              <Icon name="tabler:stopwatch" class="adjust-icon-4" />
-              <span class="font-cursive font-bold ml-2">Annual Overtime</span>
-            </h3>
+          <Panel
+            title="Annual Overtime"
+            icon="tabler:stopwatch"
+            wrapper-class="w-5/12"
+          >
             <div class="h-36 flex items-center">
               <AnnualComparer
                 :selector="(salary: Salary) => salary.overview.overtime"
@@ -115,11 +111,7 @@
               />
             </div>
           </Panel>
-          <Panel wrapper-class="w-7/12">
-            <h3>
-              <Icon name="tabler:graph" class="adjust-icon-4" />
-              <span class="font-cursive font-bold ml-2">Transition</span>
-            </h3>
+          <Panel title="Transition" icon="tabler:graph" wrapper-class="w-7/12">
             <div class="h-36 flex items-center">
               <TransitionGraph
                 :labels="
@@ -139,11 +131,11 @@
         </div>
 
         <div class="flex gap-4">
-          <Panel wrapper-class="w-9/12">
-            <h3>
-              <Icon name="tabler:clipboard-data" class="adjust-icon-4" />
-              <span class="font-cursive font-bold ml-2">Compare</span>
-            </h3>
+          <Panel
+            title="Compare"
+            icon="tabler:clipboard-data"
+            wrapper-class="w-9/12"
+          >
             <Tabs
               :tabs="[
                 { label: 'Gross Income', slot: 'grossIncome' },
@@ -194,11 +186,11 @@
           </Panel>
         </div>
 
-        <Panel wrapper-class="overflow-x-auto">
-          <h3>
-            <Icon name="tabler:align-box-left-top" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Payslip</span>
-          </h3>
+        <Panel
+          title="Payslip"
+          icon="tabler:align-box-left-top"
+          wrapper-class="overflow-x-auto"
+        >
           <div class="h-128 flex justify-between items-center px-4 py-2">
             <template
               v-for="(salary, i) in padArray(

@@ -128,6 +128,7 @@
               </Field>
               <IconButton
                 type="cancel"
+                :label="`Delete ${payslip.key}`"
                 wrapper-class="w-10 ml-2 flex items-center"
                 icon-class="justify-icon-2 text-color-gray-700"
                 @click:button="
@@ -144,7 +145,7 @@
                 @click:button="onAddNewPayslipKey(payslipCategory.key)"
               >
                 <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-                <span class="font-cursive ml-2">Add Payslip</span>
+                <span class="ml-2">Add Payslip</span>
               </Button>
             </div>
             <div class="w-76" />
@@ -156,7 +157,7 @@
               @click:button="onDeleteCategory(payslipCategory.key)"
             >
               <Icon name="tabler:trash" class="text-base translate-y-0.5" />
-              <span class="font-cursive ml-2">Delete Category</span>
+              <span class="ml-2">Delete Category</span>
             </Button>
           </div>
         </Accordion>
@@ -164,7 +165,7 @@
       <div class="flex justify-start ml-4">
         <Button type="add" size="small" @click:button="onAddCategory">
           <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Add Category</span>
+          <span class="ml-2">Add Category</span>
         </Button>
       </div>
 

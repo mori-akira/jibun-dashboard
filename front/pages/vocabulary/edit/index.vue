@@ -8,11 +8,7 @@
     />
 
     <PanelStack>
-      <Panel>
-        <h3>
-          <Icon name="tabler:search" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Condition</span>
-        </h3>
+      <Panel title="Condition" icon="tabler:search">
         <SearchConditionForm
           v-model:vocabulary-name="vocabularyName"
           v-model:description="description"
@@ -21,11 +17,7 @@
         />
       </Panel>
 
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:list" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Result</span>
-        </h3>
+      <Panel title="Result" icon="tabler:list" wrapper-class="overflow-x-auto">
         <div class="flex justify-between items-center mt-4">
           <Button
             type="delete"
@@ -35,7 +27,7 @@
             @click:button="onDeleteAll"
           >
             <Icon name="tabler:trash" class="text-base translate-y-0.5" />
-            <span class="font-cursive ml-2">Delete All</span>
+            <span class="ml-2">Delete All</span>
           </Button>
           <Button
             type="add"
@@ -44,7 +36,7 @@
             @click:button="onAddNewOne"
           >
             <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-            <span class="font-cursive ml-2">Add New One</span>
+            <span class="ml-2">Add New One</span>
           </Button>
         </div>
         <DataTable

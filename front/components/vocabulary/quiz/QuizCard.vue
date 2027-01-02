@@ -1,17 +1,13 @@
 <template>
-  <Panel>
-    <div class="flex justify-between items-center mb-4">
-      <h3>
-        <Icon name="tabler:cards" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Quiz</span>
-      </h3>
+  <Panel title="Quiz" icon="tabler:cards">
+    <template #action>
       <span class="font-cursive text-lg font-bold text-gray-600">
         {{ currentIndex + 1 }} / {{ totalCount }}
       </span>
-    </div>
+    </template>
 
     <!-- Progress bar -->
-    <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
+    <div class="w-full bg-gray-200 rounded-full h-2 mt-4 mb-6">
       <div
         class="bg-gray-800 h-2 rounded-full transition-all duration-300"
         :style="{ width: `${((currentIndex + 1) / totalCount) * 100}%` }"
@@ -77,7 +73,7 @@
         @click:button="$emit('answer', 'CORRECT')"
       >
         <Icon name="tabler:circle-check" class="text-base translate-y-0.5" />
-        <span class="font-cursive ml-2">Correct</span>
+        <span class="ml-2">Correct</span>
       </Button>
       <Button
         :type="result === 'INCORRECT' ? 'error' : 'default'"
@@ -86,7 +82,7 @@
         @click:button="$emit('answer', 'INCORRECT')"
       >
         <Icon name="tabler:circle-x" class="text-base translate-y-0.5" />
-        <span class="font-cursive ml-2">Incorrect</span>
+        <span class="ml-2">Incorrect</span>
       </Button>
     </div>
 
@@ -100,7 +96,7 @@
         @click:button="$emit('prev')"
       >
         <Icon name="tabler:chevron-left" class="text-base translate-y-0.5" />
-        <span class="font-cursive ml-1">Prev</span>
+        <span class="ml-1">Prev</span>
       </Button>
       <Button
         v-if="currentIndex < totalCount - 1"
@@ -110,7 +106,7 @@
         :disabled="result === null"
         @click:button="$emit('next')"
       >
-        <span class="font-cursive mr-1">Next</span>
+        <span class="mr-1">Next</span>
         <Icon name="tabler:chevron-right" class="text-base translate-y-0.5" />
       </Button>
       <Button
@@ -122,7 +118,7 @@
         @click:button="$emit('complete')"
       >
         <Icon name="tabler:flag-check" class="text-base translate-y-0.5" />
-        <span class="font-cursive ml-2">Complete</span>
+        <span class="ml-2">Complete</span>
       </Button>
     </div>
   </Panel>

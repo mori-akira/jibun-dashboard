@@ -1,12 +1,11 @@
 <template>
-  <div :class="['wrapper', wrapperClass]">
+  <div :class="wrapperClass">
     <Label :label="label" :required="required" :label-class="labelClass" />
     <div
       v-for="(option, index) in options"
       :key="index"
       :class="[
         'py-[0.2rem] px-4 text-[0.8rem] bg-[#888] text-white rounded-lg hover:cursor-pointer hover:text-[#eee] [&.selected]:bg-[#bb88ff] [&:not(.selected)]:hover:bg-[#777] [&.selected]:hover:bg-[#aa77ee]',
-        optionClass,
         { selected: selectedOptions.includes(values[index] ?? '') },
       ]"
       :value="values[index]"
@@ -32,9 +31,8 @@ withDefaults(
     selectedOptions: string[];
     wrapperClass?: string;
     labelClass?: string;
-    optionClass?: string;
   }>(),
-  { label: "", optionClass: "ml-4", wrapperClass: "", labelClass: "" },
+  { label: "", wrapperClass: "", labelClass: "" },
 );
 
 const emit = defineEmits<{

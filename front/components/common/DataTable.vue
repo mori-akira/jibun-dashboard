@@ -155,13 +155,13 @@
                   v-if="actionButton === 'edit'"
                   type="edit"
                   :icon-class="def.iconClass"
-                  @click="() => def.onClickEdit && def.onClickEdit(row)"
+                  @click:button="() => def.onClickEdit && def.onClickEdit(row)"
                 />
                 <IconButton
                   v-if="actionButton === 'delete'"
                   type="delete"
                   :icon-class="def.iconClass"
-                  @click="() => def.onClickDelete && def.onClickDelete(row)"
+                  @click:button="() => def.onClickDelete && def.onClickDelete(row)"
                 />
               </template>
             </div>

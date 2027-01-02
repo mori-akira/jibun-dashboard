@@ -17,7 +17,7 @@
           @click:button="onClickDownloadJson"
         >
           <Icon name="tabler:download" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Download</span>
+          <span class="ml-2">Download</span>
         </Button>
       </div>
     </div>
@@ -41,10 +41,7 @@
         ).toReversed()"
         :key="`fy-${year}`"
       >
-        <Panel wrapper-class="overflow-x-auto">
-          <h3>
-            <span class="font-cursive font-bold ml-2">{{ `FY${year}` }}</span>
-          </h3>
+        <Panel :title="`FY${year}`" wrapper-class="overflow-x-auto">
           <template
             v-for="(chunk, i) in chunkArray(
               filterSalaryByFinancialYear(

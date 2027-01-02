@@ -12,11 +12,7 @@
     />
 
     <PanelStack mobile>
-      <Panel>
-        <h3>
-          <Icon name="tabler:search" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Condition</span>
-        </h3>
+      <Panel title="Condition" icon="tabler:search">
         <TextBox
           v-model="condition.keyword"
           label="Keyword"
@@ -31,9 +27,8 @@
           :options="Object.values(selector.labels)"
           :values="Object.keys(selector.labels)"
           :selected-options="condition[selector.key]"
-          wrapper-class="m-4 flex flex-wrap justify-start items-center gap-y-2"
+          wrapper-class="m-4 flex flex-wrap justify-start items-center gap-2"
           label-class="w-full font-cursive"
-          option-class="mr-2"
           @click:value="(value) => onClickOption(selector.key, value)"
         />
       </Panel>
@@ -45,12 +40,8 @@
         stacked
       />
 
-      <Panel>
-        <div class="flex justify-between items-start">
-          <h3>
-            <Icon name="tabler:list" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Holdings</span>
-          </h3>
+      <Panel title="Holdings" icon="tabler:list">
+        <template #action>
           <Button
             type="action"
             size="small"
@@ -64,11 +55,11 @@
                 { 'animate-spin': isUpdatingPrices },
               ]"
             />
-            <span class="font-cursive ml-2">{{
+            <span class="ml-2">{{
               isUpdatingPrices ? "Updating..." : "Update Prices"
             }}</span>
           </Button>
-        </div>
+        </template>
 
         <div class="mt-4">
           <HoldingsTable

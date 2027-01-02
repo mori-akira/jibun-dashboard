@@ -3,11 +3,7 @@
     <Breadcrumb :items="[{ text: 'Shared Links', iconName: 'tabler:link' }]" />
 
     <PanelStack>
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:list" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Links</span>
-        </h3>
+      <Panel title="Links" icon="tabler:list" wrapper-class="overflow-x-auto">
         <div class="flex justify-end mt-4">
           <Button
             type="add"
@@ -16,7 +12,7 @@
             @click:button="showCreateModal = true"
           >
             <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-            <span class="font-cursive ml-2">Add New One</span>
+            <span class="ml-2">Add New One</span>
           </Button>
         </div>
         <DataTable

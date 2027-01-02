@@ -11,16 +11,16 @@
         @click:button="openAddModal"
       >
         <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-        <span class="font-cursive ml-2">New Book</span>
+        <span class="ml-2">New Book</span>
       </Button>
     </div>
 
     <PanelStack mobile>
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:books" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Cardbooks</span>
-        </h3>
+      <Panel
+        title="Cardbooks"
+        icon="tabler:books"
+        wrapper-class="overflow-x-auto"
+      >
         <DataTable
           :rows="rows"
           :column-defs="columnDefs"

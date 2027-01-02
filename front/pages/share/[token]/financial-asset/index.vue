@@ -12,7 +12,7 @@
           @click:button="() => navigateTo(`/share/${token}/financial-asset/holdings`)"
         >
           <Icon name="tabler:list" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Holdings</span>
+          <span class="ml-2">Holdings</span>
         </Button>
       </div>
     </div>
@@ -47,18 +47,18 @@
       />
 
       <div class="flex gap-4">
-        <Panel wrapper-class="w-8/12 min-w-0">
-          <h3>
-            <Icon name="tabler:graph" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Transition</span>
-          </h3>
+        <Panel
+          title="Transition"
+          icon="tabler:graph"
+          wrapper-class="w-8/12 min-w-0"
+        >
           <TransitionGraph :transitions="transitions" class="mt-4" />
         </Panel>
-        <Panel wrapper-class="w-4/12 min-w-0">
-          <h3>
-            <Icon name="tabler:chart-donut" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Composition</span>
-          </h3>
+        <Panel
+          title="Composition"
+          icon="tabler:chart-donut"
+          wrapper-class="w-4/12 min-w-0"
+        >
           <CompositionGraph
             v-if="composition"
             :items="composition"

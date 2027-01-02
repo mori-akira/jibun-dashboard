@@ -24,11 +24,11 @@
         @click:option="onClickOption"
       />
 
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:list" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Holdings</span>
-        </h3>
+      <Panel
+        title="Holdings"
+        icon="tabler:list"
+        wrapper-class="overflow-x-auto"
+      >
         <div class="mt-4">
           <HoldingsTable
             :securities="securities"

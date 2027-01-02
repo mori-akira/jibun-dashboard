@@ -19,7 +19,7 @@
           @click:button="() => navigateTo('/financial-asset/holdings/edit')"
         >
           <Icon name="tabler:database-edit" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Edit</span>
+          <span class="ml-2">Edit</span>
         </Button>
         <Button
           type="navigation"
@@ -29,7 +29,7 @@
           @click:button="() => navigateTo('/financial-asset/import')"
         >
           <Icon name="tabler:file-import" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Import</span>
+          <span class="ml-2">Import</span>
         </Button>
       </div>
     </div>
@@ -48,12 +48,12 @@
         :last-month-valuation="lastMonthValuation"
       />
 
-      <Panel wrapper-class="overflow-x-auto">
-        <div class="flex justify-between items-start">
-          <h3>
-            <Icon name="tabler:list" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Holdings</span>
-          </h3>
+      <Panel
+        title="Holdings"
+        icon="tabler:list"
+        wrapper-class="overflow-x-auto"
+      >
+        <template #action>
           <div class="flex items-center">
             <Button
               type="navigation"
@@ -62,7 +62,7 @@
               @click:button="onClickDownloadJson"
             >
               <Icon name="tabler:download" class="text-base translate-y-0.5" />
-              <span class="font-cursive ml-2">Download</span>
+              <span class="ml-2">Download</span>
             </Button>
             <Button
               type="action"
@@ -78,12 +78,12 @@
                   { 'animate-spin': isUpdatingPrices },
                 ]"
               />
-              <span class="font-cursive ml-2">{{
+              <span class="ml-2">{{
                 isUpdatingPrices ? "Updating..." : "Update Prices"
               }}</span>
             </Button>
           </div>
-        </div>
+        </template>
 
         <div class="mt-4">
           <HoldingsTable

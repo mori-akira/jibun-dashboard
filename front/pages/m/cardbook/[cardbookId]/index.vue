@@ -17,7 +17,7 @@
         @click:button="() => navigateTo(`/m/cardbook/${cardbookId}/quiz`)"
       >
         <Icon name="tabler:cards" class="text-base translate-y-0.5" />
-        <span class="font-cursive ml-2">Quiz</span>
+        <span class="ml-2">Quiz</span>
       </Button>
       <Button
         type="add"
@@ -26,16 +26,12 @@
         @click:button="showAddModal = true"
       >
         <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-        <span class="font-cursive ml-2">Add</span>
+        <span class="ml-2">Add</span>
       </Button>
     </div>
 
     <PanelStack mobile>
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:list" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Cards</span>
-        </h3>
+      <Panel title="Cards" icon="tabler:list" wrapper-class="overflow-x-auto">
         <DataTable
           :rows="cardRows"
           :column-defs="columnDefs"

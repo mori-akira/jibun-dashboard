@@ -12,7 +12,7 @@
         @click:button="() => navigateTo('/m/financial-asset/holdings')"
       >
         <Icon name="tabler:list" class="text-base translate-y-0.5" />
-        <span class="font-cursive ml-2">Holdings</span>
+        <span class="ml-2">Holdings</span>
       </Button>
     </div>
 
@@ -29,11 +29,7 @@
           stacked
         />
 
-        <Panel>
-          <h3>
-            <Icon name="tabler:graph" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Transition</span>
-          </h3>
+        <Panel title="Transition" icon="tabler:graph">
           <TransitionGraph
             :transitions="transitions"
             :snapshots="snapshots"
@@ -41,11 +37,7 @@
           />
         </Panel>
 
-        <Panel>
-          <h3>
-            <Icon name="tabler:chart-donut" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Composition</span>
-          </h3>
+        <Panel title="Composition" icon="tabler:chart-donut">
           <CompositionGraph
             v-if="composition"
             :items="composition"

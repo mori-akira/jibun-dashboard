@@ -11,7 +11,7 @@
           @click:button="() => navigateTo('/vocabulary/checks')"
         >
           <Icon name="tabler:shield-check" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Checks</span>
+          <span class="ml-2">Checks</span>
         </Button>
         <Button
           type="navigation"
@@ -21,7 +21,7 @@
           @click:button="() => navigateTo('/vocabulary/quiz')"
         >
           <Icon name="tabler:cards" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Quiz</span>
+          <span class="ml-2">Quiz</span>
         </Button>
         <Button
           type="navigation"
@@ -31,7 +31,7 @@
           @click:button="() => navigateTo('/vocabulary/tags')"
         >
           <Icon name="tabler:tags" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Manage Tags</span>
+          <span class="ml-2">Manage Tags</span>
         </Button>
         <Button
           type="navigation"
@@ -41,17 +41,13 @@
           @click:button="() => navigateTo('/vocabulary/edit')"
         >
           <Icon name="tabler:database-edit" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Edit</span>
+          <span class="ml-2">Edit</span>
         </Button>
       </div>
     </div>
 
     <PanelStack>
-      <Panel>
-        <h3>
-          <Icon name="tabler:search" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Condition</span>
-        </h3>
+      <Panel title="Condition" icon="tabler:search">
         <SearchConditionForm
           v-model:vocabulary-name="vocabularyName"
           v-model:description="description"
@@ -60,11 +56,7 @@
         />
       </Panel>
 
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:list" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Result</span>
-        </h3>
+      <Panel title="Result" icon="tabler:list" wrapper-class="overflow-x-auto">
         <DataTable
           :rows="rows"
           :column-defs="columnDefs"

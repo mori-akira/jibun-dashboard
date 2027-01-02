@@ -37,7 +37,7 @@
         :disabled="month === currentMonth"
         @click:button="month = currentMonth"
       >
-        <span class="font-cursive">Today</span>
+        <span>Today</span>
       </Button>
     </div>
 

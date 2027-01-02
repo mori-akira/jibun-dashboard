@@ -5,7 +5,6 @@
       :values="periods"
       :selected-options="[period]"
       wrapper-class="flex justify-end gap-2"
-      option-class=""
       @click:value="(value) => (period = value as WeightPeriod)"
     />
     <p v-if="series.dates.length === 0" class="p-8 text-center">

@@ -1,10 +1,6 @@
 <template>
   <div>
-    <Panel>
-      <h3>
-        <Icon name="tabler:trophy" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Result</span>
-      </h3>
+    <Panel title="Result" icon="tabler:trophy">
       <div class="flex flex-col items-center gap-4 mt-6 mb-4">
         <div class="flex gap-12 text-center">
           <div>

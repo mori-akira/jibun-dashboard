@@ -19,18 +19,17 @@
           @click:button="() => navigateTo('/financial-asset/holdings')"
         >
           <Icon name="tabler:list" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Holdings</span>
+          <span class="ml-2">Holdings</span>
         </Button>
       </div>
     </div>
 
     <PanelStack>
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:file-import" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Import CSV</span>
-        </h3>
-
+      <Panel
+        title="Import CSV"
+        icon="tabler:file-import"
+        wrapper-class="overflow-x-auto"
+      >
         <template v-if="!target">
           <FileUploader
             wrapper-class="mt-4 h-41 flex-col"
@@ -91,11 +90,11 @@
         </template>
       </Panel>
 
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:history" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Import History</span>
-        </h3>
+      <Panel
+        title="Import History"
+        icon="tabler:history"
+        wrapper-class="overflow-x-auto"
+      >
         <DataTable
           :rows="historyRows"
           :column-defs="historyColumnDefs"

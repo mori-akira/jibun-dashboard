@@ -20,11 +20,7 @@
 
     <template v-else>
       <PanelStack>
-        <Panel>
-          <h3>
-            <Icon name="tabler:search" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Condition</span>
-          </h3>
+        <Panel title="Condition" icon="tabler:search">
           <SearchConditionForm
             v-model:vocabulary-name="vocabularyName"
             v-model:description="description"
@@ -33,11 +29,11 @@
           />
         </Panel>
 
-        <Panel wrapper-class="overflow-x-auto">
-          <h3>
-            <Icon name="tabler:list" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Result</span>
-          </h3>
+        <Panel
+          title="Result"
+          icon="tabler:list"
+          wrapper-class="overflow-x-auto"
+        >
           <DataTable
             :rows="rows"
             :column-defs="columnDefs"

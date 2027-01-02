@@ -15,7 +15,7 @@
           name="tabler:align-box-left-top"
           class="text-base translate-y-0.5"
         />
-        <span class="font-cursive ml-2">Payslip</span>
+        <span class="ml-2">Payslip</span>
       </Button>
     </div>
 
@@ -37,11 +37,7 @@
         />
       </Panel>
 
-      <Panel>
-        <h3>
-          <Icon name="tabler:report-money" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Annual Gross Income</span>
-        </h3>
+      <Panel title="Annual Gross Income" icon="tabler:report-money">
         <div class="h-36 flex items-center">
           <AnnualComparer
             :selector="(salary: Salary) => salary.overview.grossIncome + salary.overview.bonus"
@@ -52,11 +48,7 @@
         </div>
       </Panel>
 
-      <Panel>
-        <h3>
-          <Icon name="tabler:graph" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Transition</span>
-        </h3>
+      <Panel title="Transition" icon="tabler:graph">
         <div class="h-36 flex items-center">
           <TransitionGraph
             :labels="
@@ -76,11 +68,7 @@
         </div>
       </Panel>
 
-      <Panel>
-        <h3>
-          <Icon name="tabler:report-money" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Annual Net Income</span>
-        </h3>
+      <Panel title="Annual Net Income" icon="tabler:report-money">
         <div class="h-36 flex items-center">
           <AnnualComparer
             :selector="(salary: Salary) => salary.overview.netIncome + salary.overview.bonusTakeHome"
@@ -91,11 +79,7 @@
         </div>
       </Panel>
 
-      <Panel>
-        <h3>
-          <Icon name="tabler:graph" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Transition</span>
-        </h3>
+      <Panel title="Transition" icon="tabler:graph">
         <div class="h-36 flex items-center">
           <TransitionGraph
             :labels="
@@ -115,11 +99,7 @@
         </div>
       </Panel>
 
-      <Panel>
-        <h3>
-          <Icon name="tabler:stopwatch" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Annual Overtime</span>
-        </h3>
+      <Panel title="Annual Overtime" icon="tabler:stopwatch">
         <div class="h-36 flex items-center">
           <AnnualComparer
             :selector="(salary: Salary) => salary.overview.overtime"
@@ -134,11 +114,7 @@
         </div>
       </Panel>
 
-      <Panel>
-        <h3>
-          <Icon name="tabler:graph" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Transition</span>
-        </h3>
+      <Panel title="Transition" icon="tabler:graph">
         <div class="h-36 flex items-center">
           <TransitionGraph
             :labels="
