@@ -1,35 +1,35 @@
 [
   {
     "cardbookCheckResultId": "cc000001-0000-0000-0000-000000000001",
-    "cardbookId": "a1bc2def-3456-7890-abcd-ef0123456789",
-    "cardId": "d1000001-0000-0000-0000-000000000001",
-    "front": "ephemeral",
+    "cardbookId": "c3de4f01-5678-4012-8def-012345678901",
+    "cardId": "e4444444-4444-4444-4444-444444444444",
+    "front": "tentative",
     "severity": "HIGH",
     "status": "UNCHECKED",
-    "report": "## 問題レポート\n\n### 説明の誤り（HIGH）\n\n裏面の説明「永続的な」は誤りです。`ephemeral` は「儚い・短命の」という意味で、正反対の説明になっています。修正してください。",
-    "cardUpdatedAt": "2026-06-08T00:00:00Z",
+    "report": "## 問題レポート\n\n### 説明の誤り（HIGH）\n\n裏面の説明「確定した」は誤りです。`tentative` は「仮の、暫定的な」という意味で、正反対の説明になっています。修正してください。",
+    "cardUpdatedAt": "2026-06-08T11:20:00.000Z",
     "checkedAt": "2026-06-15T01:30:00Z"
   },
   {
     "cardbookCheckResultId": "cc000002-0000-0000-0000-000000000002",
-    "cardbookId": "a1bc2def-3456-7890-abcd-ef0123456789",
-    "cardId": "d1000002-0000-0000-0000-000000000002",
-    "front": "candid",
+    "cardbookId": "b2cd3ef0-4567-8901-bcde-f01234567890",
+    "cardId": "d7777777-7777-7777-7777-777777777777",
+    "front": "容積率",
     "severity": "MEDIUM",
     "status": "CHECKED",
-    "report": "## 問題レポート\n\n### 重複の可能性（MEDIUM）\n\nこのカード帳内の「frank」と意味が重複しています。学習効率のため統合または整理を検討してください。",
-    "cardUpdatedAt": "2026-06-09T00:00:00Z",
+    "report": "## 問題レポート\n\n### 説明の不足（MEDIUM）\n\n前面道路の幅員による制限について、計算方法が書かれていません。幅員（m）に乗じる数値（住居系の用途地域は原則 4/10、その他は原則 6/10）を補足してください。",
+    "cardUpdatedAt": "2026-06-05T09:35:00.000Z",
     "checkedAt": "2026-06-15T01:30:00Z"
   },
   {
     "cardbookCheckResultId": "cc000003-0000-0000-0000-000000000003",
-    "cardbookId": "b2cd3ef0-4567-8901-bcde-f01234567890",
-    "cardId": "d1000003-0000-0000-0000-000000000003",
-    "front": "idempotent",
+    "cardbookId": "a1bc2def-3456-7890-abcd-ef0123456789",
+    "cardId": "c3333333-3333-3333-3333-333333333333",
+    "front": "減価償却",
     "severity": "LOW",
     "status": "UNCHECKED",
-    "report": "## 問題レポート\n\n### 補足の提案（LOW）\n\n裏面に具体例（同じリクエストを複数回送っても結果が変わらない、など）を補足するとより理解しやすくなります。",
-    "cardUpdatedAt": "2026-06-11T00:00:00Z",
+    "report": "## 問題レポート\n\n### 補足の提案（LOW）\n\n仕訳の例（借方: 減価償却費 / 貸方: 減価償却累計額）を補足すると、より理解しやすくなります。",
+    "cardUpdatedAt": "2026-06-01T10:15:00.000Z",
     "checkedAt": "2026-06-15T01:30:00Z"
   }
 ]

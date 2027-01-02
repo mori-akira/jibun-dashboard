@@ -1,0 +1,73 @@
+[
+  {
+    "cardId": "e1111111-1111-1111-1111-111111111111",
+    "cardbookId": "c3de4f01-5678-4012-8def-012345678901",
+    "front": "invoice",
+    "back": "【名詞】請求書、送り状 【動詞】請求書を送る\n例: Please send the invoice by Friday.（金曜日までに請求書を送ってください。）",
+    "createdDateTime": "2026-06-08T11:05:00.000Z"
+  },
+  {
+    "cardId": "e2222222-2222-2222-2222-222222222222",
+    "cardbookId": "c3de4f01-5678-4012-8def-012345678901",
+    "front": "reimburse",
+    "back": "【動詞】（経費などを）払い戻す、返済する\n例: The company will reimburse you for travel expenses.（会社が旅費を払い戻します。）",
+    "createdDateTime": "2026-06-08T11:10:00.000Z"
+  },
+  {
+    "cardId": "e3333333-3333-3333-3333-333333333333",
+    "cardbookId": "c3de4f01-5678-4012-8def-012345678901",
+    "front": "itinerary",
+    "back": "【名詞】旅程、旅行日程表\n例: The itinerary includes a visit to the factory.（旅程には工場見学が含まれています。）",
+    "createdDateTime": "2026-06-08T11:15:00.000Z"
+  },
+  {
+    "cardId": "e4444444-4444-4444-4444-444444444444",
+    "cardbookId": "c3de4f01-5678-4012-8def-012345678901",
+    "front": "tentative",
+    "back": "【形容詞】仮の、暫定的な\n例: We have set a tentative date for the meeting.（会議の仮の日程を決めました。）",
+    "createdDateTime": "2026-06-08T11:20:00.000Z",
+    "updatedDateTime": "2026-06-16T12:00:00.000Z"
+  },
+  {
+    "cardId": "e5555555-5555-5555-5555-555555555555",
+    "cardbookId": "c3de4f01-5678-4012-8def-012345678901",
+    "front": "comply with",
+    "back": "【句動詞】（規則・要求などに）従う、準拠する\n例: All employees must comply with the safety regulations.（全従業員は安全規則に従わなければなりません。）",
+    "createdDateTime": "2026-06-08T11:25:00.000Z"
+  },
+  {
+    "cardId": "e6666666-6666-6666-6666-666666666666",
+    "cardbookId": "c3de4f01-5678-4012-8def-012345678901",
+    "front": "renovation",
+    "back": "【名詞】改装、改修\n例: The lobby is closed for renovation.（ロビーは改装のため閉鎖されています。）",
+    "createdDateTime": "2026-06-08T11:30:00.000Z"
+  },
+  {
+    "cardId": "e7777777-7777-7777-7777-777777777777",
+    "cardbookId": "c3de4f01-5678-4012-8def-012345678901",
+    "front": "applicant",
+    "back": "【名詞】応募者、志願者\n例: Each applicant must submit a résumé.（各応募者は履歴書を提出しなければなりません。）",
+    "createdDateTime": "2026-06-08T11:35:00.000Z"
+  },
+  {
+    "cardId": "e8888888-8888-8888-8888-888888888888",
+    "cardbookId": "c3de4f01-5678-4012-8def-012345678901",
+    "front": "inventory",
+    "back": "【名詞】在庫、在庫目録\n例: We check the inventory every month.（毎月在庫を確認しています。）",
+    "createdDateTime": "2026-06-08T11:40:00.000Z"
+  },
+  {
+    "cardId": "e9999999-9999-9999-9999-999999999999",
+    "cardbookId": "c3de4f01-5678-4012-8def-012345678901",
+    "front": "postpone",
+    "back": "【動詞】延期する\n例: The seminar was postponed until next week.（セミナーは来週まで延期されました。）",
+    "createdDateTime": "2026-06-08T11:45:00.000Z"
+  },
+  {
+    "cardId": "eaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    "cardbookId": "c3de4f01-5678-4012-8def-012345678901",
+    "front": "complimentary",
+    "back": "【形容詞】無料の、優待の／称賛する\n例: Guests receive a complimentary breakfast.（宿泊客には無料の朝食が提供されます。）",
+    "createdDateTime": "2026-06-08T11:50:00.000Z"
+  }
+]

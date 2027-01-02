@@ -1,9 +1,12 @@
-qualificationId: d0d9f70f-975d-4e95-b063-b7cf84fbdb72
+qualificationId: ad45d74d-b72d-52a3-8ed3-d60cf2c42319
 userId: test-user
 order: 1
-qualificationName: TOIEC (700)
-status: planning
-rank: C
-organization: 一般財団法人 国際ビジネスコミュニケーション協会
-officialUrl: https://www.iibc-global.org/toeic.html
-certificationAssetId: 123e4567-e89b-12d3-a456-426614174000
+qualificationName: 普通自動車第一種運転免許
+abbreviation: 普通免許
+status: acquired
+rank: D
+organization: 都道府県公安委員会
+acquiredDate: "2018-03-20"
+expirationDate: "2028-04-15"
+officialUrl: https://www.npa.go.jp/policies/application/license_renewal/index.html
+certificationAssetId: a1b2c3d4-e5f6-7890-abcd-ef1234567801
