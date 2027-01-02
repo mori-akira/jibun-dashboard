@@ -80,8 +80,11 @@ All URIs are relative to *http://localhost:4011*
 *VocabularyApi* | [**putVocabulariesById**](Apis/VocabularyApi.md#putVocabulariesById) | **PUT** /vocabularies/{vocabularyId} | ボキャブラリー更新(ID) |
 *VocabularyApi* | [**putVocabularyCheckResultStatusById**](Apis/VocabularyApi.md#putVocabularyCheckResultStatusById) | **PUT** /vocabulary-check-results/{checkResultId}/status | ボキャブラリーチェック結果ステータス更新(ID) |
 *VocabularyApi* | [**putVocabularyTagsById**](Apis/VocabularyApi.md#putVocabularyTagsById) | **PUT** /vocabulary-tags/{vocabularyTagId} | ボキャブラリータグ更新(ID) |
-| *WeightApi* | [**deleteWeights**](Apis/WeightApi.md#deleteWeights) | **DELETE** /weights/{targetDate} | 体重記録削除 |
+| *WeightApi* | [**deleteWeightGoals**](Apis/WeightApi.md#deleteWeightGoals) | **DELETE** /weight-goals | 目標体重削除 |
+*WeightApi* | [**deleteWeights**](Apis/WeightApi.md#deleteWeights) | **DELETE** /weights/{targetDate} | 体重記録削除 |
+*WeightApi* | [**getWeightGoals**](Apis/WeightApi.md#getWeightGoals) | **GET** /weight-goals | 目標体重取得 |
 *WeightApi* | [**getWeights**](Apis/WeightApi.md#getWeights) | **GET** /weights | 体重記録取得 |
+*WeightApi* | [**putWeightGoals**](Apis/WeightApi.md#putWeightGoals) | **PUT** /weight-goals | 目標体重登録 |
 *WeightApi* | [**putWeights**](Apis/WeightApi.md#putWeights) | **PUT** /weights/{targetDate} | 体重記録登録 |
 
 
@@ -174,6 +177,8 @@ All URIs are relative to *http://localhost:4011*
  - [vocabularyTagId](./Models/vocabularyTagId.md)
  - [weight](./Models/weight.md)
  - [weightBase](./Models/weightBase.md)
+ - [weightGoal](./Models/weightGoal.md)
+ - [weightGoalBase](./Models/weightGoalBase.md)
  - [weightId](./Models/weightId.md)
 
 
