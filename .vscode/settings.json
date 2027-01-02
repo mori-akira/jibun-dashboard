@@ -40,6 +40,8 @@
         "**/.gitignore",
         "**/.vscode/**",
         "**/node_modules/**",
+        "**/generated/api/**",
+        "**/*.gen.go",
         "**/*.json",
         "**/*.md",
         "**/*.xml",
