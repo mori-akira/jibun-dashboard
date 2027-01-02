@@ -74,6 +74,26 @@ test("test weight function", async ({ page }) => {
     await expect(page.locator("canvas")).toBeVisible();
   }
 
+  // === goal ===
+  // the latest record is 65.8
+  await expect(page.getByText("Not set")).toBeVisible();
+  await openGoalEditor(page);
+  await expect(dialogButton(page, "Delete")).toHaveCount(0);
+  await weightInput(page).fill("60.05");
+  await weightInput(page).blur();
+  await expect(
+    page.getByText("Please enter up to one decimal place.")
+  ).toBeVisible();
+  await submitWeight(page, "60");
+  await checkGoal(page, "60.0", "(+5.8 kg)", RED);
+  // the line of the goal is drawn on the graph
+  await expect.poll(() => hasGoalLine(page)).toBe(true);
+
+  await openGoalEditor(page);
+  await expect(weightInput(page)).toHaveValue("60");
+  await submitWeight(page, "66.5");
+  await checkGoal(page, "66.5", "(-0.7 kg)", BLUE);
+
   // === mobile ===
   await page.goto("/m/weight", { waitUntil: "domcontentloaded" });
   await checkWeight(page, today, "65.8", BLACK);
@@ -85,6 +105,14 @@ test("test weight function", async ({ page }) => {
   await openEditor(page, today);
   await submitWeight(page, "66.1");
   await checkWeight(page, today, "66.1", RED);
+  // the goal follows the latest record
+  await checkGoal(page, "66.5", "(-0.4 kg)", BLUE);
+  await openGoalEditor(page);
+  await dialogButton(page, "Delete").click();
+  await expect(page.getByText("Confirm deletion of this goal?")).toBeVisible();
+  await page.getByRole("button", { name: "Yes" }).click();
+  await expect(page.getByText("Not set")).toBeVisible();
+  await expect.poll(() => hasGoalLine(page)).toBe(false);
 
   // === delete ===
   await page.goto("/weight", { waitUntil: "domcontentloaded" });
@@ -122,6 +150,35 @@ const submitWeight = async (page: Page, weight: string) => {
   await dialogButton(page, "Execute").click();
   await expect(weightInput(page)).toHaveCount(0);
 };
+
+const openGoalEditor = async (page: Page) => {
+  await page.getByRole("button", { name: "Edit Goal" }).click();
+  await expect(weightInput(page)).toBeVisible();
+};
+
+const checkGoal = async (
+  page: Page,
+  goal: string,
+  diff: string,
+  color: RegExp
+) => {
+  await expect(page.getByText(`${goal} kg`, { exact: true })).toBeVisible();
+  await expect(page.getByText(diff, { exact: true })).toHaveClass(color);
+};
+
+// only the line of the goal is red in the graph
+const hasGoalLine = (page: Page) =>
+  page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+    const { data } = canvas
+      .getContext("2d")!
+      .getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i]! > 200 && data[i + 1]! < 80 && data[i + 2]! < 80 && data[i + 3]! > 200) {
+        return true;
+      }
+    }
+    return false;
+  });
 
 const checkWeight = async (
   page: Page,

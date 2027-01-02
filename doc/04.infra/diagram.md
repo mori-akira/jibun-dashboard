@@ -32,7 +32,7 @@ flowchart LR
     DDBV["Vocabulary<br>vocabularies / vocabulary-tags<br>vocabulary-quiz-histories / vocabulary-check-results"]
     DDBCB["Cardbook<br>cardbooks / cardbook-cards<br>cardbook-quiz-histories / cardbook-check-results"]
     DDBFA["Financial Asset<br>financial-asset-snapshots / financial-asset-securities<br>financial-asset-prices / financial-asset-price-tasks"]
-    DDBW["Weight<br>weights"]
+    DDBW["Weight<br>weights / weight-goals"]
     DDBN["Notification<br>push-subscriptions"]
   end
 

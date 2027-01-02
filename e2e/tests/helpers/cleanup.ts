@@ -87,6 +87,7 @@ export async function deleteWeights(baseURL: string) {
   for (const { targetDate } of weights) {
     await api.deleteWeights(targetDate);
   }
+  await api.deleteWeightGoals();
 }
 
 export async function resetReminderTimes(baseURL: string) {

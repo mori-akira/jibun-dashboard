@@ -195,6 +195,9 @@ usecase-beta
         record("体重の記録・修正")
         delete("体重の削除")
 
+        goal("目標体重を設定する")
+        goalLine("目標までの差とグラフの目標線")
+
         remind("未入力の通知を受け取る")
         reminderTimes("通知時刻の設定")
         pushSetting("端末ごとのプッシュ通知のオン・オフ")
@@ -208,6 +211,9 @@ usecase-beta
 
     record ..> : extend edit
     delete ..> : extend edit
+
+    user --> goal
+    goalLine ..> : extend view
 
     user --> remind
     remind ..> : include reminderTimes
