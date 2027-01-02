@@ -185,6 +185,10 @@ locals {
       hash_key   = { name = "userId", type = "S" }
       sort_key   = { name = "targetDate", type = "S" }
     }
+    weight_goals = {
+      table_name = "${var.app_name}-${var.env_name}-weight-goals"
+      hash_key   = { name = "userId", type = "S" } # 1ユーザー1件。変更の履歴は持たない
+    }
     push_subscriptions = {
       table_name = "${var.app_name}-${var.env_name}-push-subscriptions"
       hash_key   = { name = "userId", type = "S" }

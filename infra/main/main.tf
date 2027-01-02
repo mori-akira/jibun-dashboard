@@ -654,6 +654,7 @@ module "api_weight" {
   ]
   dynamodb_table_arns = [
     module.dynamodb["weights"].table_arn,
+    module.dynamodb["weight_goals"].table_arn,
   ]
 }
 
@@ -813,6 +814,9 @@ module "apigateway" {
         "GET /api/v1/weights",
         "PUT /api/v1/weights/{targetDate}",
         "DELETE /api/v1/weights/{targetDate}",
+        "GET /api/v1/weight-goals",
+        "PUT /api/v1/weight-goals",
+        "DELETE /api/v1/weight-goals",
       ]
       authorization = "JWT"
     }
