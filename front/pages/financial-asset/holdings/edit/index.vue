@@ -16,27 +16,29 @@
       ]"
     />
 
-    <ConditionPanel
-      v-model:keyword="condition.keyword"
-      :condition="condition"
-      :selectors="selectors"
-      @click:option="onClickOption"
-    />
+    <PanelStack>
+      <ConditionPanel
+        v-model:keyword="condition.keyword"
+        :condition="condition"
+        :selectors="selectors"
+        @click:option="onClickOption"
+      />
 
-    <Panel wrapper-class="overflow-x-auto">
-      <h3>
-        <Icon name="tabler:list" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Holdings</span>
-      </h3>
-      <div class="mt-4">
-        <HoldingsTable
-          :securities="securities"
-          :is-loading="isLoading"
-          editable
-          @click:edit="onClickEdit"
-        />
-      </div>
-    </Panel>
+      <Panel wrapper-class="overflow-x-auto">
+        <h3>
+          <Icon name="tabler:list" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Holdings</span>
+        </h3>
+        <div class="mt-4">
+          <HoldingsTable
+            :securities="securities"
+            :is-loading="isLoading"
+            editable
+            @click:edit="onClickEdit"
+          />
+        </div>
+      </Panel>
+    </PanelStack>
 
     <ModalWindow
       :show-modal="!!editTarget"
@@ -80,6 +82,7 @@ import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Dialog from "~/components/common/Dialog.vue";
 import ModalWindow from "~/components/common/ModalWindow.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import ConditionPanel from "~/components/financial-asset/holdings/ConditionPanel.vue";
 import HoldingsTable from "~/components/financial-asset/holdings/HoldingsTable.vue";
 import FormEditor from "~/components/financial-asset/holdings/edit/FormEditor.vue";

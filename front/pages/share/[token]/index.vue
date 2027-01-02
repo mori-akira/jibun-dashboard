@@ -11,102 +11,104 @@
     </div>
 
     <template v-else>
-      <div class="flex gap-4 m-4">
-        <Panel no-margin wrapper-class="w-full">
-          <h3>
-            <Icon name="tabler:report-money" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Salary</span>
-          </h3>
-          <div class="h-36 flex items-center justify-center">
-            <div
-              v-if="salaryStatus === 'forbidden'"
-              class="flex flex-col items-center gap-2 text-gray-500"
-            >
-              <Icon name="tabler:lock" class="text-4xl" />
-              <p class="text-sm text-center">
-                This share link does not include salary data.
-              </p>
+      <PanelStack>
+        <div class="flex gap-4">
+          <Panel wrapper-class="w-full">
+            <h3>
+              <Icon name="tabler:report-money" class="adjust-icon-4" />
+              <span class="font-cursive font-bold ml-2">Salary</span>
+            </h3>
+            <div class="h-36 flex items-center justify-center">
+              <div
+                v-if="salaryStatus === 'forbidden'"
+                class="flex flex-col items-center gap-2 text-gray-500"
+              >
+                <Icon name="tabler:lock" class="text-4xl" />
+                <p class="text-sm text-center">
+                  This share link does not include salary data.
+                </p>
+              </div>
+              <AnnualComparer
+                v-else
+                :selector="(salary: Salary) => salary.overview.grossIncome + salary.overview.bonus"
+                :value-format="(value: number) => `￥${value.toLocaleString()}`"
+                wrapper-class="w-full"
+              />
             </div>
-            <AnnualComparer
-              v-else
-              :selector="(salary: Salary) => salary.overview.grossIncome + salary.overview.bonus"
-              :value-format="(value: number) => `￥${value.toLocaleString()}`"
-              wrapper-class="w-full"
-            />
-          </div>
-        </Panel>
-        <Panel no-margin wrapper-class="w-full">
-          <h3>
-            <Icon name="tabler:chart-pie" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Financial Asset</span>
-          </h3>
-          <div class="h-36 flex items-center justify-center">
-            <div
-              v-if="financialAssetStatus === 'forbidden'"
-              class="flex flex-col items-center gap-2 text-gray-500"
-            >
-              <Icon name="tabler:lock" class="text-4xl" />
-              <p class="text-sm text-center">
-                This share link does not include financial asset data.
-              </p>
+          </Panel>
+          <Panel wrapper-class="w-full">
+            <h3>
+              <Icon name="tabler:chart-pie" class="adjust-icon-4" />
+              <span class="font-cursive font-bold ml-2">Financial Asset</span>
+            </h3>
+            <div class="h-36 flex items-center justify-center">
+              <div
+                v-if="financialAssetStatus === 'forbidden'"
+                class="flex flex-col items-center gap-2 text-gray-500"
+              >
+                <Icon name="tabler:lock" class="text-4xl" />
+                <p class="text-sm text-center">
+                  This share link does not include financial asset data.
+                </p>
+              </div>
+              <SummaryFigures
+                v-else-if="asset"
+                :valuation="asset.valuationAmount"
+                :cost="asset.costAmount"
+                hide-last-month
+              />
+              <p v-else-if="financialAssetStore.transitions">No holdings yet.</p>
             </div>
-            <SummaryFigures
-              v-else-if="asset"
-              :valuation="asset.valuationAmount"
-              :cost="asset.costAmount"
-              hide-last-month
-            />
-            <p v-else-if="financialAssetStore.transitions">No holdings yet.</p>
-          </div>
-        </Panel>
-      </div>
+          </Panel>
+        </div>
 
-      <div class="flex gap-4 m-4">
-        <Panel no-margin wrapper-class="w-full items-center">
-          <h3>
-            <Icon name="tabler:certificate" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Qualification</span>
-          </h3>
-          <div class="h-36 flex justify-center items-center">
-            <div
-              v-if="qualificationStatus === 'forbidden'"
-              class="flex flex-col items-center gap-2 text-gray-500"
-            >
-              <Icon name="tabler:lock" class="text-4xl" />
-              <p class="text-sm text-center">
-                This share link does not include qualification data.
-              </p>
+        <div class="flex gap-4">
+          <Panel wrapper-class="w-full items-center">
+            <h3>
+              <Icon name="tabler:certificate" class="adjust-icon-4" />
+              <span class="font-cursive font-bold ml-2">Qualification</span>
+            </h3>
+            <div class="h-36 flex justify-center items-center">
+              <div
+                v-if="qualificationStatus === 'forbidden'"
+                class="flex flex-col items-center gap-2 text-gray-500"
+              >
+                <Icon name="tabler:lock" class="text-4xl" />
+                <p class="text-sm text-center">
+                  This share link does not include qualification data.
+                </p>
+              </div>
+              <RankSummary
+                v-else
+                :qualifications="qualificationStore.qualifications ?? []"
+                wrapper-class="w-full"
+              />
             </div>
-            <RankSummary
-              v-else
-              :qualifications="qualificationStore.qualifications ?? []"
-              wrapper-class="w-full"
-            />
-          </div>
-        </Panel>
-        <Panel no-margin wrapper-class="w-full">
-          <h3>
-            <Icon name="tabler:book" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Vocabulary</span>
-          </h3>
-          <div class="h-36 flex items-center justify-center">
-            <div
-              v-if="vocabularyStatus === 'forbidden'"
-              class="flex flex-col items-center gap-2 text-gray-500"
-            >
-              <Icon name="tabler:lock" class="text-4xl" />
-              <p class="text-sm text-center">
-                This share link does not include vocabulary data.
-              </p>
+          </Panel>
+          <Panel wrapper-class="w-full">
+            <h3>
+              <Icon name="tabler:book" class="adjust-icon-4" />
+              <span class="font-cursive font-bold ml-2">Vocabulary</span>
+            </h3>
+            <div class="h-36 flex items-center justify-center">
+              <div
+                v-if="vocabularyStatus === 'forbidden'"
+                class="flex flex-col items-center gap-2 text-gray-500"
+              >
+                <Icon name="tabler:lock" class="text-4xl" />
+                <p class="text-sm text-center">
+                  This share link does not include vocabulary data.
+                </p>
+              </div>
+              <TagCountSummary
+                v-else
+                :vocabularies="vocabularyStore.vocabularies ?? []"
+                wrapper-class="w-full"
+              />
             </div>
-            <TagCountSummary
-              v-else
-              :vocabularies="vocabularyStore.vocabularies ?? []"
-              wrapper-class="w-full"
-            />
-          </div>
-        </Panel>
-      </div>
+          </Panel>
+        </div>
+      </PanelStack>
     </template>
   </div>
 </template>
@@ -122,6 +124,7 @@ import { useQualificationStore } from "~/stores/qualification";
 import { useVocabularyStore } from "~/stores/vocabulary";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import AnnualComparer from "~/components/salary/AnnualComparer.vue";
 import SummaryFigures from "~/components/financial-asset/SummaryFigures.vue";
 import RankSummary from "~/components/qualification/RankSummary.vue";

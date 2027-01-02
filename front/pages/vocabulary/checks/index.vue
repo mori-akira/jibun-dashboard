@@ -7,73 +7,75 @@
       ]"
     />
 
-    <Panel>
-      <MultiOptionSelector
-        label="Severity"
-        :options="['HIGH', 'MEDIUM', 'LOW']"
-        :values="['HIGH', 'MEDIUM', 'LOW']"
-        :selected-options="selectedSeverities"
-        wrapper-class="m-4 flex justify-start items-center"
-        label-class="w-32 font-cursive"
-        @click:value="onClickSeverity"
-      />
-      <MultiOptionSelector
-        label="Status"
-        :options="['UNCHECKED', 'CHECKED']"
-        :values="['UNCHECKED', 'CHECKED']"
-        :selected-options="selectedStatuses"
-        wrapper-class="m-4 flex justify-start items-center"
-        label-class="w-32 font-cursive"
-        @click:value="onClickStatus"
-      />
-      <DatePickerFromTo
-        label="Checked At"
-        :date-from="checkedAtFrom"
-        :date-to="checkedAtTo"
-        wrapper-class="m-4"
-        label-class="w-32 font-cursive"
-        pickers-wrapper-class="min-w-96 w-1/2 ml-4"
-        @change:from="onChangeCheckedAtFrom"
-        @change:to="onChangeCheckedAtTo"
-      />
-    </Panel>
+    <PanelStack>
+      <Panel>
+        <MultiOptionSelector
+          label="Severity"
+          :options="['HIGH', 'MEDIUM', 'LOW']"
+          :values="['HIGH', 'MEDIUM', 'LOW']"
+          :selected-options="selectedSeverities"
+          wrapper-class="m-4 flex justify-start items-center"
+          label-class="w-32 font-cursive"
+          @click:value="onClickSeverity"
+        />
+        <MultiOptionSelector
+          label="Status"
+          :options="['UNCHECKED', 'CHECKED']"
+          :values="['UNCHECKED', 'CHECKED']"
+          :selected-options="selectedStatuses"
+          wrapper-class="m-4 flex justify-start items-center"
+          label-class="w-32 font-cursive"
+          @click:value="onClickStatus"
+        />
+        <DatePickerFromTo
+          label="Checked At"
+          :date-from="checkedAtFrom"
+          :date-to="checkedAtTo"
+          wrapper-class="m-4"
+          label-class="w-32 font-cursive"
+          pickers-wrapper-class="min-w-96 w-1/2 ml-4"
+          @change:from="onChangeCheckedAtFrom"
+          @change:to="onChangeCheckedAtTo"
+        />
+      </Panel>
 
-    <Panel wrapper-class="overflow-x-auto">
-      <h3>
-        <Icon name="tabler:list" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Check Results</span>
-      </h3>
-      <DataTable
-        :rows="rows"
-        :column-defs="columnDefs"
-        :is-loading="isLoading"
-        row-clickable
-        :init-sort-state="initSortState"
-        :page-size="paginationPageSize"
-        wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
-        header-class="font-cursive h-8 bg-gray-800 text-white"
-        @click:row="onClickRow"
-      >
-        <template #cell-severity="{ row }">
-          <span
-            :class="[
-              'py-[0.2rem] px-2 text-[0.8rem] text-white rounded-lg',
-              severityClass((row as CheckResultRow).severity),
-            ]"
-            >{{ (row as CheckResultRow).severity }}</span
-          >
-        </template>
-        <template #cell-status="{ row }">
-          <span
-            :class="[
-              'py-[0.2rem] px-2 text-[0.8rem] text-white rounded-lg',
-              statusClass((row as CheckResultRow).status),
-            ]"
-            >{{ (row as CheckResultRow).status }}</span
-          >
-        </template>
-      </DataTable>
-    </Panel>
+      <Panel wrapper-class="overflow-x-auto">
+        <h3>
+          <Icon name="tabler:list" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Check Results</span>
+        </h3>
+        <DataTable
+          :rows="rows"
+          :column-defs="columnDefs"
+          :is-loading="isLoading"
+          row-clickable
+          :init-sort-state="initSortState"
+          :page-size="paginationPageSize"
+          wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
+          header-class="font-cursive h-8 bg-gray-800 text-white"
+          @click:row="onClickRow"
+        >
+          <template #cell-severity="{ row }">
+            <span
+              :class="[
+                'py-[0.2rem] px-2 text-[0.8rem] text-white rounded-lg',
+                severityClass((row as CheckResultRow).severity),
+              ]"
+              >{{ (row as CheckResultRow).severity }}</span
+            >
+          </template>
+          <template #cell-status="{ row }">
+            <span
+              :class="[
+                'py-[0.2rem] px-2 text-[0.8rem] text-white rounded-lg',
+                statusClass((row as CheckResultRow).status),
+              ]"
+              >{{ (row as CheckResultRow).status }}</span
+            >
+          </template>
+        </DataTable>
+      </Panel>
+    </PanelStack>
 
     <ModalWindow
       :show-modal="selectedResult !== null"
@@ -146,6 +148,7 @@
 import type { VocabularyCheckResult } from "~/generated/api/client/api";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import Button from "~/components/common/Button.vue";
 import IconButton from "~/components/common/IconButton.vue";
 import DataTable from "~/components/common/DataTable.vue";

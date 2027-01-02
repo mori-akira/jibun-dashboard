@@ -27,60 +27,63 @@
       </Button>
     </div>
 
-    <!-- Settings Phase -->
-    <template v-if="phase === 'settings'">
-      <QuizSettings
-        :direction="direction"
-        :question-count="questionCount"
-        :count-options="countOptions"
-        :scope-count="scopeCount"
-        :status-counts="statusCounts"
-        :selected-statuses="selectedStatuses"
-        :is-loading="isLoading"
-        layout="vertical"
-        @click:status="onClickStatus"
-        @update:direction="direction = $event"
-        @update:question-count="questionCount = $event"
-        @start="onStartQuiz"
-      />
-    </template>
+    <PanelStack mobile>
+      <!-- Settings Phase -->
+      <template v-if="phase === 'settings'">
+        <QuizSettings
+          :direction="direction"
+          :question-count="questionCount"
+          :count-options="countOptions"
+          :scope-count="scopeCount"
+          :status-counts="statusCounts"
+          :selected-statuses="selectedStatuses"
+          :is-loading="isLoading"
+          layout="vertical"
+          @click:status="onClickStatus"
+          @update:direction="direction = $event"
+          @update:question-count="questionCount = $event"
+          @start="onStartQuiz"
+        />
+      </template>
 
-    <!-- Quiz Phase -->
-    <template v-else-if="phase === 'quiz'">
-      <QuizCard
-        :current-index="currentIndex"
-        :total-count="cards.length"
-        :flipped="currentCard.flipped"
-        :result="currentCard.result"
-        :all-answered="allAnswered"
-        :direction="direction"
-        :front-text="frontText"
-        :back-text="backText"
-        flashcard-class="w-full"
-        answer-buttons-class="flex-col items-center"
-        @flip="onFlipCard"
-        @answer="onAnswer"
-        @prev="onPrev"
-        @next="onNext"
-        @complete="onComplete"
-      />
-    </template>
+      <!-- Quiz Phase -->
+      <template v-else-if="phase === 'quiz'">
+        <QuizCard
+          :current-index="currentIndex"
+          :total-count="cards.length"
+          :flipped="currentCard.flipped"
+          :result="currentCard.result"
+          :all-answered="allAnswered"
+          :direction="direction"
+          :front-text="frontText"
+          :back-text="backText"
+          flashcard-class="w-full"
+          answer-buttons-class="flex-col items-center"
+          @flip="onFlipCard"
+          @answer="onAnswer"
+          @prev="onPrev"
+          @next="onNext"
+          @complete="onComplete"
+        />
+      </template>
 
-    <!-- Complete Phase -->
-    <template v-else-if="phase === 'complete'">
-      <QuizResult
-        :correct-count="correctCount"
-        :total-count="cards.length"
-        :submitted="submitted"
-        :is-loading="isLoading"
-        @submit="onSubmit"
-      />
-    </template>
+      <!-- Complete Phase -->
+      <template v-else-if="phase === 'complete'">
+        <QuizResult
+          :correct-count="correctCount"
+          :total-count="cards.length"
+          :submitted="submitted"
+          :is-loading="isLoading"
+          @submit="onSubmit"
+        />
+      </template>
+    </PanelStack>
   </div>
 </template>
 
 <script setup lang="ts">
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import Button from "~/components/common/Button.vue";
 import QuizSettings from "~/components/cardbook/quiz/QuizSettings.vue";
 import QuizCard from "~/components/cardbook/quiz/QuizCard.vue";

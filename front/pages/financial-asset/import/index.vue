@@ -24,82 +24,90 @@
       </div>
     </div>
 
-    <Panel wrapper-class="overflow-x-auto">
-      <h3>
-        <Icon name="tabler:file-import" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Import CSV</span>
-      </h3>
+    <PanelStack>
+      <Panel wrapper-class="overflow-x-auto">
+        <h3>
+          <Icon name="tabler:file-import" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Import CSV</span>
+        </h3>
 
-      <template v-if="!target">
-        <FileUploader wrapper-class="mt-4 h-41 flex-col" @upload="onSelectFile">
-          <div class="w-full flex justify-center">
-            <Icon name="tabler:drag-drop" class="adjust-icon-2" />
-            <span class="ml-2">Drag And Drop Holdings CSV Here</span>
-          </div>
-          <div class="w-full flex justify-center mt-2">
-            <Icon name="tabler:hand-click" class="adjust-icon-2" />
-            <span class="ml-2">Or Click Here To Select One</span>
-          </div>
-        </FileUploader>
-        <MessageBox v-if="fileError" type="error" wrapper-class="mt-4 p-2">
-          <Icon
-            name="tabler:exclamation-circle-filled"
-            class="text-2xl text-red-800 shrink-0"
-          />
-          <span class="pl-2 text-red-800" role="alert">{{ fileError }}</span>
-        </MessageBox>
-      </template>
-
-      <template v-else>
-        <ImportPreview :account="target.account" :holdings="target.holdings" />
-
-        <div class="flex flex-wrap items-start gap-4 mt-6">
-          <div>
-            <DatePicker
-              label="Base Date"
-              required
-              :date="baseDate"
-              label-class="w-24 font-cursive"
-              pickers-wrapper-class="w-44"
-              @change:date="(value) => (baseDate = value)"
-            />
-            <p
-              v-if="baseDateError"
-              class="mt-1 text-[#f33] text-[0.8rem]"
-              role="alert"
-            >
-              {{ baseDateError }}
-            </p>
-          </div>
-          <Button type="default" @click:button="clearTarget">Cancel</Button>
-          <Button
-            type="action"
-            :disabled="!!baseDateError"
-            @click:button="onImport"
+        <template v-if="!target">
+          <FileUploader
+            wrapper-class="mt-4 h-41 flex-col"
+            @upload="onSelectFile"
           >
-            <Icon name="tabler:database-share" class="adjust-icon-4" />
-            <span class="ml-2">Import</span>
-          </Button>
-        </div>
-      </template>
-    </Panel>
+            <div class="w-full flex justify-center">
+              <Icon name="tabler:drag-drop" class="adjust-icon-2" />
+              <span class="ml-2">Drag And Drop Holdings CSV Here</span>
+            </div>
+            <div class="w-full flex justify-center mt-2">
+              <Icon name="tabler:hand-click" class="adjust-icon-2" />
+              <span class="ml-2">Or Click Here To Select One</span>
+            </div>
+          </FileUploader>
+          <MessageBox v-if="fileError" type="error" wrapper-class="mt-4 p-2">
+            <Icon
+              name="tabler:exclamation-circle-filled"
+              class="text-2xl text-red-800 shrink-0"
+            />
+            <span class="pl-2 text-red-800" role="alert">{{ fileError }}</span>
+          </MessageBox>
+        </template>
 
-    <Panel wrapper-class="overflow-x-auto">
-      <h3>
-        <Icon name="tabler:history" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Import History</span>
-      </h3>
-      <DataTable
-        :rows="historyRows"
-        :column-defs="historyColumnDefs"
-        :init-sort-state="{ column: 'importedAt', direction: 'desc' }"
-        :is-loading="isLoading"
-        :page-size="paginationPageSize"
-        wrapper-class="mt-4"
-        header-class="font-cursive h-8 bg-gray-800 text-white"
-        body-class="h-12"
-      />
-    </Panel>
+        <template v-else>
+          <ImportPreview
+            :account="target.account"
+            :holdings="target.holdings"
+          />
+
+          <div class="flex flex-wrap items-start gap-4 mt-6">
+            <div>
+              <DatePicker
+                label="Base Date"
+                required
+                :date="baseDate"
+                label-class="w-24 font-cursive"
+                pickers-wrapper-class="w-44"
+                @change:date="(value) => (baseDate = value)"
+              />
+              <p
+                v-if="baseDateError"
+                class="mt-1 text-[#f33] text-[0.8rem]"
+                role="alert"
+              >
+                {{ baseDateError }}
+              </p>
+            </div>
+            <Button type="default" @click:button="clearTarget">Cancel</Button>
+            <Button
+              type="action"
+              :disabled="!!baseDateError"
+              @click:button="onImport"
+            >
+              <Icon name="tabler:database-share" class="adjust-icon-4" />
+              <span class="ml-2">Import</span>
+            </Button>
+          </div>
+        </template>
+      </Panel>
+
+      <Panel wrapper-class="overflow-x-auto">
+        <h3>
+          <Icon name="tabler:history" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Import History</span>
+        </h3>
+        <DataTable
+          :rows="historyRows"
+          :column-defs="historyColumnDefs"
+          :init-sort-state="{ column: 'importedAt', direction: 'desc' }"
+          :is-loading="isLoading"
+          :page-size="paginationPageSize"
+          wrapper-class="mt-4"
+          header-class="font-cursive h-8 bg-gray-800 text-white"
+          body-class="h-12"
+        />
+      </Panel>
+    </PanelStack>
 
     <Dialog
       :show-dialog="showInfoDialog"
@@ -135,6 +143,7 @@ import Dialog from "~/components/common/Dialog.vue";
 import FileUploader from "~/components/common/FileUploader.vue";
 import MessageBox from "~/components/common/MessageBox.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import ImportPreview from "~/components/financial-asset/import/ImportPreview.vue";
 import {
   useConfirmDialog,

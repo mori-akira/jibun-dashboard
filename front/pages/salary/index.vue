@@ -32,8 +32,8 @@
       </div>
     </div>
 
-    <div class="flex gap-4 m-4">
-      <Panel no-margin wrapper-class="w-full">
+    <PanelStack>
+      <Panel>
         <SelectBox
           v-model="baseFinancialYear"
           label="Base Financial Year"
@@ -49,176 +49,174 @@
           label-class="font-cursive"
         />
       </Panel>
-    </div>
 
-    <div class="flex gap-4 m-4">
-      <Panel no-margin wrapper-class="w-5/12">
-        <h3>
-          <Icon name="tabler:coin-yen" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Annual Income</span>
-        </h3>
-        <div class="h-36 flex items-center">
-          <AnnualComparer
-            :selector="(salary: Salary) => salary.overview.grossIncome + salary.overview.bonus"
-            :value-format="(value: number) => `￥${value.toLocaleString()}`"
-            :base-financial-year="baseFinancialYear"
-            :financial-year-start-month="financialYearStartMonth"
-            wrapper-class="w-full"
-          />
-        </div>
-      </Panel>
-      <Panel no-margin wrapper-class="w-7/12">
-        <h3>
-          <Icon name="tabler:graph" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Transition</span>
-        </h3>
-        <div class="h-36 flex items-center">
-          <TransitionGraph
-            :labels="
-              trimArray(targetFinancialYears, transitionItemCount, {
-                from: 'end',
-              })
-            "
-            :values="
-              trimArray(annualIncomes, transitionItemCount, { from: 'end' })
-            "
-            :y-axis-min="0"
-            :show-y-grid="true"
-            wrapper-class="w-full h-36 mt-4"
-          />
-        </div>
-      </Panel>
-    </div>
+      <div class="flex gap-4">
+        <Panel wrapper-class="w-5/12">
+          <h3>
+            <Icon name="tabler:coin-yen" class="adjust-icon-4" />
+            <span class="font-cursive font-bold ml-2">Annual Income</span>
+          </h3>
+          <div class="h-36 flex items-center">
+            <AnnualComparer
+              :selector="(salary: Salary) => salary.overview.grossIncome + salary.overview.bonus"
+              :value-format="(value: number) => `￥${value.toLocaleString()}`"
+              :base-financial-year="baseFinancialYear"
+              :financial-year-start-month="financialYearStartMonth"
+              wrapper-class="w-full"
+            />
+          </div>
+        </Panel>
+        <Panel wrapper-class="w-7/12">
+          <h3>
+            <Icon name="tabler:graph" class="adjust-icon-4" />
+            <span class="font-cursive font-bold ml-2">Transition</span>
+          </h3>
+          <div class="h-36 flex items-center">
+            <TransitionGraph
+              :labels="
+                trimArray(targetFinancialYears, transitionItemCount, {
+                  from: 'end',
+                })
+              "
+              :values="
+                trimArray(annualIncomes, transitionItemCount, { from: 'end' })
+              "
+              :y-axis-min="0"
+              :show-y-grid="true"
+              wrapper-class="w-full h-36 mt-4"
+            />
+          </div>
+        </Panel>
+      </div>
 
-    <div class="flex gap-4 m-4">
-      <Panel no-margin wrapper-class="w-5/12">
-        <h3>
-          <Icon name="tabler:stopwatch" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Annual Overtime</span>
-        </h3>
-        <div class="h-36 flex items-center">
-          <AnnualComparer
-            :selector="(salary: Salary) => salary.overview.overtime"
-            :value-format="(value: number) => `${value.toLocaleString()} H`"
-            :base-financial-year="baseFinancialYear"
-            :financial-year-start-month="financialYearStartMonth"
-            positive-color-text-class="text-red-600"
-            negative-color-text-class="text-blue-600"
-            positive-color-background-class="bg-red-600"
-            negative-color-background-class="bg-blue-600"
-            wrapper-class="w-full"
-          />
-        </div>
-      </Panel>
-      <Panel no-margin wrapper-class="w-7/12">
-        <h3>
-          <Icon name="tabler:graph" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Transition</span>
-        </h3>
-        <div class="h-36 flex items-center">
-          <TransitionGraph
-            :labels="
-              trimArray(targetFinancialYears, transitionItemCount, {
-                from: 'end',
-              })
-            "
-            :values="
-              trimArray(annualOvertime, transitionItemCount, { from: 'end' })
-            "
-            :y-axis-min="0"
-            :show-y-grid="true"
-            wrapper-class="w-full h-36 mt-4"
-          />
-        </div>
-      </Panel>
-    </div>
+      <div class="flex gap-4">
+        <Panel wrapper-class="w-5/12">
+          <h3>
+            <Icon name="tabler:stopwatch" class="adjust-icon-4" />
+            <span class="font-cursive font-bold ml-2">Annual Overtime</span>
+          </h3>
+          <div class="h-36 flex items-center">
+            <AnnualComparer
+              :selector="(salary: Salary) => salary.overview.overtime"
+              :value-format="(value: number) => `${value.toLocaleString()} H`"
+              :base-financial-year="baseFinancialYear"
+              :financial-year-start-month="financialYearStartMonth"
+              positive-color-text-class="text-red-600"
+              negative-color-text-class="text-blue-600"
+              positive-color-background-class="bg-red-600"
+              negative-color-background-class="bg-blue-600"
+              wrapper-class="w-full"
+            />
+          </div>
+        </Panel>
+        <Panel wrapper-class="w-7/12">
+          <h3>
+            <Icon name="tabler:graph" class="adjust-icon-4" />
+            <span class="font-cursive font-bold ml-2">Transition</span>
+          </h3>
+          <div class="h-36 flex items-center">
+            <TransitionGraph
+              :labels="
+                trimArray(targetFinancialYears, transitionItemCount, {
+                  from: 'end',
+                })
+              "
+              :values="
+                trimArray(annualOvertime, transitionItemCount, { from: 'end' })
+              "
+              :y-axis-min="0"
+              :show-y-grid="true"
+              wrapper-class="w-full h-36 mt-4"
+            />
+          </div>
+        </Panel>
+      </div>
 
-    <div class="flex gap-4 m-4">
-      <Panel no-margin wrapper-class="w-9/12 min-w-0">
-        <h3>
-          <Icon name="tabler:clipboard-data" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Compare</span>
-        </h3>
-        <Tabs
-          :tabs="[
-            { label: 'Gross Income', slot: 'grossIncome' },
-            { label: 'Net Income', slot: 'netIncome' },
-            { label: 'Operating Time', slot: 'operatingTime' },
-            { label: 'Overtime', slot: 'overtime' },
-            { label: 'Bonus', slot: 'bonus' },
-          ]"
-          :init-tab="selectedTab"
-          button-class="font-cursive whitespace-nowrap"
-          tab-list-wrapper-class="overflow-x-auto"
-          @change:tab="onChangeTab"
-        >
-          <template #grossIncome>
-            <div class="mt-4">
-              <OverviewCompareGraph
-                :datasets="compareData.grossIncome"
-                :y-axis-max="incomeMaxRange"
-              />
-            </div>
-          </template>
-          <template #netIncome>
-            <div class="mt-4">
-              <OverviewCompareGraph
-                :datasets="compareData.netIncome"
-                :y-axis-max="incomeMaxRange"
-              />
-            </div>
-          </template>
-          <template #operatingTime>
-            <div class="mt-4">
-              <OverviewCompareGraph :datasets="compareData.operatingTime" />
-            </div>
-          </template>
-          <template #overtime>
-            <div class="mt-4">
-              <OverviewCompareGraph :datasets="compareData.overtime" />
-            </div>
-          </template>
-          <template #bonus>
-            <div class="mt-4">
-              <OverviewCompareGraph :datasets="compareData.bonus" />
-            </div>
-          </template>
-        </Tabs>
-      </Panel>
-      <Panel no-margin wrapper-class="w-3/12 min-w-0">
-        <OverviewCompareSummary :summary-data="summaryData" />
-      </Panel>
-    </div>
+      <div class="flex gap-4">
+        <Panel wrapper-class="w-9/12 min-w-0">
+          <h3>
+            <Icon name="tabler:clipboard-data" class="adjust-icon-4" />
+            <span class="font-cursive font-bold ml-2">Compare</span>
+          </h3>
+          <Tabs
+            :tabs="[
+              { label: 'Gross Income', slot: 'grossIncome' },
+              { label: 'Net Income', slot: 'netIncome' },
+              { label: 'Operating Time', slot: 'operatingTime' },
+              { label: 'Overtime', slot: 'overtime' },
+              { label: 'Bonus', slot: 'bonus' },
+            ]"
+            :init-tab="selectedTab"
+            button-class="font-cursive whitespace-nowrap"
+            tab-list-wrapper-class="overflow-x-auto"
+            @change:tab="onChangeTab"
+          >
+            <template #grossIncome>
+              <div class="mt-4">
+                <OverviewCompareGraph
+                  :datasets="compareData.grossIncome"
+                  :y-axis-max="incomeMaxRange"
+                />
+              </div>
+            </template>
+            <template #netIncome>
+              <div class="mt-4">
+                <OverviewCompareGraph
+                  :datasets="compareData.netIncome"
+                  :y-axis-max="incomeMaxRange"
+                />
+              </div>
+            </template>
+            <template #operatingTime>
+              <div class="mt-4">
+                <OverviewCompareGraph :datasets="compareData.operatingTime" />
+              </div>
+            </template>
+            <template #overtime>
+              <div class="mt-4">
+                <OverviewCompareGraph :datasets="compareData.overtime" />
+              </div>
+            </template>
+            <template #bonus>
+              <div class="mt-4">
+                <OverviewCompareGraph :datasets="compareData.bonus" />
+              </div>
+            </template>
+          </Tabs>
+        </Panel>
+        <Panel wrapper-class="w-3/12 min-w-0">
+          <OverviewCompareSummary :summary-data="summaryData" />
+        </Panel>
+      </div>
 
-    <div class="flex gap-4 m-4">
-      <Panel no-margin wrapper-class="w-9/12 min-w-0">
-        <h3>
-          <Icon name="tabler:chart-bar" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Composition</span>
-        </h3>
-        <div class="mt-4">
-          <StructureCompositionGraph
+      <div class="flex gap-4">
+        <Panel wrapper-class="w-9/12 min-w-0">
+          <h3>
+            <Icon name="tabler:chart-bar" class="adjust-icon-4" />
+            <span class="font-cursive font-bold ml-2">Composition</span>
+          </h3>
+          <div class="mt-4">
+            <StructureCompositionGraph
+              :summary="structureSummary"
+              :base-financial-year="baseFinancialYear"
+              :financial-year-start-month="financialYearStartMonth"
+              :selected-month-index="selectedStructureMonth"
+              wrapper-class="w-full h-48"
+              @click:month="onClickStructureMonth"
+            />
+          </div>
+        </Panel>
+        <Panel wrapper-class="w-3/12 min-w-0">
+          <StructureCompositionSummary
             :summary="structureSummary"
             :base-financial-year="baseFinancialYear"
             :financial-year-start-month="financialYearStartMonth"
             :selected-month-index="selectedStructureMonth"
-            wrapper-class="w-full h-48"
-            @click:month="onClickStructureMonth"
           />
-        </div>
-      </Panel>
-      <Panel no-margin wrapper-class="w-3/12 min-w-0">
-        <StructureCompositionSummary
-          :summary="structureSummary"
-          :base-financial-year="baseFinancialYear"
-          :financial-year-start-month="financialYearStartMonth"
-          :selected-month-index="selectedStructureMonth"
-        />
-      </Panel>
-    </div>
+        </Panel>
+      </div>
 
-    <div class="flex gap-4 m-4">
-      <Panel no-margin wrapper-class="w-full overflow-x-auto">
+      <Panel wrapper-class="overflow-x-auto">
         <h3>
           <Icon name="tabler:align-box-left-top" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Payslip</span>
@@ -259,7 +257,7 @@
           />
         </div>
       </Panel>
-    </div>
+    </PanelStack>
   </div>
 </template>
 
@@ -270,6 +268,7 @@ import { useSettingStore } from "~/stores/setting";
 import { useSalaryStore } from "~/stores/salary";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import Tabs from "~/components/common/Tabs.vue";
 import SelectBox from "~/components/common/SelectBox.vue";
 import AnchorLink from "~/components/common/AnchorLink.vue";

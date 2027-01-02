@@ -1,11 +1,7 @@
 <template>
+  <!-- 外側の余白は持たない。配置は PanelStack など親側で決める -->
   <div
-    :class="[
-      'p-4 rounded-lg bg-white shadow-[2px_2px_4px_#000]',
-      { 'm-4': !noMargin },
-      { 'mx-auto': centered },
-      wrapperClass,
-    ]"
+    :class="['p-4 rounded-lg bg-white shadow-[2px_2px_4px_#000]', wrapperClass]"
   >
     <slot />
   </div>
@@ -13,8 +9,6 @@
 
 <script setup lang="ts">
 defineProps<{
-  centered?: boolean;
-  noMargin?: boolean;
   wrapperClass?: string;
 }>();
 </script>

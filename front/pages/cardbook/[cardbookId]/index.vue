@@ -20,44 +20,46 @@
       </div>
     </div>
 
-    <!-- Card List -->
-    <Panel wrapper-class="overflow-x-auto">
-      <div class="flex justify-between items-center">
-        <h3>
-          <Icon name="tabler:list" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Cards</span>
-        </h3>
-        <div class="flex items-center gap-4 mr-4">
-          <Button
-            type="delete"
-            size="small"
-            button-class="w-36"
-            :disabled="checkedIds.length === 0"
-            @click:button="onDeleteSelected"
-          >
-            <Icon name="tabler:trash" class="text-base translate-y-0.5" />
-            <span class="font-cursive ml-2">Delete All</span>
-          </Button>
-          <Button
-            type="add"
-            size="small"
-            button-class="w-32"
-            @click:button="showAddModal = true"
-          >
-            <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-            <span class="font-cursive ml-2">Add Card</span>
-          </Button>
+    <PanelStack>
+      <!-- Card List -->
+      <Panel wrapper-class="overflow-x-auto">
+        <div class="flex justify-between items-center">
+          <h3>
+            <Icon name="tabler:list" class="adjust-icon-4" />
+            <span class="font-cursive font-bold ml-2">Cards</span>
+          </h3>
+          <div class="flex items-center gap-4 mr-4">
+            <Button
+              type="delete"
+              size="small"
+              button-class="w-36"
+              :disabled="checkedIds.length === 0"
+              @click:button="onDeleteSelected"
+            >
+              <Icon name="tabler:trash" class="text-base translate-y-0.5" />
+              <span class="font-cursive ml-2">Delete All</span>
+            </Button>
+            <Button
+              type="add"
+              size="small"
+              button-class="w-32"
+              @click:button="showAddModal = true"
+            >
+              <Icon name="tabler:plus" class="text-base translate-y-0.5" />
+              <span class="font-cursive ml-2">Add Card</span>
+            </Button>
+          </div>
         </div>
-      </div>
-      <DataTable
-        :rows="cardRows"
-        :column-defs="columnDefs"
-        :is-loading="isLoading"
-        :init-sort-state="initSortState"
-        wrapper-class="flex justify-center mt-4 ml-10 mr-10"
-        header-class="font-cursive h-8 bg-gray-800 text-white"
-      />
-    </Panel>
+        <DataTable
+          :rows="cardRows"
+          :column-defs="columnDefs"
+          :is-loading="isLoading"
+          :init-sort-state="initSortState"
+          wrapper-class="flex justify-center mt-4 ml-10 mr-10"
+          header-class="font-cursive h-8 bg-gray-800 text-white"
+        />
+      </Panel>
+    </PanelStack>
 
     <!-- Add Card Modal -->
     <ModalWindow
@@ -134,6 +136,7 @@ import type {
 } from "~/generated/api/client/api";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import Button from "~/components/common/Button.vue";
 import DataTable from "~/components/common/DataTable.vue";
 import type { ColumnDef, SortDef } from "~/components/common/DataTable.vue";

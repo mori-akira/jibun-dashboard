@@ -19,57 +19,59 @@
     </div>
 
     <template v-else>
-      <Panel>
-        <h3>
-          <Icon name="tabler:search" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Condition</span>
-        </h3>
-        <SearchConditionForm
-          v-model:vocabulary-name="vocabularyName"
-          v-model:description="description"
-          v-model:selected-tag-ids="selectedTagIds"
-          :vocabulary-tags="vocabularyStore.vocabularyTags ?? []"
-        />
-      </Panel>
+      <PanelStack>
+        <Panel>
+          <h3>
+            <Icon name="tabler:search" class="adjust-icon-4" />
+            <span class="font-cursive font-bold ml-2">Condition</span>
+          </h3>
+          <SearchConditionForm
+            v-model:vocabulary-name="vocabularyName"
+            v-model:description="description"
+            v-model:selected-tag-ids="selectedTagIds"
+            :vocabulary-tags="vocabularyStore.vocabularyTags ?? []"
+          />
+        </Panel>
 
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:list" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Result</span>
-        </h3>
-        <DataTable
-          :rows="rows"
-          :column-defs="columnDefs"
-          :is-loading="isLoading"
-          row-clickable
-          :init-sort-state="initSortState"
-          :page-size="paginationPageSize"
-          wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
-          header-class="font-cursive h-8 bg-gray-800 text-white"
-          @click:row="onClickRow"
-        >
-          <template #cell-tagNames="{ row }">
-            <div class="flex flex-nowrap items-center gap-1 overflow-hidden">
-              <div class="flex flex-nowrap gap-1 overflow-hidden min-w-0">
+        <Panel wrapper-class="overflow-x-auto">
+          <h3>
+            <Icon name="tabler:list" class="adjust-icon-4" />
+            <span class="font-cursive font-bold ml-2">Result</span>
+          </h3>
+          <DataTable
+            :rows="rows"
+            :column-defs="columnDefs"
+            :is-loading="isLoading"
+            row-clickable
+            :init-sort-state="initSortState"
+            :page-size="paginationPageSize"
+            wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
+            header-class="font-cursive h-8 bg-gray-800 text-white"
+            @click:row="onClickRow"
+          >
+            <template #cell-tagNames="{ row }">
+              <div class="flex flex-nowrap items-center gap-1 overflow-hidden">
+                <div class="flex flex-nowrap gap-1 overflow-hidden min-w-0">
+                  <span
+                    v-for="badge in (row.tagBadges as TagBadge[]).slice(0, 3)"
+                    :key="badge.name"
+                    :class="[
+                      'shrink-0 py-[0.2rem] px-2 text-[0.8rem] text-white rounded-lg',
+                      badge.selected ? 'bg-[#bb88ff]' : 'bg-[#888]',
+                    ]"
+                    >{{ badge.name }}</span
+                  >
+                </div>
                 <span
-                  v-for="badge in (row.tagBadges as TagBadge[]).slice(0, 3)"
-                  :key="badge.name"
-                  :class="[
-                    'shrink-0 py-[0.2rem] px-2 text-[0.8rem] text-white rounded-lg',
-                    badge.selected ? 'bg-[#bb88ff]' : 'bg-[#888]',
-                  ]"
-                  >{{ badge.name }}</span
+                  v-if="(row.tagBadges as TagBadge[]).length > 3"
+                  class="shrink-0 text-[0.8rem] text-gray-400"
+                  >...</span
                 >
               </div>
-              <span
-                v-if="(row.tagBadges as TagBadge[]).length > 3"
-                class="shrink-0 text-[0.8rem] text-gray-400"
-                >...</span
-              >
-            </div>
-          </template>
-        </DataTable>
-      </Panel>
+            </template>
+          </DataTable>
+        </Panel>
+      </PanelStack>
 
       <ModalWindow
         :show-modal="selectedVocabulary !== null"
@@ -97,6 +99,7 @@ import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
 import { formatToJST } from "~/utils/date";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import DataTable from "~/components/common/DataTable.vue";
 import type { ColumnDef, SortDef } from "~/components/common/DataTable.vue";
 import ModalWindow from "~/components/common/ModalWindow.vue";

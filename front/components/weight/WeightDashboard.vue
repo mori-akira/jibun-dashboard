@@ -1,48 +1,50 @@
 <template>
   <div>
-    <Panel :wrapper-class="panelClass">
-      <h3>
-        <Icon name="tabler:target" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Goal</span>
-      </h3>
-      <WeightGoalSummary
-        v-if="weightStore.goal !== undefined"
-        :goal="weightStore.goal"
-        :latest="weights.at(-1)?.weight"
-        :mobile="mobile"
-        class="mt-4"
-        @click:edit="editTarget = GOAL"
-      />
-    </Panel>
+    <PanelStack :mobile="mobile">
+      <Panel :wrapper-class="panelClass">
+        <h3>
+          <Icon name="tabler:target" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Goal</span>
+        </h3>
+        <WeightGoalSummary
+          v-if="weightStore.goal !== undefined"
+          :goal="weightStore.goal"
+          :latest="weights.at(-1)?.weight"
+          :mobile="mobile"
+          class="mt-4"
+          @click:edit="editTarget = GOAL"
+        />
+      </Panel>
 
-    <Panel :wrapper-class="panelClass">
-      <h3>
-        <Icon name="tabler:calendar-month" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Calendar</span>
-      </h3>
-      <WeightCalendar
-        :weights="weights"
-        :today="today"
-        :mobile="mobile"
-        class="mt-4"
-        @click:date="(date) => (editTarget = date)"
-      />
-    </Panel>
+      <Panel :wrapper-class="panelClass">
+        <h3>
+          <Icon name="tabler:calendar-month" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Calendar</span>
+        </h3>
+        <WeightCalendar
+          :weights="weights"
+          :today="today"
+          :mobile="mobile"
+          class="mt-4"
+          @click:date="(date) => (editTarget = date)"
+        />
+      </Panel>
 
-    <Panel :wrapper-class="panelClass">
-      <h3>
-        <Icon name="tabler:graph" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Transition</span>
-      </h3>
-      <WeightGraph
-        v-if="weightStore.weights"
-        :weights="weights"
-        :goal="weightStore.goal ?? undefined"
-        :today="today"
-        :mobile="mobile"
-        class="mt-4"
-      />
-    </Panel>
+      <Panel :wrapper-class="panelClass">
+        <h3>
+          <Icon name="tabler:graph" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Transition</span>
+        </h3>
+        <WeightGraph
+          v-if="weightStore.weights"
+          :weights="weights"
+          :goal="weightStore.goal ?? undefined"
+          :today="today"
+          :mobile="mobile"
+          class="mt-4"
+        />
+      </Panel>
+    </PanelStack>
 
     <ModalWindow
       :show-modal="editTarget !== undefined"
@@ -77,6 +79,7 @@ import { useI18n } from "vue-i18n";
 import Dialog from "~/components/common/Dialog.vue";
 import ModalWindow from "~/components/common/ModalWindow.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import WeightCalendar from "~/components/weight/WeightCalendar.vue";
 import WeightEditor from "~/components/weight/WeightEditor.vue";
 import WeightGoalSummary from "~/components/weight/WeightGoalSummary.vue";

@@ -28,32 +28,34 @@
     </div>
 
     <template v-else>
-      <ConditionPanel
-        v-model:keyword="condition.keyword"
-        :condition="condition"
-        :selectors="selectors"
-        @click:option="onClickOption"
-      />
+      <PanelStack>
+        <ConditionPanel
+          v-model:keyword="condition.keyword"
+          :condition="condition"
+          :selectors="selectors"
+          @click:option="onClickOption"
+        />
 
-      <SummaryPanel
-        :valuation="totals.valuation"
-        :cost="totals.cost"
-        :last-month-valuation="lastMonthValuation"
-      />
+        <SummaryPanel
+          :valuation="totals.valuation"
+          :cost="totals.cost"
+          :last-month-valuation="lastMonthValuation"
+        />
 
-      <Panel wrapper-class="overflow-x-auto">
-        <h3>
-          <Icon name="tabler:list" class="adjust-icon-4" />
-          <span class="font-cursive font-bold ml-2">Holdings</span>
-        </h3>
-        <div class="mt-4">
-          <HoldingsTable
-            :securities="securities"
-            :is-loading="isLoading"
-            @click:row="(securityId) => (selectedId = securityId)"
-          />
-        </div>
-      </Panel>
+        <Panel wrapper-class="overflow-x-auto">
+          <h3>
+            <Icon name="tabler:list" class="adjust-icon-4" />
+            <span class="font-cursive font-bold ml-2">Holdings</span>
+          </h3>
+          <div class="mt-4">
+            <HoldingsTable
+              :securities="securities"
+              :is-loading="isLoading"
+              @click:row="(securityId) => (selectedId = securityId)"
+            />
+          </div>
+        </Panel>
+      </PanelStack>
 
       <ModalWindow :show-modal="!!selected" @close="selectedId = undefined">
         <HoldingDetail v-if="selected" :security="selected" />
@@ -70,6 +72,7 @@ import { useHoldingSummary } from "~/composables/financial-asset/useHoldingSumma
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import ModalWindow from "~/components/common/ModalWindow.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import SummaryPanel from "~/components/financial-asset/SummaryPanel.vue";
 import ConditionPanel from "~/components/financial-asset/holdings/ConditionPanel.vue";
 import HoldingDetail from "~/components/financial-asset/holdings/HoldingDetail.vue";

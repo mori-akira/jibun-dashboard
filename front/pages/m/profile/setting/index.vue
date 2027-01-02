@@ -3,35 +3,37 @@
     <Breadcrumb :items="[{ text: 'Setting', iconName: 'tabler:settings' }]" />
 
     <Form v-slot="{ meta, handleSubmit }">
-      <Panel wrapper-class="w-full !mx-0 ml-2 !p-3">
-        <Accordion
-          title="General"
-          title-class="font-cursive"
-          wrapper-class="my-4"
-          init-opened
-        >
-          <PushNotificationSetting />
-        </Accordion>
+      <PanelStack mobile>
+        <Panel wrapper-class="!p-3">
+          <Accordion
+            title="General"
+            title-class="font-cursive"
+            wrapper-class="my-4"
+            init-opened
+          >
+            <PushNotificationSetting />
+          </Accordion>
 
-        <Accordion
-          title="Weight"
-          title-class="font-cursive"
-          wrapper-class="my-4"
-          init-opened
-        >
-          <WeightReminderTimesField />
-        </Accordion>
+          <Accordion
+            title="Weight"
+            title-class="font-cursive"
+            wrapper-class="my-4"
+            init-opened
+          >
+            <WeightReminderTimesField />
+          </Accordion>
 
-        <Button
-          :disabled="!meta.valid || !settingStore.setting"
-          type="action"
-          wrapper-class="flex justify-center my-4"
-          @click:button="handleSubmit(onSubmit)"
-        >
-          <Icon name="tabler:database-share" class="adjust-icon-4" />
-          <span class="ml-2">Execute</span>
-        </Button>
-      </Panel>
+          <Button
+            :disabled="!meta.valid || !settingStore.setting"
+            type="action"
+            wrapper-class="flex justify-center my-4"
+            @click:button="handleSubmit(onSubmit)"
+          >
+            <Icon name="tabler:database-share" class="adjust-icon-4" />
+            <span class="ml-2">Execute</span>
+          </Button>
+        </Panel>
+      </PanelStack>
     </Form>
 
     <Dialog
@@ -64,6 +66,7 @@ import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Button from "~/components/common/Button.vue";
 import Dialog from "~/components/common/Dialog.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import PushNotificationSetting from "~/components/setting/PushNotificationSetting.vue";
 import WeightReminderTimesField from "~/components/setting/WeightReminderTimesField.vue";
 import { useConfirmDialog, useInfoDialog } from "~/composables/common/useDialog";

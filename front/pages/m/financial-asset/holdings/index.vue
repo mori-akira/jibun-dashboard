@@ -11,8 +11,8 @@
       ]"
     />
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+    <PanelStack mobile>
+      <Panel>
         <h3>
           <Icon name="tabler:search" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Condition</span>
@@ -37,20 +37,15 @@
           @click:value="(value) => onClickOption(selector.key, value)"
         />
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
       <SummaryPanel
         :valuation="totals.valuation"
         :cost="totals.cost"
         :last-month-valuation="lastMonthValuation"
         stacked
-        class="w-full ml-2"
       />
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+      <Panel>
         <div class="flex justify-between items-start">
           <h3>
             <Icon name="tabler:list" class="adjust-icon-4" />
@@ -84,7 +79,7 @@
           />
         </div>
       </Panel>
-    </div>
+    </PanelStack>
 
     <ModalWindow :show-modal="!!selected" @close="selectedId = undefined">
       <HoldingDetail v-if="selected" :security="selected" />
@@ -108,6 +103,7 @@ import Dialog from "~/components/common/Dialog.vue";
 import ModalWindow from "~/components/common/ModalWindow.vue";
 import MultiOptionSelector from "~/components/common/MultiOptionSelector.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import TextBox from "~/components/common/TextBox.vue";
 import SummaryPanel from "~/components/financial-asset/SummaryPanel.vue";
 import HoldingDetail from "~/components/financial-asset/holdings/HoldingDetail.vue";

@@ -7,8 +7,8 @@
       ]"
     />
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+    <PanelStack mobile>
+      <Panel>
         <SelectBox
           v-model="targetFinancialYear"
           label="Financial Year"
@@ -24,10 +24,8 @@
           label-class="font-cursive"
         />
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2 h-[calc(100vh-13rem)] overflow-y-auto">
+      <Panel wrapper-class="h-[calc(100vh-13rem)] overflow-y-auto">
         <Payslip
           v-for="salary in filterSalaryByFinancialYear(
             salaryStore.salaries ?? [],
@@ -42,13 +40,14 @@
           label-class="font-cursive"
         />
       </Panel>
-    </div>
+    </PanelStack>
   </div>
 </template>
 
 <script setup lang="ts">
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import SelectBox from "~/components/common/SelectBox.vue";
 import Payslip from "~/components/salary/Payslip.vue";
 

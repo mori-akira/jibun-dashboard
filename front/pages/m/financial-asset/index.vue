@@ -16,25 +16,20 @@
       </Button>
     </div>
 
-    <div v-if="isLoaded && !current" class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+    <PanelStack mobile>
+      <Panel v-if="isLoaded && !current">
         <p class="p-8 text-center">No holdings yet.</p>
       </Panel>
-    </div>
 
-    <template v-if="current">
-      <div class="flex-1 w-full mt-4">
+      <template v-if="current">
         <SummaryPanel
           :valuation="current.valuationAmount"
           :cost="current.costAmount"
           :last-month-valuation="transitions.at(-2)?.valuationAmount"
           stacked
-          class="w-full ml-2"
         />
-      </div>
 
-      <div class="flex-1 w-full mt-4">
-        <Panel wrapper-class="w-full ml-2">
+        <Panel>
           <h3>
             <Icon name="tabler:graph" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Transition</span>
@@ -45,10 +40,8 @@
             class="mt-4"
           />
         </Panel>
-      </div>
 
-      <div class="flex-1 w-full mt-4">
-        <Panel wrapper-class="w-full ml-2">
+        <Panel>
           <h3>
             <Icon name="tabler:chart-donut" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Composition</span>
@@ -59,8 +52,8 @@
             class="mt-4"
           />
         </Panel>
-      </div>
-    </template>
+      </template>
+    </PanelStack>
   </div>
 </template>
 
@@ -68,6 +61,7 @@
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Button from "~/components/common/Button.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import SummaryPanel from "~/components/financial-asset/SummaryPanel.vue";
 import CompositionGraph from "~/components/financial-asset/dashboard/CompositionGraph.vue";
 import TransitionGraph from "~/components/financial-asset/dashboard/TransitionGraph.vue";

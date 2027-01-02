@@ -2,8 +2,8 @@
   <div>
     <Breadcrumb :items="[{ text: 'Home', iconName: 'tabler:home' }]" />
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+    <PanelStack mobile>
+      <Panel>
         <h3>
           <Icon name="tabler:report-money" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Salary</span>
@@ -19,10 +19,8 @@
           />
         </div>
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+      <Panel>
         <h3>
           <Icon name="tabler:chart-pie" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Financial Asset</span>
@@ -38,10 +36,8 @@
           <p v-else-if="financialAssetStore.transitions">No holdings yet.</p>
         </div>
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full items-center ml-2">
+      <Panel wrapper-class="items-center">
         <h3>
           <Icon name="tabler:certificate" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Qualification</span>
@@ -54,10 +50,8 @@
           />
         </div>
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+      <Panel>
         <h3>
           <Icon name="tabler:book" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Vocabulary</span>
@@ -73,7 +67,7 @@
           />
         </div>
       </Panel>
-    </div>
+    </PanelStack>
   </div>
 </template>
 
@@ -86,6 +80,7 @@ import { useQualificationStore } from "~/stores/qualification";
 import { useVocabularyStore } from "~/stores/vocabulary";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import AnnualComparer from "~/components/salary/AnnualComparer.vue";
 import SummaryFigures from "~/components/financial-asset/SummaryFigures.vue";
 import RankSummary from "~/components/qualification/RankSummary.vue";

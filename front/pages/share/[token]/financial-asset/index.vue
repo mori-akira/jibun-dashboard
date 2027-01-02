@@ -33,26 +33,28 @@
       <p>This share link has expired.</p>
     </div>
 
-    <Panel v-else-if="isLoaded && !current">
-      <p class="p-8 text-center">No holdings yet.</p>
-    </Panel>
+    <PanelStack v-else-if="isLoaded && !current">
+      <Panel>
+        <p class="p-8 text-center">No holdings yet.</p>
+      </Panel>
+    </PanelStack>
 
-    <template v-else-if="current">
+    <PanelStack v-else-if="current">
       <SummaryPanel
         :valuation="current.valuationAmount"
         :cost="current.costAmount"
         :last-month-valuation="transitions.at(-2)?.valuationAmount"
       />
 
-      <div class="flex gap-4 m-4">
-        <Panel no-margin wrapper-class="w-8/12 min-w-0">
+      <div class="flex gap-4">
+        <Panel wrapper-class="w-8/12 min-w-0">
           <h3>
             <Icon name="tabler:graph" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Transition</span>
           </h3>
           <TransitionGraph :transitions="transitions" class="mt-4" />
         </Panel>
-        <Panel no-margin wrapper-class="w-4/12 min-w-0">
+        <Panel wrapper-class="w-4/12 min-w-0">
           <h3>
             <Icon name="tabler:chart-donut" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Composition</span>
@@ -64,7 +66,7 @@
           />
         </Panel>
       </div>
-    </template>
+    </PanelStack>
   </div>
 </template>
 
@@ -75,6 +77,7 @@ import { useApiClient } from "~/composables/common/useApiClient";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Button from "~/components/common/Button.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import SummaryPanel from "~/components/financial-asset/SummaryPanel.vue";
 import CompositionGraph from "~/components/financial-asset/dashboard/CompositionGraph.vue";
 import TransitionGraph from "~/components/financial-asset/dashboard/TransitionGraph.vue";

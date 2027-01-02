@@ -85,6 +85,7 @@ scripts/        # Build-time scripts (generate-api-client.mjs)
 
 - Each component lives in the feature subfolder matching the page it belongs to.
 - Shared components go in `components/common/`.
+- `Panel` has no outer margin. Put Panels in a `PanelStack` (`mobile` prop on `/m` pages), which sets the gap and the outer margin; for side-by-side Panels, put a `flex gap-4` row inside it.
 - Mobile-specific versions go in `components/mobile/`.
 - Use `<script setup lang="ts">` for all components.
 

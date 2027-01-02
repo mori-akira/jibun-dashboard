@@ -15,8 +15,8 @@
       </Button>
     </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2 overflow-x-auto">
+    <PanelStack mobile>
+      <Panel wrapper-class="overflow-x-auto">
         <h3>
           <Icon name="tabler:books" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Cardbooks</span>
@@ -32,7 +32,7 @@
           @click:row="(row) => navigateTo(`/m/cardbook/${row.cardbookId}`)"
         />
       </Panel>
-    </div>
+    </PanelStack>
 
     <!-- Add Modal -->
     <ModalWindow
@@ -86,6 +86,7 @@ import type { Cardbook } from "~/generated/api/client/api";
 import { schemas } from "~/generated/api/client/schemas";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import DataTable from "~/components/common/DataTable.vue";
 import type { ColumnDef, SortDef } from "~/components/common/DataTable.vue";
 import ModalWindow from "~/components/common/ModalWindow.vue";

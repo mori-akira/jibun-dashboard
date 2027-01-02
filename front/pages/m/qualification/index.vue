@@ -4,8 +4,8 @@
       :items="[{ text: 'Qualification', iconName: 'tabler:certificate' }]"
     />
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+    <PanelStack mobile>
+      <Panel>
         <h3>
           <Icon name="tabler:search" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Condition</span>
@@ -19,10 +19,8 @@
           status-options-class="mt-2 ml-0 mr-2"
         />
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+      <Panel>
         <h3>
           <Icon name="tabler:chart-infographic" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Summary</span>
@@ -34,10 +32,8 @@
           />
         </div>
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2 overflow-x-auto">
+      <Panel wrapper-class="overflow-x-auto">
         <h3>
           <Icon name="tabler:list" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Result</span>
@@ -54,7 +50,7 @@
           @click:row="onClickRow"
         ></DataTable>
       </Panel>
-    </div>
+    </PanelStack>
 
     <ModalWindow
       :show-modal="selectedQualification !== null"
@@ -81,6 +77,7 @@ import type {
 } from "~/generated/api/client/api";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import DataTable from "~/components/common/DataTable.vue";
 import type { ColumnDef, SortDef } from "~/components/common/DataTable.vue";
 import ModalWindow from "~/components/common/ModalWindow.vue";

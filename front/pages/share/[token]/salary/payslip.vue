@@ -28,8 +28,8 @@
     </div>
 
     <template v-else>
-      <div class="flex gap-4 m-4">
-        <Panel no-margin wrapper-class="w-full">
+      <PanelStack>
+        <Panel>
           <MonthPickerFromTo
             label="Scope"
             :date-from="dateFrom"
@@ -40,17 +40,15 @@
             @change:to="onChangeDateTo"
           />
         </Panel>
-      </div>
 
-      <template
-        v-for="year in getFinancialYears(
-          payslipSalaries,
-          financialYearStartMonth,
-        ).toReversed()"
-        :key="`fy-${year}`"
-      >
-        <div class="flex gap-4 m-4">
-          <Panel no-margin wrapper-class="w-full overflow-x-auto">
+        <template
+          v-for="year in getFinancialYears(
+            payslipSalaries,
+            financialYearStartMonth,
+          ).toReversed()"
+          :key="`fy-${year}`"
+        >
+          <Panel wrapper-class="overflow-x-auto">
             <h3>
               <span class="font-cursive font-bold ml-2">{{ `FY${year}` }}</span>
             </h3>
@@ -83,8 +81,8 @@
               </div>
             </template>
           </Panel>
-        </div>
-      </template>
+        </template>
+      </PanelStack>
     </template>
   </div>
 </template>
@@ -97,6 +95,7 @@ import { useSalaryStore } from "~/stores/salary";
 import { useSettingStore } from "~/stores/setting";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import MonthPickerFromTo from "~/components/common/MonthPickerFromTo.vue";
 import Payslip from "~/components/salary/Payslip.vue";
 import { getFinancialYears, filterSalaryByFinancialYear } from "~/utils/salary";

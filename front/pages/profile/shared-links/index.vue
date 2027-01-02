@@ -2,73 +2,75 @@
   <div>
     <Breadcrumb :items="[{ text: 'Shared Links', iconName: 'tabler:link' }]" />
 
-    <Panel wrapper-class="overflow-x-auto">
-      <h3>
-        <Icon name="tabler:list" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Links</span>
-      </h3>
-      <div class="flex justify-end mt-4">
-        <Button
-          type="add"
-          size="small"
-          wrapper-class="mr-8"
-          @click:button="showCreateModal = true"
+    <PanelStack>
+      <Panel wrapper-class="overflow-x-auto">
+        <h3>
+          <Icon name="tabler:list" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Links</span>
+        </h3>
+        <div class="flex justify-end mt-4">
+          <Button
+            type="add"
+            size="small"
+            wrapper-class="mr-8"
+            @click:button="showCreateModal = true"
+          >
+            <Icon name="tabler:plus" class="text-base translate-y-0.5" />
+            <span class="font-cursive ml-2">Add New One</span>
+          </Button>
+        </div>
+        <DataTable
+          :rows="rows"
+          :column-defs="columnDefs"
+          :is-loading="isLoading"
+          :init-sort-state="initSortState"
+          wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
+          header-class="font-cursive h-8 bg-gray-800 text-white"
         >
-          <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Add New One</span>
-        </Button>
-      </div>
-      <DataTable
-        :rows="rows"
-        :column-defs="columnDefs"
-        :is-loading="isLoading"
-        :init-sort-state="initSortState"
-        wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
-        header-class="font-cursive h-8 bg-gray-800 text-white"
-      >
-        <template #cell-shareUrl="{ row }">
-          <div class="flex items-center gap-2 h-full min-w-0">
-            <a
-              :href="(row.shareUrl as string)"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-blue-600 underline truncate"
-              @click.stop
-              >{{ row.shareUrl }}</a
-            >
-            <button
-              class="shrink-0 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
-              @click.stop="
-                copyToClipboard(row.shareUrl as string, row.token as string)
-              "
-            >
-              <Icon
-                :name="
-                  copiedToken === row.token
-                    ? 'tabler:clipboard-check'
-                    : 'tabler:clipboard'
+          <template #cell-shareUrl="{ row }">
+            <div class="flex items-center gap-2 h-full min-w-0">
+              <a
+                :href="(row.shareUrl as string)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-blue-600 underline truncate"
+                @click.stop
+                >{{ row.shareUrl }}</a
+              >
+              <button
+                class="shrink-0 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                @click.stop="
+                  copyToClipboard(row.shareUrl as string, row.token as string)
                 "
-                :class="[
-                  'text-lg',
-                  'translate-y-0.75',
-                  copiedToken === row.token ? 'text-green-600' : '',
-                ]"
-              />
-            </button>
-          </div>
-        </template>
-        <template #cell-dataTypesBadges="{ row }">
-          <div class="flex flex-wrap gap-1 py-1 min-w-0">
-            <span
-              v-for="type in (row.dataTypesBadges as string[])"
-              :key="type"
-              class="shrink-0 py-[0.2rem] px-2 text-[0.8rem] text-white rounded-lg bg-[#888]"
-              >{{ type }}</span
-            >
-          </div>
-        </template>
-      </DataTable>
-    </Panel>
+              >
+                <Icon
+                  :name="
+                    copiedToken === row.token
+                      ? 'tabler:clipboard-check'
+                      : 'tabler:clipboard'
+                  "
+                  :class="[
+                    'text-lg',
+                    'translate-y-0.75',
+                    copiedToken === row.token ? 'text-green-600' : '',
+                  ]"
+                />
+              </button>
+            </div>
+          </template>
+          <template #cell-dataTypesBadges="{ row }">
+            <div class="flex flex-wrap gap-1 py-1 min-w-0">
+              <span
+                v-for="type in (row.dataTypesBadges as string[])"
+                :key="type"
+                class="shrink-0 py-[0.2rem] px-2 text-[0.8rem] text-white rounded-lg bg-[#888]"
+                >{{ type }}</span
+              >
+            </div>
+          </template>
+        </DataTable>
+      </Panel>
+    </PanelStack>
 
     <ModalWindow
       :show-modal="showCreateModal"
@@ -159,6 +161,7 @@ import type { SharedLink } from "~/generated/api/client/api";
 import { SharedLinkDataTypesEnum } from "~/generated/api/client/api";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import Button from "~/components/common/Button.vue";
 import CheckBox from "~/components/common/CheckBox.vue";
 import DatePicker from "~/components/common/DatePicker.vue";

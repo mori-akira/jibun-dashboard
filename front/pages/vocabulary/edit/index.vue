@@ -7,69 +7,71 @@
       ]"
     />
 
-    <Panel>
-      <h3>
-        <Icon name="tabler:search" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Condition</span>
-      </h3>
-      <SearchConditionForm
-        v-model:vocabulary-name="vocabularyName"
-        v-model:description="description"
-        v-model:selected-tag-ids="selectedTagIds"
-        :vocabulary-tags="vocabularyStore.vocabularyTags ?? []"
-      />
-    </Panel>
+    <PanelStack>
+      <Panel>
+        <h3>
+          <Icon name="tabler:search" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Condition</span>
+        </h3>
+        <SearchConditionForm
+          v-model:vocabulary-name="vocabularyName"
+          v-model:description="description"
+          v-model:selected-tag-ids="selectedTagIds"
+          :vocabulary-tags="vocabularyStore.vocabularyTags ?? []"
+        />
+      </Panel>
 
-    <Panel wrapper-class="overflow-x-auto">
-      <h3>
-        <Icon name="tabler:list" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Result</span>
-      </h3>
-      <div class="flex justify-between items-center mt-4">
-        <Button
-          type="delete"
-          size="small"
-          wrapper-class="mx-8"
-          :disabled="checkedIds.length === 0"
-          @click:button="onDeleteAll"
+      <Panel wrapper-class="overflow-x-auto">
+        <h3>
+          <Icon name="tabler:list" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Result</span>
+        </h3>
+        <div class="flex justify-between items-center mt-4">
+          <Button
+            type="delete"
+            size="small"
+            wrapper-class="mx-8"
+            :disabled="checkedIds.length === 0"
+            @click:button="onDeleteAll"
+          >
+            <Icon name="tabler:trash" class="text-base translate-y-0.5" />
+            <span class="font-cursive ml-2">Delete All</span>
+          </Button>
+          <Button
+            type="add"
+            size="small"
+            wrapper-class="mr-8"
+            @click:button="onAddNewOne"
+          >
+            <Icon name="tabler:plus" class="text-base translate-y-0.5" />
+            <span class="font-cursive ml-2">Add New One</span>
+          </Button>
+        </div>
+        <DataTable
+          :rows="rows"
+          :column-defs="columnDefs"
+          :is-loading="isLoading"
+          :init-sort-state="initSortState"
+          :page-size="paginationPageSize"
+          wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
+          header-class="font-cursive h-8 bg-gray-800 text-white"
         >
-          <Icon name="tabler:trash" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Delete All</span>
-        </Button>
-        <Button
-          type="add"
-          size="small"
-          wrapper-class="mr-8"
-          @click:button="onAddNewOne"
-        >
-          <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Add New One</span>
-        </Button>
-      </div>
-      <DataTable
-        :rows="rows"
-        :column-defs="columnDefs"
-        :is-loading="isLoading"
-        :init-sort-state="initSortState"
-        :page-size="paginationPageSize"
-        wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
-        header-class="font-cursive h-8 bg-gray-800 text-white"
-      >
-        <template #cell-tagNames="{ row }">
-          <div class="flex flex-nowrap gap-1 overflow-hidden min-w-0">
-            <span
-              v-for="badge in (row.tagBadges as TagBadge[])"
-              :key="badge.name"
-              :class="[
-                'shrink-0 py-[0.2rem] px-2 text-[0.8rem] text-white rounded-lg',
-                badge.selected ? 'bg-[#bb88ff]' : 'bg-[#888]',
-              ]"
-              >{{ badge.name }}</span
-            >
-          </div>
-        </template>
-      </DataTable>
-    </Panel>
+          <template #cell-tagNames="{ row }">
+            <div class="flex flex-nowrap gap-1 overflow-hidden min-w-0">
+              <span
+                v-for="badge in (row.tagBadges as TagBadge[])"
+                :key="badge.name"
+                :class="[
+                  'shrink-0 py-[0.2rem] px-2 text-[0.8rem] text-white rounded-lg',
+                  badge.selected ? 'bg-[#bb88ff]' : 'bg-[#888]',
+                ]"
+                >{{ badge.name }}</span
+              >
+            </div>
+          </template>
+        </DataTable>
+      </Panel>
+    </PanelStack>
 
     <ModalWindow
       :show-modal="editTarget !== undefined"
@@ -121,6 +123,7 @@ import { useI18n } from "vue-i18n";
 import type { Vocabulary, PostVocabulariesRequest } from "~/generated/api/client/api";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import Button from "~/components/common/Button.vue";
 import DataTable from "~/components/common/DataTable.vue";
 import type { ColumnDef, SortDef } from "~/components/common/DataTable.vue";

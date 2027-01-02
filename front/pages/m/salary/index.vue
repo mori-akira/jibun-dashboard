@@ -19,8 +19,8 @@
       </Button>
     </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+    <PanelStack mobile>
+      <Panel>
         <SelectBox
           v-model="baseFinancialYear"
           label="Base Financial Year"
@@ -36,10 +36,8 @@
           label-class="font-cursive"
         />
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+      <Panel>
         <h3>
           <Icon name="tabler:report-money" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Annual Gross Income</span>
@@ -53,10 +51,8 @@
           />
         </div>
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+      <Panel>
         <h3>
           <Icon name="tabler:graph" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Transition</span>
@@ -79,10 +75,8 @@
           />
         </div>
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+      <Panel>
         <h3>
           <Icon name="tabler:report-money" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Annual Net Income</span>
@@ -96,10 +90,8 @@
           />
         </div>
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+      <Panel>
         <h3>
           <Icon name="tabler:graph" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Transition</span>
@@ -122,10 +114,8 @@
           />
         </div>
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+      <Panel>
         <h3>
           <Icon name="tabler:stopwatch" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Annual Overtime</span>
@@ -143,10 +133,8 @@
           />
         </div>
       </Panel>
-    </div>
 
-    <div class="flex-1 w-full mt-4">
-      <Panel wrapper-class="w-full ml-2">
+      <Panel>
         <h3>
           <Icon name="tabler:graph" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Transition</span>
@@ -167,7 +155,7 @@
           />
         </div>
       </Panel>
-    </div>
+    </PanelStack>
   </div>
 </template>
 
@@ -178,6 +166,7 @@ import { useSettingStore } from "~/stores/setting";
 import { useSalaryStore } from "~/stores/salary";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import SelectBox from "~/components/common/SelectBox.vue";
 import Button from "~/components/common/Button.vue";
 import AnnualComparer from "~/components/salary/AnnualComparer.vue";

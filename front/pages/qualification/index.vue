@@ -18,53 +18,55 @@
       </div>
     </div>
 
-    <Panel>
-      <h3>
-        <Icon name="tabler:search" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Condition</span>
-      </h3>
-      <SearchConditionForm
-        v-model:selected-status="selectedStatus"
-        v-model:selected-rank="selectedRank"
-        v-model:qualification-name="qualificationName"
-        v-model:organization="organization"
-        v-model:acquired-date-from="acquiredDateFrom"
-        v-model:acquired-date-to="acquiredDateTo"
-        v-model:expiration-date-from="expirationDateFrom"
-        v-model:expiration-date-to="expirationDateTo"
-      />
-    </Panel>
-
-    <Panel>
-      <h3>
-        <Icon name="tabler:chart-infographic" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Summary</span>
-      </h3>
-      <div class="flex justify-center">
-        <RankSummary
-          :qualifications="qualificationStore.qualifications ?? []"
-          wrapper-class="w-4/5"
+    <PanelStack>
+      <Panel>
+        <h3>
+          <Icon name="tabler:search" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Condition</span>
+        </h3>
+        <SearchConditionForm
+          v-model:selected-status="selectedStatus"
+          v-model:selected-rank="selectedRank"
+          v-model:qualification-name="qualificationName"
+          v-model:organization="organization"
+          v-model:acquired-date-from="acquiredDateFrom"
+          v-model:acquired-date-to="acquiredDateTo"
+          v-model:expiration-date-from="expirationDateFrom"
+          v-model:expiration-date-to="expirationDateTo"
         />
-      </div>
-    </Panel>
+      </Panel>
 
-    <Panel wrapper-class="overflow-x-auto">
-      <h3>
-        <Icon name="tabler:list" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Result</span>
-      </h3>
-      <DataTable
-        :rows="rows"
-        :column-defs="columnDefs"
-        :is-loading="isLoading"
-        row-clickable
-        :init-sort-state="initSortState"
-        :page-size="paginationPageSize"
-        wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
-        header-class="font-cursive h-8 bg-gray-800 text-white"
-        @click:row="onClickRow"
-      ></DataTable>
-    </Panel>
+      <Panel>
+        <h3>
+          <Icon name="tabler:chart-infographic" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Summary</span>
+        </h3>
+        <div class="flex justify-center">
+          <RankSummary
+            :qualifications="qualificationStore.qualifications ?? []"
+            wrapper-class="w-4/5"
+          />
+        </div>
+      </Panel>
+
+      <Panel wrapper-class="overflow-x-auto">
+        <h3>
+          <Icon name="tabler:list" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Result</span>
+        </h3>
+        <DataTable
+          :rows="rows"
+          :column-defs="columnDefs"
+          :is-loading="isLoading"
+          row-clickable
+          :init-sort-state="initSortState"
+          :page-size="paginationPageSize"
+          wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
+          header-class="font-cursive h-8 bg-gray-800 text-white"
+          @click:row="onClickRow"
+        ></DataTable>
+      </Panel>
+    </PanelStack>
 
     <ModalWindow
       :show-modal="selectedQualification !== null"
@@ -91,6 +93,7 @@ import type {
 import { GetUserAssetsDownloadUrlAssetTypeEnum } from "~/generated/api/client/api";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import Button from "~/components/common/Button.vue";
 import DataTable from "~/components/common/DataTable.vue";
 import type { ColumnDef, SortDef } from "~/components/common/DataTable.vue";

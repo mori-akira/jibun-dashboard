@@ -7,7 +7,7 @@
       ]"
     />
 
-    <div class="flex justify-center items-center">
+    <PanelStack class="items-center">
       <Panel wrapper-class="w-2/3">
         <div class="flex justify-between">
           <MonthPicker
@@ -30,11 +30,9 @@
           </Button>
         </div>
       </Panel>
-    </div>
 
-    <div class="flex justify-center">
       <div class="relative w-2/3">
-        <Panel no-margin wrapper-class="w-full">
+        <Panel>
           <Tabs
             :tabs="[
               { label: 'Edit As Form', slot: 'editAsForm' },
@@ -97,7 +95,7 @@
           wrapper-class="rounded-lg"
         />
       </div>
-    </div>
+    </PanelStack>
 
     <Dialog
       :show-dialog="showInfoDialog"
@@ -128,6 +126,7 @@ import { useApiClient } from "~/composables/common/useApiClient";
 import type { Overview, PayslipData, Structure } from "~/generated/api/client";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import Button from "~/components/common/Button.vue";
 import Tabs from "~/components/common/Tabs.vue";
 import MonthPicker from "~/components/common/MonthPicker.vue";

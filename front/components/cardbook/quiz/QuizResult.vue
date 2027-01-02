@@ -28,7 +28,7 @@
       </div>
     </Panel>
 
-    <div class="flex justify-end gap-3 mr-4 mt-4">
+    <div class="flex justify-end gap-3 mt-4">
       <Button
         type="action"
         size="normal"

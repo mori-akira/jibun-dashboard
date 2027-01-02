@@ -25,45 +25,47 @@
       </div>
     </div>
 
-    <Panel wrapper-class="overflow-x-auto">
-      <h3>
-        <Icon name="tabler:books" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Cardbooks</span>
-      </h3>
-      <DataTable
-        :rows="rows"
-        :column-defs="columnDefs"
-        :is-loading="isLoading"
-        :init-sort-state="initSortState"
-        wrapper-class="flex justify-center mt-4 ml-10 mr-10"
-        header-class="font-cursive h-8 bg-gray-800 text-white"
-        row-clickable
-        @click:row="(row) => navigateTo(`/cardbook/${row.cardbookId}`)"
-      >
-        <template #cell-actions="{ row }">
-          <div class="flex gap-3 justify-center items-center" @click.stop>
-            <Icon
-              name="tabler:cards"
-              class="text-xl text-indigo-700 hover:cursor-pointer hover:text-indigo-500"
-              title="Quiz"
-              @click="navigateTo(`/cardbook/${row.cardbookId}/quiz`)"
-            />
-            <Icon
-              name="tabler:database-edit"
-              class="text-xl text-indigo-700 hover:cursor-pointer hover:text-indigo-500"
-              title="Edit Name"
-              @click="openEditModal(row)"
-            />
-            <Icon
-              name="tabler:trash"
-              class="text-xl text-red-500 hover:cursor-pointer hover:text-red-700"
-              title="Delete"
-              @click="onDeleteCardbook(row)"
-            />
-          </div>
-        </template>
-      </DataTable>
-    </Panel>
+    <PanelStack>
+      <Panel wrapper-class="overflow-x-auto">
+        <h3>
+          <Icon name="tabler:books" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Cardbooks</span>
+        </h3>
+        <DataTable
+          :rows="rows"
+          :column-defs="columnDefs"
+          :is-loading="isLoading"
+          :init-sort-state="initSortState"
+          wrapper-class="flex justify-center mt-4 ml-10 mr-10"
+          header-class="font-cursive h-8 bg-gray-800 text-white"
+          row-clickable
+          @click:row="(row) => navigateTo(`/cardbook/${row.cardbookId}`)"
+        >
+          <template #cell-actions="{ row }">
+            <div class="flex gap-3 justify-center items-center" @click.stop>
+              <Icon
+                name="tabler:cards"
+                class="text-xl text-indigo-700 hover:cursor-pointer hover:text-indigo-500"
+                title="Quiz"
+                @click="navigateTo(`/cardbook/${row.cardbookId}/quiz`)"
+              />
+              <Icon
+                name="tabler:database-edit"
+                class="text-xl text-indigo-700 hover:cursor-pointer hover:text-indigo-500"
+                title="Edit Name"
+                @click="openEditModal(row)"
+              />
+              <Icon
+                name="tabler:trash"
+                class="text-xl text-red-500 hover:cursor-pointer hover:text-red-700"
+                title="Delete"
+                @click="onDeleteCardbook(row)"
+              />
+            </div>
+          </template>
+        </DataTable>
+      </Panel>
+    </PanelStack>
 
     <!-- Create Modal -->
     <Dialog
@@ -96,6 +98,7 @@
 import type { Cardbook } from "~/generated/api/client/api";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import Button from "~/components/common/Button.vue";
 import DataTable from "~/components/common/DataTable.vue";
 import type { ColumnDef, SortDef } from "~/components/common/DataTable.vue";

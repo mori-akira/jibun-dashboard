@@ -5,73 +5,75 @@
     />
 
     <Form v-slot="{ meta, handleSubmit }">
-      <Panel class="w-2/3 flex-col items-center" centered>
-        <Field
-          v-slot="{ field, errorMessage }"
-          name="oldPassword"
-          :rules="validationRules.oldPassword"
-        >
-          <TextBox
-            label="Old Password"
-            v-bind="field"
-            :error-message="errorMessage"
-            required
-            type="password"
-            wrapper-class="mt-4 w-full justify-center"
-            label-class="w-50 ml-4 font-cursive"
-            input-wrapper-class="w-1/3"
-            @blur:event="field.onBlur"
-            @input:value="() => commonStore.setHasUnsavedChange(true)"
-          />
-        </Field>
-        <Field
-          v-slot="{ field, errorMessage }"
-          name="newPassword"
-          :rules="validationRules.newPassword"
-        >
-          <TextBox
-            label="New Password"
-            v-bind="field"
-            :error-message="errorMessage"
-            required
-            type="password"
-            wrapper-class="mt-4 w-full justify-center"
-            label-class="w-50 ml-4 font-cursive"
-            input-wrapper-class="w-1/3"
-            @blur:event="field.onBlur"
-            @input:value="() => commonStore.setHasUnsavedChange(true)"
-          />
-        </Field>
-        <Field
-          v-slot="{ field, errorMessage }"
-          name="newPasswordConfirm"
-          :rules="validationRules.newPasswordConfirm"
-        >
-          <TextBox
-            label="New Password (Confirm)"
-            v-bind="field"
-            :error-message="errorMessage"
-            required
-            type="password"
-            wrapper-class="mt-4 w-full justify-center"
-            label-class="w-50 ml-4 font-cursive"
-            input-wrapper-class="w-1/3"
-            @blur:event="field.onBlur"
-            @input:value="() => commonStore.setHasUnsavedChange(true)"
-          />
-        </Field>
-        <div class="m-4">
-          <Button
-            :disabled="!meta.valid"
-            type="action"
-            wrapper-class="flex justify-center mt-8"
-            @click:button="handleSubmit(onSubmit)"
+      <PanelStack class="items-center">
+        <Panel wrapper-class="w-2/3">
+          <Field
+            v-slot="{ field, errorMessage }"
+            name="oldPassword"
+            :rules="validationRules.oldPassword"
           >
-            <Icon name="tabler:database-share" class="adjust-icon-4" />
-            <span class="ml-2">Execute</span>
-          </Button>
-        </div>
-      </Panel>
+            <TextBox
+              label="Old Password"
+              v-bind="field"
+              :error-message="errorMessage"
+              required
+              type="password"
+              wrapper-class="mt-4 w-full justify-center"
+              label-class="w-50 ml-4 font-cursive"
+              input-wrapper-class="w-1/3"
+              @blur:event="field.onBlur"
+              @input:value="() => commonStore.setHasUnsavedChange(true)"
+            />
+          </Field>
+          <Field
+            v-slot="{ field, errorMessage }"
+            name="newPassword"
+            :rules="validationRules.newPassword"
+          >
+            <TextBox
+              label="New Password"
+              v-bind="field"
+              :error-message="errorMessage"
+              required
+              type="password"
+              wrapper-class="mt-4 w-full justify-center"
+              label-class="w-50 ml-4 font-cursive"
+              input-wrapper-class="w-1/3"
+              @blur:event="field.onBlur"
+              @input:value="() => commonStore.setHasUnsavedChange(true)"
+            />
+          </Field>
+          <Field
+            v-slot="{ field, errorMessage }"
+            name="newPasswordConfirm"
+            :rules="validationRules.newPasswordConfirm"
+          >
+            <TextBox
+              label="New Password (Confirm)"
+              v-bind="field"
+              :error-message="errorMessage"
+              required
+              type="password"
+              wrapper-class="mt-4 w-full justify-center"
+              label-class="w-50 ml-4 font-cursive"
+              input-wrapper-class="w-1/3"
+              @blur:event="field.onBlur"
+              @input:value="() => commonStore.setHasUnsavedChange(true)"
+            />
+          </Field>
+          <div class="m-4">
+            <Button
+              :disabled="!meta.valid"
+              type="action"
+              wrapper-class="flex justify-center mt-8"
+              @click:button="handleSubmit(onSubmit)"
+            >
+              <Icon name="tabler:database-share" class="adjust-icon-4" />
+              <span class="ml-2">Execute</span>
+            </Button>
+          </div>
+        </Panel>
+      </PanelStack>
     </Form>
 
     <Dialog
@@ -95,6 +97,7 @@ import { useI18n } from "vue-i18n";
 import { schemas } from "~/generated/api/client/schemas";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import TextBox from "~/components/common/TextBox.vue";
 import Button from "~/components/common/Button.vue";
 import Dialog from "~/components/common/Dialog.vue";

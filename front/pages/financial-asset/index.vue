@@ -27,49 +27,51 @@
       </div>
     </div>
 
-    <Panel v-if="isLoaded && !current">
-      <p class="p-8 text-center">
-        No holdings yet.
-        <AnchorLink
-          link="/financial-asset/import"
-          text="Import a CSV"
-          target="_self"
+    <PanelStack>
+      <Panel v-if="isLoaded && !current">
+        <p class="p-8 text-center">
+          No holdings yet.
+          <AnchorLink
+            link="/financial-asset/import"
+            text="Import a CSV"
+            target="_self"
+          />
+        </p>
+      </Panel>
+
+      <template v-if="current">
+        <SummaryPanel
+          :valuation="current.valuationAmount"
+          :cost="current.costAmount"
+          :last-month-valuation="transitions.at(-2)?.valuationAmount"
         />
-      </p>
-    </Panel>
 
-    <template v-if="current">
-      <SummaryPanel
-        :valuation="current.valuationAmount"
-        :cost="current.costAmount"
-        :last-month-valuation="transitions.at(-2)?.valuationAmount"
-      />
-
-      <div class="flex gap-4 m-4">
-        <Panel no-margin wrapper-class="w-8/12 min-w-0">
-          <h3>
-            <Icon name="tabler:graph" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Transition</span>
-          </h3>
-          <TransitionGraph
-            :transitions="transitions"
-            :snapshots="snapshots"
-            class="mt-4"
-          />
-        </Panel>
-        <Panel no-margin wrapper-class="w-4/12 min-w-0">
-          <h3>
-            <Icon name="tabler:chart-donut" class="adjust-icon-4" />
-            <span class="font-cursive font-bold ml-2">Composition</span>
-          </h3>
-          <CompositionGraph
-            v-if="composition"
-            :items="composition"
-            class="mt-4"
-          />
-        </Panel>
-      </div>
-    </template>
+        <div class="flex gap-4">
+          <Panel wrapper-class="w-8/12 min-w-0">
+            <h3>
+              <Icon name="tabler:graph" class="adjust-icon-4" />
+              <span class="font-cursive font-bold ml-2">Transition</span>
+            </h3>
+            <TransitionGraph
+              :transitions="transitions"
+              :snapshots="snapshots"
+              class="mt-4"
+            />
+          </Panel>
+          <Panel wrapper-class="w-4/12 min-w-0">
+            <h3>
+              <Icon name="tabler:chart-donut" class="adjust-icon-4" />
+              <span class="font-cursive font-bold ml-2">Composition</span>
+            </h3>
+            <CompositionGraph
+              v-if="composition"
+              :items="composition"
+              class="mt-4"
+            />
+          </Panel>
+        </div>
+      </template>
+    </PanelStack>
   </div>
 </template>
 
@@ -78,6 +80,7 @@ import AnchorLink from "~/components/common/AnchorLink.vue";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Button from "~/components/common/Button.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import SummaryPanel from "~/components/financial-asset/SummaryPanel.vue";
 import CompositionGraph from "~/components/financial-asset/dashboard/CompositionGraph.vue";
 import TransitionGraph from "~/components/financial-asset/dashboard/TransitionGraph.vue";

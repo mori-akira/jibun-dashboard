@@ -7,32 +7,34 @@
       ]"
     />
 
-    <Panel wrapper-class="overflow-x-auto">
-      <h3>
-        <Icon name="tabler:tags" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Vocabulary Tags</span>
-      </h3>
+    <PanelStack>
+      <Panel wrapper-class="overflow-x-auto">
+        <h3>
+          <Icon name="tabler:tags" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Vocabulary Tags</span>
+        </h3>
 
-      <div class="flex justify-end gap-2 mt-4 mr-8">
-        <Button type="action" size="small" @click:button="onReorderItems">
-          <Icon name="tabler:menu-order" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Reorder Items</span>
-        </Button>
-        <Button type="add" size="small" @click:button="onAddNewOne">
-          <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Add New One</span>
-        </Button>
-      </div>
+        <div class="flex justify-end gap-2 mt-4 mr-8">
+          <Button type="action" size="small" @click:button="onReorderItems">
+            <Icon name="tabler:menu-order" class="text-base translate-y-0.5" />
+            <span class="font-cursive ml-2">Reorder Items</span>
+          </Button>
+          <Button type="add" size="small" @click:button="onAddNewOne">
+            <Icon name="tabler:plus" class="text-base translate-y-0.5" />
+            <span class="font-cursive ml-2">Add New One</span>
+          </Button>
+        </div>
 
-      <DataTable
-        :rows="rows"
-        :column-defs="columnDefs"
-        :is-loading="isLoading"
-        :init-sort-state="initSortState"
-        wrapper-class="flex justify-center mt-4 ml-10 mr-10"
-        header-class="font-cursive h-8 bg-gray-800 text-white"
-      />
-    </Panel>
+        <DataTable
+          :rows="rows"
+          :column-defs="columnDefs"
+          :is-loading="isLoading"
+          :init-sort-state="initSortState"
+          wrapper-class="flex justify-center mt-4 ml-10 mr-10"
+          header-class="font-cursive h-8 bg-gray-800 text-white"
+        />
+      </Panel>
+    </PanelStack>
 
     <!-- Edit modal -->
     <ModalWindow
@@ -135,6 +137,7 @@ import type {
 import { schemas } from "~/generated/api/client/schemas";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import Button from "~/components/common/Button.vue";
 import IconButton from "~/components/common/IconButton.vue";
 import TextBox from "~/components/common/TextBox.vue";

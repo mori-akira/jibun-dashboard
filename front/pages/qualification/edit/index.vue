@@ -11,70 +11,72 @@
       ]"
     />
 
-    <Panel>
-      <h3>
-        <Icon name="tabler:search" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Condition</span>
-      </h3>
-      <SearchConditionForm
-        v-model:selected-status="selectedStatus"
-        v-model:selected-rank="selectedRank"
-        v-model:qualification-name="qualificationName"
-        v-model:organization="organization"
-        v-model:acquired-date-from="acquiredDateFrom"
-        v-model:acquired-date-to="acquiredDateTo"
-        v-model:expiration-date-from="expirationDateFrom"
-        v-model:expiration-date-to="expirationDateTo"
-      />
-    </Panel>
+    <PanelStack>
+      <Panel>
+        <h3>
+          <Icon name="tabler:search" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Condition</span>
+        </h3>
+        <SearchConditionForm
+          v-model:selected-status="selectedStatus"
+          v-model:selected-rank="selectedRank"
+          v-model:qualification-name="qualificationName"
+          v-model:organization="organization"
+          v-model:acquired-date-from="acquiredDateFrom"
+          v-model:acquired-date-to="acquiredDateTo"
+          v-model:expiration-date-from="expirationDateFrom"
+          v-model:expiration-date-to="expirationDateTo"
+        />
+      </Panel>
 
-    <Panel wrapper-class="overflow-x-auto">
-      <h3>
-        <Icon name="tabler:list" class="adjust-icon-4" />
-        <span class="font-cursive font-bold ml-2">Result</span>
-      </h3>
-      <div class="flex justify-between items-center mt-4">
-        <Button
-          type="delete"
-          size="small"
-          wrapper-class="mx-8"
-          :disabled="checkedId.length === 0"
-          @click:button="onDeleteAll"
-        >
-          <Icon name="tabler:trash" class="text-base translate-y-0.5" />
-          <span class="font-cursive ml-2">Delete All</span>
-        </Button>
-        <div class="flex">
+      <Panel wrapper-class="overflow-x-auto">
+        <h3>
+          <Icon name="tabler:list" class="adjust-icon-4" />
+          <span class="font-cursive font-bold ml-2">Result</span>
+        </h3>
+        <div class="flex justify-between items-center mt-4">
           <Button
-            type="action"
+            type="delete"
             size="small"
-            wrapper-class="mr-4"
-            @click:button="onReorderItems"
+            wrapper-class="mx-8"
+            :disabled="checkedId.length === 0"
+            @click:button="onDeleteAll"
           >
-            <Icon name="tabler:menu-order" class="text-base translate-y-0.5" />
-            <span class="font-cursive ml-2">Reorder Items</span>
+            <Icon name="tabler:trash" class="text-base translate-y-0.5" />
+            <span class="font-cursive ml-2">Delete All</span>
           </Button>
-          <Button
-            type="add"
-            size="small"
-            wrapper-class="mr-8"
-            @click:button="onAddNewOne"
-          >
-            <Icon name="tabler:plus" class="text-base translate-y-0.5" />
-            <span class="font-cursive ml-2">Add New One</span>
-          </Button>
+          <div class="flex">
+            <Button
+              type="action"
+              size="small"
+              wrapper-class="mr-4"
+              @click:button="onReorderItems"
+            >
+              <Icon name="tabler:menu-order" class="text-base translate-y-0.5" />
+              <span class="font-cursive ml-2">Reorder Items</span>
+            </Button>
+            <Button
+              type="add"
+              size="small"
+              wrapper-class="mr-8"
+              @click:button="onAddNewOne"
+            >
+              <Icon name="tabler:plus" class="text-base translate-y-0.5" />
+              <span class="font-cursive ml-2">Add New One</span>
+            </Button>
+          </div>
         </div>
-      </div>
-      <DataTable
-        :rows="rows"
-        :column-defs="columnDefs"
-        :is-loading="isLoading"
-        :init-sort-state="initSortState"
-        :page-size="paginationPageSize"
-        wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
-        header-class="font-cursive h-8 bg-gray-800 text-white"
-      />
-    </Panel>
+        <DataTable
+          :rows="rows"
+          :column-defs="columnDefs"
+          :is-loading="isLoading"
+          :init-sort-state="initSortState"
+          :page-size="paginationPageSize"
+          wrapper-class="min-w-192 flex justify-center mt-4 ml-10 mr-10"
+          header-class="font-cursive h-8 bg-gray-800 text-white"
+        />
+      </Panel>
+    </PanelStack>
 
     <ModalWindow
       :show-modal="editTargetQualification !== undefined"
@@ -142,6 +144,7 @@ import type {
 } from "~/generated/api/client";
 import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import Panel from "~/components/common/Panel.vue";
+import PanelStack from "~/components/common/PanelStack.vue";
 import Button from "~/components/common/Button.vue";
 import DataTable from "~/components/common/DataTable.vue";
 import type { ColumnDef, SortDef } from "~/components/common/DataTable.vue";

@@ -1,7 +1,7 @@
 <template>
   <div>
     <Breadcrumb :items="[{ text: 'Weight', iconName: 'tabler:scale' }]" />
-    <WeightDashboard mobile panel-class="w-full !mx-0 ml-2 !p-3" />
+    <WeightDashboard mobile panel-class="!p-3" />
   </div>
 </template>
 
