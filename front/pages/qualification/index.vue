@@ -10,6 +10,18 @@
           size="small"
           html-type="button"
           button-class="w-32"
+          :disabled="isLoading || !qualificationStore.qualifications?.length"
+          @click:button="onClickDownloadJson"
+        >
+          <Icon name="tabler:download" class="text-base translate-y-0.5" />
+          <span class="ml-2">Download</span>
+        </Button>
+        <Button
+          type="navigation"
+          size="small"
+          html-type="button"
+          wrapper-class="ml-2"
+          button-class="w-32"
           @click:button="() => navigateTo('/qualification/edit')"
         >
           <Icon name="tabler:database-edit" class="text-base translate-y-0.5" />
@@ -94,6 +106,8 @@ import { useCommonStore } from "~/stores/common";
 import { useSettingStore } from "~/stores/setting";
 import { useQualificationStore } from "~/stores/qualification";
 import { useApiClient } from "~/composables/common/useApiClient";
+import { getTodayJST } from "~/utils/date";
+import { buildJsonFileName, downloadJson } from "~/utils/download";
 import { getRankColorHexCode } from "~/utils/qualification";
 import type { Rank } from "~/utils/qualification";
 import { useLoadingQueue } from "~/composables/common/useLoadingQueue";
@@ -156,6 +170,14 @@ watch(
   async () => await fetchQualificationApi(),
   { immediate: true, deep: true },
 );
+
+// ストアには検索条件を適用した取得結果が入っている
+const onClickDownloadJson = () => {
+  downloadJson(
+    qualificationStore.qualifications ?? [],
+    buildJsonFileName("qualification", getTodayJST()),
+  );
+};
 
 type QualificationWithIndex = Qualification & { index: number };
 const columnDefs: ColumnDef<QualificationWithIndex>[] = [
