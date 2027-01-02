@@ -13,14 +13,18 @@
     </p>
     <div v-else class="h-72 mt-4">
       <ClientOnly>
-        <Line :data="chartData" :options="chartOptions" />
+        <Line
+          :data="chartData"
+          :options="chartOptions"
+          :plugins="[goalLinePlugin]"
+        />
       </ClientOnly>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { Tick, TooltipItem } from "chart.js";
+import type { Chart, Plugin, Tick, TooltipItem } from "chart.js";
 import { Line } from "vue-chartjs";
 
 import MultiOptionSelector from "~/components/common/MultiOptionSelector.vue";
@@ -29,9 +33,12 @@ import { formatWeight, getWeightSeries, weightPeriods } from "~/utils/weight";
 import type { WeightPeriod } from "~/utils/weight";
 
 const LINE_COLOR = "#2a78d6";
+const GOAL_COLOR = "#dc2626";
 
 const props = defineProps<{
   weights: Weight[];
+  /** 目標体重。未設定なら線を引かない */
+  goal?: number;
   /** 今日の日付（yyyy-MM-dd）。グラフの右端になる */
   today: string;
   /** 幅が狭い画面向けに、期間の選択肢と点を減らし、横軸の年を省く */
@@ -72,6 +79,24 @@ const chartData = computed(() => ({
   ],
 }));
 
+// データとして加えると、記録のない日の上で、最も近い記録の代わりに目標が選ばれてしまうため、線だけを描く
+const goalLinePlugin: Plugin<"line"> = {
+  id: "goalLine",
+  beforeDatasetsDraw: ({ ctx, chartArea, scales }: Chart<"line">) => {
+    if (props.goal === undefined || !scales.y) return;
+    const y = scales.y.getPixelForValue(props.goal);
+    ctx.save();
+    ctx.strokeStyle = GOAL_COLOR;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(chartArea.left, y);
+    ctx.lineTo(chartArea.right, y);
+    ctx.stroke();
+    ctx.restore();
+  },
+};
+
 const chartOptions = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
@@ -93,6 +118,9 @@ const chartOptions = computed(() => ({
     },
     y: {
       grace: "10%",
+      // 目標の線が見えるよう、縦軸の範囲に含める
+      suggestedMin: props.goal,
+      suggestedMax: props.goal,
       grid: { color: "#e5e5e5" },
       ticks: {
         maxTicksLimit: 6,

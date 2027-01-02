@@ -18,6 +18,15 @@ import (
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// DeleteWeightGoals 目標体重削除
+	// (DELETE /weight-goals)
+	DeleteWeightGoals(w http.ResponseWriter, r *http.Request)
+	// GetWeightGoals 目標体重取得
+	// (GET /weight-goals)
+	GetWeightGoals(w http.ResponseWriter, r *http.Request)
+	// PutWeightGoals 目標体重登録
+	// (PUT /weight-goals)
+	PutWeightGoals(w http.ResponseWriter, r *http.Request)
 	// GetWeights 体重記録取得
 	// (GET /weights)
 	GetWeights(w http.ResponseWriter, r *http.Request)
@@ -37,6 +46,48 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// DeleteWeightGoals operation middleware
+func (siw *ServerInterfaceWrapper) DeleteWeightGoals(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteWeightGoals(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetWeightGoals operation middleware
+func (siw *ServerInterfaceWrapper) GetWeightGoals(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetWeightGoals(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutWeightGoals operation middleware
+func (siw *ServerInterfaceWrapper) PutWeightGoals(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutWeightGoals(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // GetWeights operation middleware
 func (siw *ServerInterfaceWrapper) GetWeights(w http.ResponseWriter, r *http.Request) {
@@ -224,6 +275,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 		ErrorHandlerFunc:   options.ErrorHandlerFunc,
 	}
 
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/weight-goals", wrapper.DeleteWeightGoals)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/weight-goals", wrapper.GetWeightGoals)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/weight-goals", wrapper.PutWeightGoals)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/weights", wrapper.GetWeights)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/weights/{targetDate}", wrapper.DeleteWeights)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/weights/{targetDate}", wrapper.PutWeights)
@@ -234,6 +288,72 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 type BadRequestJSONResponse ErrorInfo
 
 type NotFoundJSONResponse ErrorInfo
+
+type DeleteWeightGoalsRequestObject struct {
+}
+
+type DeleteWeightGoalsResponseObject interface {
+	VisitDeleteWeightGoalsResponse(w http.ResponseWriter) error
+}
+
+type DeleteWeightGoals204Response struct {
+}
+
+func (response DeleteWeightGoals204Response) VisitDeleteWeightGoalsResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type GetWeightGoalsRequestObject struct {
+}
+
+type GetWeightGoalsResponseObject interface {
+	VisitGetWeightGoalsResponse(w http.ResponseWriter) error
+}
+
+type GetWeightGoals200JSONResponse WeightGoal
+
+func (response GetWeightGoals200JSONResponse) VisitGetWeightGoalsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PutWeightGoalsRequestObject struct {
+	Body *PutWeightGoalsJSONRequestBody
+}
+
+type PutWeightGoalsResponseObject interface {
+	VisitPutWeightGoalsResponse(w http.ResponseWriter) error
+}
+
+type PutWeightGoals204Response struct {
+}
+
+func (response PutWeightGoals204Response) VisitPutWeightGoalsResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type PutWeightGoals400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response PutWeightGoals400JSONResponse) VisitPutWeightGoalsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
 
 type GetWeightsRequestObject struct {
 }
@@ -339,6 +459,15 @@ func (response PutWeights400JSONResponse) VisitPutWeightsResponse(w http.Respons
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
+	// DeleteWeightGoals 目標体重削除
+	// (DELETE /weight-goals)
+	DeleteWeightGoals(ctx context.Context, request DeleteWeightGoalsRequestObject) (DeleteWeightGoalsResponseObject, error)
+	// GetWeightGoals 目標体重取得
+	// (GET /weight-goals)
+	GetWeightGoals(ctx context.Context, request GetWeightGoalsRequestObject) (GetWeightGoalsResponseObject, error)
+	// PutWeightGoals 目標体重登録
+	// (PUT /weight-goals)
+	PutWeightGoals(ctx context.Context, request PutWeightGoalsRequestObject) (PutWeightGoalsResponseObject, error)
 	// GetWeights 体重記録取得
 	// (GET /weights)
 	GetWeights(ctx context.Context, request GetWeightsRequestObject) (GetWeightsResponseObject, error)
@@ -390,6 +519,85 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictHTTPServerOptions
+}
+
+// DeleteWeightGoals operation middleware
+func (sh *strictHandler) DeleteWeightGoals(w http.ResponseWriter, r *http.Request) {
+	var request DeleteWeightGoalsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.DeleteWeightGoals(ctx, request.(DeleteWeightGoalsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteWeightGoals")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteWeightGoalsResponseObject); ok {
+		if err := validResponse.VisitDeleteWeightGoalsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetWeightGoals operation middleware
+func (sh *strictHandler) GetWeightGoals(w http.ResponseWriter, r *http.Request) {
+	var request GetWeightGoalsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetWeightGoals(ctx, request.(GetWeightGoalsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetWeightGoals")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetWeightGoalsResponseObject); ok {
+		if err := validResponse.VisitGetWeightGoalsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// PutWeightGoals operation middleware
+func (sh *strictHandler) PutWeightGoals(w http.ResponseWriter, r *http.Request) {
+	var request PutWeightGoalsRequestObject
+
+	var body PutWeightGoalsJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PutWeightGoals(ctx, request.(PutWeightGoalsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PutWeightGoals")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PutWeightGoalsResponseObject); ok {
+		if err := validResponse.VisitPutWeightGoalsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
 }
 
 // GetWeights operation middleware

@@ -1,0 +1,11 @@
+type: object
+description: 目標体重
+
+properties:
+  weight:
+    description: 目標体重（kg、小数第1位まで）。未設定の場合は省略する
+    type: number
+    format: double
+    minimum: 1
+    maximum: 500
+    multipleOf: 0.1

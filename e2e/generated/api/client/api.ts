@@ -1672,6 +1672,24 @@ export interface WeightBase {
   weight: number;
 }
 /**
+ * 目標体重
+ */
+export interface WeightGoal {
+  /**
+   * 目標体重（kg、小数第1位まで）。未設定の場合は省略する
+   */
+  weight?: number;
+}
+/**
+ * 目標体重の登録内容
+ */
+export interface WeightGoalBase {
+  /**
+   * 目標体重（kg、小数第1位まで）
+   */
+  weight: number;
+}
+/**
  * 体重記録の識別情報（対象年月日で一意）
  */
 export interface WeightId {
@@ -12033,6 +12051,49 @@ export const WeightApiAxiosParamCreator = function (
 ) {
   return {
     /**
+     * 目標体重を未設定に戻す。未設定の場合も正常とする
+     * @summary 目標体重削除
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    deleteWeightGoals: async (
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      const localVarPath = `/weight-goals`;
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "DELETE",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication CognitoJwtAuth required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
      * 対象年月日を指定して体重記録を削除する
      * @summary 体重記録削除
      * @param {string} targetDate 対象年月日
@@ -12058,6 +12119,51 @@ export const WeightApiAxiosParamCreator = function (
 
       const localVarRequestOptions = {
         method: "DELETE",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication CognitoJwtAuth required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Accept"] = "application/json";
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     * 現在の目標体重を取得する。未設定の場合は、空のオブジェクトを返す
+     * @summary 目標体重取得
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getWeightGoals: async (
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      const localVarPath = `/weight-goals`;
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "GET",
         ...baseOptions,
         ...options,
       };
@@ -12123,6 +12229,61 @@ export const WeightApiAxiosParamCreator = function (
         ...headersFromBaseOptions,
         ...options.headers,
       };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     * 目標体重を設定する。設定済みの場合は置き換える
+     * @summary 目標体重登録
+     * @param {WeightGoalBase} body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    putWeightGoals: async (
+      body: WeightGoalBase,
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'body' is not null or undefined
+      assertParamExists("putWeightGoals", "body", body);
+      const localVarPath = `/weight-goals`;
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "PUT",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication CognitoJwtAuth required
+      // http bearer authentication required
+      await setBearerAuthToObject(localVarHeaderParameter, configuration);
+
+      localVarHeaderParameter["Content-Type"] = "application/json";
+      localVarHeaderParameter["Accept"] = "application/json";
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+      localVarRequestOptions.data = serializeDataIfNeeded(
+        body,
+        localVarRequestOptions,
+        configuration,
+      );
 
       return {
         url: toPathString(localVarUrlObj),
@@ -12201,6 +12362,32 @@ export const WeightApiFp = function (configuration?: Configuration) {
   const localVarAxiosParamCreator = WeightApiAxiosParamCreator(configuration);
   return {
     /**
+     * 目標体重を未設定に戻す。未設定の場合も正常とする
+     * @summary 目標体重削除
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async deleteWeightGoals(
+      options?: RawAxiosRequestConfig,
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.deleteWeightGoals(options);
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap["WeightApi.deleteWeightGoals"]?.[
+          localVarOperationServerIndex
+        ]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
      * 対象年月日を指定して体重記録を削除する
      * @summary 体重記録削除
      * @param {string} targetDate 対象年月日
@@ -12231,6 +12418,32 @@ export const WeightApiFp = function (configuration?: Configuration) {
         )(axios, localVarOperationServerBasePath || basePath);
     },
     /**
+     * 現在の目標体重を取得する。未設定の場合は、空のオブジェクトを返す
+     * @summary 目標体重取得
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async getWeightGoals(
+      options?: RawAxiosRequestConfig,
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<WeightGoal>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.getWeightGoals(options);
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap["WeightApi.getWeightGoals"]?.[
+          localVarOperationServerIndex
+        ]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
      * 体重記録を、対象年月日の昇順ですべて取得する
      * @summary 体重記録取得
      * @param {*} [options] Override http request option.
@@ -12246,6 +12459,36 @@ export const WeightApiFp = function (configuration?: Configuration) {
       const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
       const localVarOperationServerBasePath =
         operationServerMap["WeightApi.getWeights"]?.[
+          localVarOperationServerIndex
+        ]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
+     * 目標体重を設定する。設定済みの場合は置き換える
+     * @summary 目標体重登録
+     * @param {WeightGoalBase} body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async putWeightGoals(
+      body: WeightGoalBase,
+      options?: RawAxiosRequestConfig,
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
+    > {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.putWeightGoals(
+        body,
+        options,
+      );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap["WeightApi.putWeightGoals"]?.[
           localVarOperationServerIndex
         ]?.url;
       return (axios, basePath) =>
@@ -12303,6 +12546,17 @@ export const WeightApiFactory = function (
   const localVarFp = WeightApiFp(configuration);
   return {
     /**
+     * 目標体重を未設定に戻す。未設定の場合も正常とする
+     * @summary 目標体重削除
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    deleteWeightGoals(options?: RawAxiosRequestConfig): AxiosPromise<void> {
+      return localVarFp
+        .deleteWeightGoals(options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
      * 対象年月日を指定して体重記録を削除する
      * @summary 体重記録削除
      * @param {string} targetDate 対象年月日
@@ -12318,6 +12572,17 @@ export const WeightApiFactory = function (
         .then((request) => request(axios, basePath));
     },
     /**
+     * 現在の目標体重を取得する。未設定の場合は、空のオブジェクトを返す
+     * @summary 目標体重取得
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    getWeightGoals(options?: RawAxiosRequestConfig): AxiosPromise<WeightGoal> {
+      return localVarFp
+        .getWeightGoals(options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
      * 体重記録を、対象年月日の昇順ですべて取得する
      * @summary 体重記録取得
      * @param {*} [options] Override http request option.
@@ -12326,6 +12591,21 @@ export const WeightApiFactory = function (
     getWeights(options?: RawAxiosRequestConfig): AxiosPromise<Array<Weight>> {
       return localVarFp
         .getWeights(options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
+     * 目標体重を設定する。設定済みの場合は置き換える
+     * @summary 目標体重登録
+     * @param {WeightGoalBase} body
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    putWeightGoals(
+      body: WeightGoalBase,
+      options?: RawAxiosRequestConfig,
+    ): AxiosPromise<void> {
+      return localVarFp
+        .putWeightGoals(body, options)
         .then((request) => request(axios, basePath));
     },
     /**
@@ -12353,6 +12633,14 @@ export const WeightApiFactory = function (
  */
 export interface WeightApiInterface {
   /**
+   * 目標体重を未設定に戻す。未設定の場合も正常とする
+   * @summary 目標体重削除
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  deleteWeightGoals(options?: RawAxiosRequestConfig): AxiosPromise<void>;
+
+  /**
    * 対象年月日を指定して体重記録を削除する
    * @summary 体重記録削除
    * @param {string} targetDate 対象年月日
@@ -12365,12 +12653,32 @@ export interface WeightApiInterface {
   ): AxiosPromise<void>;
 
   /**
+   * 現在の目標体重を取得する。未設定の場合は、空のオブジェクトを返す
+   * @summary 目標体重取得
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  getWeightGoals(options?: RawAxiosRequestConfig): AxiosPromise<WeightGoal>;
+
+  /**
    * 体重記録を、対象年月日の昇順ですべて取得する
    * @summary 体重記録取得
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    */
   getWeights(options?: RawAxiosRequestConfig): AxiosPromise<Array<Weight>>;
+
+  /**
+   * 目標体重を設定する。設定済みの場合は置き換える
+   * @summary 目標体重登録
+   * @param {WeightGoalBase} body
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  putWeightGoals(
+    body: WeightGoalBase,
+    options?: RawAxiosRequestConfig,
+  ): AxiosPromise<void>;
 
   /**
    * 体重を記録する。同じ対象年月日の記録がある場合は置き換える
@@ -12392,6 +12700,18 @@ export interface WeightApiInterface {
  */
 export class WeightApi extends BaseAPI implements WeightApiInterface {
   /**
+   * 目標体重を未設定に戻す。未設定の場合も正常とする
+   * @summary 目標体重削除
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public deleteWeightGoals(options?: RawAxiosRequestConfig) {
+    return WeightApiFp(this.configuration)
+      .deleteWeightGoals(options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
    * 対象年月日を指定して体重記録を削除する
    * @summary 体重記録削除
    * @param {string} targetDate 対象年月日
@@ -12405,6 +12725,18 @@ export class WeightApi extends BaseAPI implements WeightApiInterface {
   }
 
   /**
+   * 現在の目標体重を取得する。未設定の場合は、空のオブジェクトを返す
+   * @summary 目標体重取得
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public getWeightGoals(options?: RawAxiosRequestConfig) {
+    return WeightApiFp(this.configuration)
+      .getWeightGoals(options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
    * 体重記録を、対象年月日の昇順ですべて取得する
    * @summary 体重記録取得
    * @param {*} [options] Override http request option.
@@ -12413,6 +12745,19 @@ export class WeightApi extends BaseAPI implements WeightApiInterface {
   public getWeights(options?: RawAxiosRequestConfig) {
     return WeightApiFp(this.configuration)
       .getWeights(options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   * 目標体重を設定する。設定済みの場合は置き換える
+   * @summary 目標体重登録
+   * @param {WeightGoalBase} body
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public putWeightGoals(body: WeightGoalBase, options?: RawAxiosRequestConfig) {
+    return WeightApiFp(this.configuration)
+      .putWeightGoals(body, options)
       .then((request) => request(this.axios, this.basePath));
   }
 

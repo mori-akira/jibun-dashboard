@@ -21,6 +21,7 @@ paths/              # One file per resource group
   vocabulary-check-results/
   vocabulary-quiz-histories/
   vocabulary-tags/
+  weight-goals/
   weights/
 schemas/            # Reusable schema objects
   common/           # Schemas shared across resources (e.g. enums)

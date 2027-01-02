@@ -53,3 +53,10 @@ export function getWeightChanges(weights: Weight[]): Map<string, number> {
 }
 
 export const formatWeight = (weight: number) => weight.toFixed(1);
+
+/** 差を符号付きで表す。丸めて 0 になる場合は ±0.0 にする。 */
+export const formatWeightDiff = (diff: number) => {
+  const text = formatWeight(Math.abs(diff));
+  if (text === "0.0") return "±0.0";
+  return `${diff > 0 ? "+" : "-"}${text}`;
+};

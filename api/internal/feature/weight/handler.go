@@ -1,4 +1,5 @@
-// Package weight implements the Weight API: the signed-in user's body weight, at most one record a day.
+// Package weight implements the Weight API: the signed-in user's body weight, at most one record a day,
+// and the weight the user aims for.
 package weight
 
 import (
@@ -23,8 +24,15 @@ type WeightStore interface {
 	Delete(ctx context.Context, userID, targetDate string) error
 }
 
+type GoalStore interface {
+	Get(ctx context.Context, userID string) (*repository.WeightGoalItem, error)
+	Put(ctx context.Context, item repository.WeightGoalItem) error
+	Delete(ctx context.Context, userID string) error
+}
+
 type Deps struct {
 	Weights WeightStore
+	Goals   GoalStore
 	Now     func() time.Time
 }
 
@@ -59,6 +67,7 @@ func Register(mux *http.ServeMux, basePath string, h *Handler) {
 func Mount(mux *http.ServeMux, deps app.Deps) {
 	Register(mux, deps.Config.BasePath, NewHandler(Deps{
 		Weights: repository.NewWeightRepository(deps.DynamoDB, deps.Config),
+		Goals:   repository.NewWeightGoalRepository(deps.DynamoDB, deps.Config),
 	}))
 }
 
@@ -121,4 +130,47 @@ func (h *Handler) DeleteWeights(ctx context.Context, req gen.DeleteWeightsReques
 		return nil, err
 	}
 	return gen.DeleteWeights204Response{}, nil
+}
+
+// GetWeightGoals returns the goal of the user, or an empty object when there is none.
+func (h *Handler) GetWeightGoals(ctx context.Context, _ gen.GetWeightGoalsRequestObject) (gen.GetWeightGoalsResponseObject, error) {
+	userID, err := auth.UserID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	item, err := h.Goals.Get(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	if item == nil {
+		return gen.GetWeightGoals200JSONResponse{}, nil
+	}
+	return gen.GetWeightGoals200JSONResponse{Weight: &item.Weight}, nil
+}
+
+// PutWeightGoals sets the goal of the user, replacing the current one.
+func (h *Handler) PutWeightGoals(ctx context.Context, req gen.PutWeightGoalsRequestObject) (gen.PutWeightGoalsResponseObject, error) {
+	userID, err := auth.UserID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := apperror.RequireBody(req.Body); err != nil {
+		return nil, err
+	}
+	if err := h.Goals.Put(ctx, repository.WeightGoalItem{UserID: userID, Weight: req.Body.Weight}); err != nil {
+		return nil, err
+	}
+	return gen.PutWeightGoals204Response{}, nil
+}
+
+// DeleteWeightGoals removes the goal of the user. It succeeds even when there is none.
+func (h *Handler) DeleteWeightGoals(ctx context.Context, _ gen.DeleteWeightGoalsRequestObject) (gen.DeleteWeightGoalsResponseObject, error) {
+	userID, err := auth.UserID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := h.Goals.Delete(ctx, userID); err != nil {
+		return nil, err
+	}
+	return gen.DeleteWeightGoals204Response{}, nil
 }

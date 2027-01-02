@@ -504,6 +504,13 @@ const WeightBase = z
   .object({ weight: z.number().gte(1).lte(500).multipleOf(0.1) })
   .passthrough();
 const Weight = WeightId.and(WeightBase);
+const WeightGoal = z
+  .object({ weight: z.number().gte(1).lte(500).multipleOf(0.1) })
+  .partial()
+  .passthrough();
+const WeightGoalBase = z
+  .object({ weight: z.number().gte(1).lte(500).multipleOf(0.1) })
+  .passthrough();
 const PushSubscriptionBase = z
   .object({
     endpoint: z
@@ -613,6 +620,8 @@ export const schemas = {
   WeightId,
   WeightBase,
   Weight,
+  WeightGoal,
+  WeightGoalBase,
   PushSubscriptionBase,
   PushSubscriptionId,
   SharedLinkToken,

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatWeight, getWeightChanges, getWeightSeries } from "./weight";
+import {
+  formatWeight,
+  formatWeightDiff,
+  getWeightChanges,
+  getWeightSeries,
+} from "./weight";
 
 const weights = [
   { targetDate: "2025-06-01", weight: 70 },
@@ -50,5 +55,17 @@ describe("formatWeight", () => {
   it("小数第1位まで表示する", () => {
     expect(formatWeight(66)).toBe("66.0");
     expect(formatWeight(65.8)).toBe("65.8");
+  });
+});
+
+describe("formatWeightDiff", () => {
+  it("符号を付けて小数第1位まで表す", () => {
+    expect(formatWeightDiff(66.2 - 60)).toBe("+6.2");
+    expect(formatWeightDiff(59.5 - 60)).toBe("-0.5");
+  });
+
+  it("差がなければ ±0.0 にする", () => {
+    expect(formatWeightDiff(0)).toBe("±0.0");
+    expect(formatWeightDiff(-0.00001)).toBe("±0.0");
   });
 });

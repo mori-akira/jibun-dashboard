@@ -1,0 +1,14 @@
+type: object
+description: 目標体重の登録内容
+
+required:
+  - weight
+
+properties:
+  weight:
+    description: 目標体重（kg、小数第1位まで）
+    type: number
+    format: double
+    minimum: 1
+    maximum: 500
+    multipleOf: 0.1

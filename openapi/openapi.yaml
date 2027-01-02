@@ -117,6 +117,8 @@ paths:
     $ref: "paths/weights/index.yaml"
   /weights/{targetDate}:
     $ref: "paths/weights/targetDate.yaml"
+  /weight-goals:
+    $ref: "paths/weight-goals/index.yaml"
   /notifications/subscriptions:
     $ref: "paths/notifications/subscriptions/index.yaml"
   /notifications/subscriptions/{subscriptionId}:
@@ -283,6 +285,10 @@ components:
       $ref: "schemas/weight/weightId.yaml"
     WeightBase:
       $ref: "schemas/weight/weightBase.yaml"
+    WeightGoal:
+      $ref: "schemas/weight/weightGoal.yaml"
+    WeightGoalBase:
+      $ref: "schemas/weight/weightGoalBase.yaml"
     PushSubscriptionId:
       $ref: "schemas/notification/pushSubscriptionId.yaml"
     PushSubscriptionBase:

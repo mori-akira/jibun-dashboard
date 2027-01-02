@@ -7,7 +7,7 @@
         @click:button="emit('closeModal')"
       />
     </div>
-    <p class="text-center text-lg font-bold">{{ targetDate }}</p>
+    <p class="text-center text-lg font-bold">{{ title }}</p>
 
     <Field
       v-slot="{ field, errorMessage }"
@@ -66,8 +66,9 @@ import { useCommonStore } from "~/stores/common";
 import { zodToVeeRules } from "~/utils/zod-to-vee-rules";
 
 defineProps<{
-  targetDate: string;
-  /** 記録済みの体重。未記録の日は undefined */
+  /** 入力の対象（対象年月日、または目標） */
+  title: string;
+  /** 登録済みの体重。未登録なら undefined */
   weight?: number;
 }>();
 

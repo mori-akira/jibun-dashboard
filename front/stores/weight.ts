@@ -6,6 +6,8 @@ import { useApiClient } from "~/composables/common/useApiClient";
 
 export const useWeightStore = defineStore("weight", () => {
   const weights = ref<Weight[] | null>(null);
+  /** 目標体重。未取得なら undefined、未設定なら null */
+  const goal = ref<number | null>();
   const { getWeightApi } = useApiClient();
 
   async function fetchWeights() {
@@ -22,5 +24,27 @@ export const useWeightStore = defineStore("weight", () => {
     await getWeightApi().deleteWeights(targetDate);
   }
 
-  return { weights, fetchWeights, putWeight, deleteWeight };
+  async function fetchGoal() {
+    const res = await getWeightApi().getWeightGoals();
+    goal.value = res.data.weight ?? null;
+  }
+
+  async function putGoal(weight: number) {
+    await getWeightApi().putWeightGoals({ weight });
+  }
+
+  async function deleteGoal() {
+    await getWeightApi().deleteWeightGoals();
+  }
+
+  return {
+    weights,
+    goal,
+    fetchWeights,
+    putWeight,
+    deleteWeight,
+    fetchGoal,
+    putGoal,
+    deleteGoal,
+  };
 });

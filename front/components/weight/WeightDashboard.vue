@@ -2,6 +2,21 @@
   <div>
     <Panel :wrapper-class="panelClass">
       <h3>
+        <Icon name="tabler:target" class="adjust-icon-4" />
+        <span class="font-cursive font-bold ml-2">Goal</span>
+      </h3>
+      <WeightGoalSummary
+        v-if="weightStore.goal !== undefined"
+        :goal="weightStore.goal"
+        :latest="weights.at(-1)?.weight"
+        :mobile="mobile"
+        class="mt-4"
+        @click:edit="editTarget = GOAL"
+      />
+    </Panel>
+
+    <Panel :wrapper-class="panelClass">
+      <h3>
         <Icon name="tabler:calendar-month" class="adjust-icon-4" />
         <span class="font-cursive font-bold ml-2">Calendar</span>
       </h3>
@@ -9,7 +24,7 @@
         :weights="weights"
         :today="today"
         class="mt-4"
-        @click:date="(date) => (editDate = date)"
+        @click:date="(date) => (editTarget = date)"
       />
     </Panel>
 
@@ -21,6 +36,7 @@
       <WeightGraph
         v-if="weightStore.weights"
         :weights="weights"
+        :goal="weightStore.goal ?? undefined"
         :today="today"
         :mobile="mobile"
         class="mt-4"
@@ -28,13 +44,13 @@
     </Panel>
 
     <ModalWindow
-      :show-modal="editDate !== undefined"
+      :show-modal="editTarget !== undefined"
       modal-box-class="w-96 max-w-[90vw]"
       @close="onCloseModal"
     >
       <WeightEditor
-        v-if="editDate"
-        :target-date="editDate"
+        v-if="editTarget"
+        :title="editTarget"
         :weight="editWeight"
         @submit="onSubmit"
         @delete="onDelete"
@@ -62,6 +78,7 @@ import ModalWindow from "~/components/common/ModalWindow.vue";
 import Panel from "~/components/common/Panel.vue";
 import WeightCalendar from "~/components/weight/WeightCalendar.vue";
 import WeightEditor from "~/components/weight/WeightEditor.vue";
+import WeightGoalSummary from "~/components/weight/WeightGoalSummary.vue";
 import WeightGraph from "~/components/weight/WeightGraph.vue";
 import { useConfirmDialog } from "~/composables/common/useDialog";
 import { useCommonStore } from "~/stores/common";
@@ -88,13 +105,18 @@ const {
 const today = ref(getTodayJST());
 const weights = computed(() => weightStore.weights ?? []);
 
-onMounted(() => withErrorHandling(weightStore.fetchWeights, commonStore));
+const fetchAll = () =>
+  withErrorHandling(
+    () => Promise.all([weightStore.fetchWeights(), weightStore.fetchGoal()]),
+    commonStore,
+  );
+onMounted(fetchAll);
 
 // 開いたまま日付が変わった後に、通知などから戻ってきたら、今日の日付に合わせる
 const onVisibilityChange = async () => {
   if (!document.hidden && today.value !== getTodayJST()) {
     today.value = getTodayJST();
-    await withErrorHandling(weightStore.fetchWeights, commonStore);
+    await fetchAll();
   }
 };
 onMounted(() =>
@@ -104,13 +126,17 @@ onUnmounted(() =>
   document.removeEventListener("visibilitychange", onVisibilityChange),
 );
 
-const editDate = ref<string>();
-const editWeight = computed(
-  () => weights.value.find((w) => w.targetDate === editDate.value)?.weight,
+// モーダルで編集する対象。対象年月日か、目標（GOAL）
+const GOAL = "Goal";
+const editTarget = ref<string>();
+const editWeight = computed(() =>
+  editTarget.value === GOAL
+    ? (weightStore.goal ?? undefined)
+    : weights.value.find((w) => w.targetDate === editTarget.value)?.weight,
 );
 
 const closeModal = () => {
-  editDate.value = undefined;
+  editTarget.value = undefined;
   commonStore.setHasUnsavedChange(false);
 };
 
@@ -124,25 +150,35 @@ const onCloseModal = async () => {
   closeModal();
 };
 
-/** 更新に成功したらモーダルを閉じ、一覧を取得し直す。 */
+/** 更新に成功したらモーダルを閉じ、表示を取得し直す。 */
 const update = async (caller: () => Promise<void>) => {
   if (await withErrorHandling(caller, commonStore)) {
     closeModal();
-    await withErrorHandling(weightStore.fetchWeights, commonStore);
+    await fetchAll();
   }
 };
 
 const onSubmit = async (weight: number) => {
-  const date = editDate.value;
-  if (date) {
-    await update(() => weightStore.putWeight(date, weight));
+  const target = editTarget.value;
+  if (target) {
+    await update(() =>
+      target === GOAL
+        ? weightStore.putGoal(weight)
+        : weightStore.putWeight(target, weight),
+    );
   }
 };
 
 const onDelete = async () => {
-  const date = editDate.value;
-  if (date && (await openConfirmDialog("Confirm deletion of this record?"))) {
-    await update(() => weightStore.deleteWeight(date));
+  const target = editTarget.value;
+  if (!target) return;
+  const name = target === GOAL ? "goal" : "record";
+  if (await openConfirmDialog(`Confirm deletion of this ${name}?`)) {
+    await update(() =>
+      target === GOAL
+        ? weightStore.deleteGoal()
+        : weightStore.deleteWeight(target),
+    );
   }
 };
 </script>
