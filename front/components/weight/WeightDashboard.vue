@@ -23,6 +23,7 @@
       <WeightCalendar
         :weights="weights"
         :today="today"
+        :mobile="mobile"
         class="mt-4"
         @click:date="(date) => (editTarget = date)"
       />

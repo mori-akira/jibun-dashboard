@@ -1,6 +1,11 @@
 <template>
   <div>
-    <div class="flex items-center justify-center gap-4">
+    <div
+      :class="[
+        'flex items-center',
+        mobile ? 'justify-between gap-1' : 'justify-center gap-4',
+      ]"
+    >
       <Button
         type="navigation"
         size="small"
@@ -9,9 +14,14 @@
         <Icon name="tabler:chevron-left" class="text-base translate-y-0.5" />
         <span class="sr-only">Previous month</span>
       </Button>
-      <span class="w-24 text-center text-lg font-bold" aria-live="polite">{{
-        month
-      }}</span>
+      <span
+        :class="[
+          'shrink-0 text-center text-lg font-bold',
+          mobile ? 'w-20' : 'w-24',
+        ]"
+        aria-live="polite"
+        >{{ month }}</span
+      >
       <Button
         type="navigation"
         size="small"
@@ -70,7 +80,11 @@
               }}</span>
               <span
                 v-if="weightByDate.has(date)"
-                :class="['font-bold', getWeightClass(date)]"
+                :class="[
+                  'font-bold',
+                  { 'text-sm': mobile },
+                  getWeightClass(date),
+                ]"
                 >{{ formatWeight(weightByDate.get(date)!) }}</span
               >
             </button>
@@ -103,6 +117,8 @@ const props = defineProps<{
   weights: Weight[];
   /** 今日の日付（yyyy-MM-dd）。これより後の日は選べない */
   today: string;
+  /** 幅が狭い画面向けに、体重の文字を小さくし、月の操作を詰めて並べる */
+  mobile?: boolean;
 }>();
 
 const emit = defineEmits<{

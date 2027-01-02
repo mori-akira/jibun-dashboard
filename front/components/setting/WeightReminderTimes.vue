@@ -37,7 +37,7 @@
           @click:button="onAdd"
         >
           <Icon name="tabler:plus" class="adjust-icon-4" />
-          <span class="ml-1">Add</span>
+          <span class="font-cursive ml-2">Add</span>
         </Button>
       </div>
     </div>
