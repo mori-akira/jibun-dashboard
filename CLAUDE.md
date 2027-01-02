@@ -51,6 +51,7 @@ GitHub Actions workflows in `.github/workflows/`. Push triggers fire only on `ma
 | `ci-batch.yaml` | Push to batch/** |
 | `ci-infra.yaml` | Push to infra/** |
 | `ci-openapi.yaml` | Push to openapi/** — also regenerates the API doc (Markdown, `doc/05.interface-api/`) and pushes it to main as an "Automatically Generated" commit |
+| `govulncheck.yaml` | Weekly (Monday 09:07 JST) or manual — checks `api/` and `tool/` for known Go vulnerabilities; fails if the code calls a vulnerable function |
 | `cd.yaml` | Push to infra/**, openapi/**, front/**, api/** or batch/** — deploys to the dev environment |
 
 `cd.yaml` deploys each `api/` resource to its Lambda `<app>-<env>-api-<resource>` (created by `infra/main/modules/api-lambda`). The E2E tests started by its `e2e-trigger` job verify the deployment.
