@@ -2,8 +2,8 @@
   <div>
     <Breadcrumb :items="[{ text: 'Home', iconName: 'tabler:home' }]" />
 
-    <div class="flex justify-between">
-      <Panel wrapper-class="w-full">
+    <div class="flex gap-4 m-4">
+      <Panel no-margin wrapper-class="w-full">
         <h3>
           <Icon name="tabler:report-money" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Salary</span>
@@ -19,7 +19,7 @@
           />
         </div>
       </Panel>
-      <Panel wrapper-class="w-full">
+      <Panel no-margin wrapper-class="w-full">
         <h3>
           <Icon name="tabler:chart-pie" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Financial Asset</span>
@@ -36,8 +36,8 @@
       </Panel>
     </div>
 
-    <div class="flex justify-between">
-      <Panel wrapper-class="w-full items-center">
+    <div class="flex gap-4 m-4">
+      <Panel no-margin wrapper-class="w-full items-center">
         <h3>
           <Icon name="tabler:certificate" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Qualification</span>
@@ -51,7 +51,7 @@
           />
         </div>
       </Panel>
-      <Panel wrapper-class="w-full">
+      <Panel no-margin wrapper-class="w-full">
         <h3>
           <Icon name="tabler:book" class="adjust-icon-4" />
           <span class="font-cursive font-bold ml-2">Vocabulary</span>

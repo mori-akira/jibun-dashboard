@@ -22,8 +22,8 @@
       </div>
     </div>
 
-    <div class="flex justify-between">
-      <Panel wrapper-class="w-full">
+    <div class="flex gap-4 m-4">
+      <Panel no-margin wrapper-class="w-full">
         <MonthPickerFromTo
           :date-from="dateFrom"
           :date-to="dateTo"
@@ -42,8 +42,8 @@
       ).toReversed()"
       :key="`fy-${year}`"
     >
-      <div class="flex justify-between">
-        <Panel wrapper-class="w-full overflow-x-auto">
+      <div class="flex gap-4 m-4">
+        <Panel no-margin wrapper-class="w-full overflow-x-auto">
           <h3>
             <span class="font-cursive font-bold ml-2">{{ `FY${year}` }}</span>
           </h3>

@@ -38,8 +38,8 @@
     </div>
 
     <template v-else>
-      <div class="flex justify-between">
-        <Panel wrapper-class="w-full">
+      <div class="flex gap-4 m-4">
+        <Panel no-margin wrapper-class="w-full">
           <SelectBox
             v-model="baseFinancialYear"
             label="Base Financial Year"
@@ -57,8 +57,8 @@
         </Panel>
       </div>
 
-      <div class="flex justify-between">
-        <Panel wrapper-class="w-5/12">
+      <div class="flex gap-4 m-4">
+        <Panel no-margin wrapper-class="w-5/12">
           <h3>
             <Icon name="tabler:coin-yen" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Annual Income</span>
@@ -73,7 +73,7 @@
             />
           </div>
         </Panel>
-        <Panel wrapper-class="w-7/12">
+        <Panel no-margin wrapper-class="w-7/12">
           <h3>
             <Icon name="tabler:graph" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Transition</span>
@@ -96,8 +96,8 @@
         </Panel>
       </div>
 
-      <div class="flex justify-between">
-        <Panel wrapper-class="w-5/12">
+      <div class="flex gap-4 m-4">
+        <Panel no-margin wrapper-class="w-5/12">
           <h3>
             <Icon name="tabler:stopwatch" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Annual Overtime</span>
@@ -116,7 +116,7 @@
             />
           </div>
         </Panel>
-        <Panel wrapper-class="w-7/12">
+        <Panel no-margin wrapper-class="w-7/12">
           <h3>
             <Icon name="tabler:graph" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Transition</span>
@@ -139,8 +139,8 @@
         </Panel>
       </div>
 
-      <div class="flex justify-between">
-        <Panel wrapper-class="w-9/12">
+      <div class="flex gap-4 m-4">
+        <Panel no-margin wrapper-class="w-9/12">
           <h3>
             <Icon name="tabler:clipboard-data" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Compare</span>
@@ -190,13 +190,13 @@
             </template>
           </Tabs>
         </Panel>
-        <Panel wrapper-class="w-3/12">
+        <Panel no-margin wrapper-class="w-3/12">
           <OverviewCompareSummary :summary-data="summaryData" />
         </Panel>
       </div>
 
-      <div class="flex justify-between">
-        <Panel wrapper-class="w-full overflow-x-auto">
+      <div class="flex gap-4 m-4">
+        <Panel no-margin wrapper-class="w-full overflow-x-auto">
           <h3>
             <Icon name="tabler:align-box-left-top" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Payslip</span>

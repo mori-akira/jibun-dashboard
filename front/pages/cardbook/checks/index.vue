@@ -7,7 +7,7 @@
       ]"
     />
 
-    <Panel wrapper-class="w-full">
+    <Panel>
       <MultiOptionSelector
         label="Severity"
         :options="['HIGH', 'MEDIUM', 'LOW']"

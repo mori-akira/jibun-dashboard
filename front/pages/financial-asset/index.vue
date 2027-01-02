@@ -45,8 +45,8 @@
         :last-month-valuation="transitions.at(-2)?.valuationAmount"
       />
 
-      <div class="flex">
-        <Panel wrapper-class="w-8/12 min-w-0">
+      <div class="flex gap-4 m-4">
+        <Panel no-margin wrapper-class="w-8/12 min-w-0">
           <h3>
             <Icon name="tabler:graph" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Transition</span>
@@ -57,7 +57,7 @@
             class="mt-4"
           />
         </Panel>
-        <Panel wrapper-class="w-4/12 min-w-0">
+        <Panel no-margin wrapper-class="w-4/12 min-w-0">
           <h3>
             <Icon name="tabler:chart-donut" class="adjust-icon-4" />
             <span class="font-cursive font-bold ml-2">Composition</span>
