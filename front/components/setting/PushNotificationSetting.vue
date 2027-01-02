@@ -11,7 +11,16 @@
         />
       </div>
     </div>
-    <p class="mx-4 text-center text-[0.8rem] text-[#666]">{{ note }}</p>
+    <p
+      :class="[
+        'mx-4 text-[0.8rem]',
+        status === 'unsupported'
+          ? 'text-left text-[#f33]'
+          : 'text-center text-[#666]',
+      ]"
+    >
+      {{ note }}
+    </p>
   </div>
 </template>
 
