@@ -53,6 +53,7 @@
           :result="currentCard.result"
           :all-answered="allAnswered"
           :direction="direction"
+          term-label="Term"
           :front-text="frontText"
           :back-text="backText"
           flashcard-class="w-160"
@@ -83,8 +84,8 @@ import Breadcrumb from "~/components/common/Breadcrumb.vue";
 import PanelStack from "~/components/common/PanelStack.vue";
 import Button from "~/components/common/Button.vue";
 import QuizSettings from "~/components/cardbook/quiz/QuizSettings.vue";
-import QuizCard from "~/components/cardbook/quiz/QuizCard.vue";
-import QuizResult from "~/components/cardbook/quiz/QuizResult.vue";
+import QuizCard from "~/components/common/quiz/QuizCard.vue";
+import QuizResult from "~/components/common/quiz/QuizResult.vue";
 import { useCardbookStore } from "~/stores/cardbook";
 import { useCardbookQuiz } from "~/composables/cardbook/useCardbookQuiz";
 

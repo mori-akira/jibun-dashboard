@@ -23,8 +23,11 @@
         @click="$emit('flip')"
       >
         <template #front>
-          <p class="text-xs text-gray-400 mb-2 font-cursive text-center">
-            {{ direction === "FRONT_TO_BACK" ? "Term" : "Description" }}
+          <p
+            :class="direction === 'FRONT_TO_BACK' ? 'text-center' : 'text-left'"
+            class="text-xs text-gray-400 mb-2 font-cursive"
+          >
+            {{ direction === "FRONT_TO_BACK" ? termLabel : "Description" }}
           </p>
           <p
             :class="
@@ -38,8 +41,11 @@
           </p>
         </template>
         <template #back>
-          <p class="text-xs text-gray-400 mb-2 font-cursive text-left">
-            {{ direction === "FRONT_TO_BACK" ? "Description" : "Term" }}
+          <p
+            :class="direction === 'FRONT_TO_BACK' ? 'text-left' : 'text-center'"
+            class="text-xs text-gray-400 mb-2 font-cursive"
+          >
+            {{ direction === "FRONT_TO_BACK" ? "Description" : termLabel }}
           </p>
           <p
             :class="
@@ -121,7 +127,7 @@
 <script setup lang="ts">
 import Panel from "~/components/common/Panel.vue";
 import Button from "~/components/common/Button.vue";
-import Flashcard from "~/components/vocabulary/Flashcard.vue";
+import Flashcard from "~/components/common/quiz/Flashcard.vue";
 import type { QuizDirection, QuizResult } from "~/utils/vocabularyQuiz";
 
 const props = defineProps<{
@@ -131,6 +137,8 @@ const props = defineProps<{
   result: QuizResult | null;
   allAnswered: boolean;
   direction: QuizDirection;
+  /** 説明の対になる面(用語の面)のラベル */
+  termLabel: string;
   frontText: string;
   backText: string;
   flashcardClass?: string;
